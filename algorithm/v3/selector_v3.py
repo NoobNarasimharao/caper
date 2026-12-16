@@ -39,8 +39,8 @@ class PosteriorSelectorConfigV3:
     suitability_sigma: float = 0.18
     delta_overload: float = 0.25
     alpha_overload: float = 0.20
-    lookahead_gamma: float = 0.55
-    lookahead_top_m: int = 6
+    lookahead_gamma: float = 1.40
+    lookahead_top_m: int = 8
     history_decay: float = 0.65
     history_window: int = 8
     tie_epsilon: float = 1e-6
@@ -83,6 +83,7 @@ class PosteriorSelectorV3:
         self.ml_model_v3 = ml_model_v3
         self.config = config or PosteriorSelectorConfigV3()
         self._arch_order = tuple(self.library.list_ids())
+        self._table_cache: dict[tuple[object, ...], tuple[np.ndarray, np.ndarray, np.ndarray]] = {}
 
     def _coverage_counts(self, history: Sequence[EncounterHistoryEntry]) -> np.ndarray:
         """Compute exponentially weighted archetype counts across recent window."""
@@ -120,15 +121,30 @@ class PosteriorSelectorV3:
         """Compute (n_cand, grid_size) matrices for (D_hat, calibrated_rf_std, calibrated_tot_std)."""
         b_vec = belief.behaviour_vector
         if self.ml_model_v3 is not None and self.ml_model_v3.is_fitted:
-            return self.ml_model_v3.precompute_region_table(
+            key = (
+                context.region_id,
+                tuple(c.signature for c in valid_candidates),
+                round(b_vec.aggressive * 20.0) / 20.0,
+                round(b_vec.defensive * 20.0) / 20.0,
+                round(b_vec.resource_conscious * 20.0) / 20.0,
+                round(context.terrain.foliage_density, 3),
+                round(context.terrain.chokepoint_factor, 3),
+            )
+            cached = self._table_cache.get(key)
+            if cached is not None:
+                return cached
+            res = self.ml_model_v3.precompute_region_table(
                 candidates=valid_candidates,
                 context=context,
                 library=self.library,
-                beh_aggressive=b_vec.aggressive,
-                beh_defensive=b_vec.defensive,
-                beh_resource=b_vec.resource_conscious,
+                beh_aggressive=float(key[2]),
+                beh_defensive=float(key[3]),
+                beh_resource=float(key[4]),
                 grid_c=belief.grid_c,
             )
+            if len(self._table_cache) < 512:
+                self._table_cache[key] = res
+            return res
 
         # Fallback linear surrogate only if un-initialized
         base_ds = np.array(
@@ -279,16 +295,12 @@ class PosteriorSelectorV3:
         voi_by_idx = np.zeros(len(valid_candidates), dtype=np.float64)
 
         if enable_lookahead and use_posterior_propagation and len(pool_indices) > 1:
-            # Prune to top M candidates combining immediate static utility & epistemic slope diversity
+            # Prune to top M candidates combining immediate static utility & epistemic slope
             ep_std = np.sqrt(np.maximum(0.0, d_ep_var_vec))
             screen_order = sorted(
                 pool_indices,
-                key=lambda i: -(float(static_util[i]) + 0.12 * float(ep_std[i])),
+                key=lambda i: -(float(static_util[i]) + 0.15 * float(ep_std[i])),
             )[: cfg.lookahead_top_m]
-
-            # Counterfactual baseline continuation value under unchanged prior p_skill (for pure VoI logging)
-            non_div_util = static_util - base_n_weight * div_vec
-            v1_no_learn_base = max(float(static_util[j]) for j in pool_indices)
 
             for i in screen_order:
                 mu_y = float(d_mean_vec[i])
@@ -303,6 +315,21 @@ class PosteriorSelectorV3:
                     )
                 else:
                     div_next = np.zeros(len(valid_candidates), dtype=np.float64)
+
+                # Matched no-learning baseline continuation value evaluated on the SAME hist_next (pure Blackwell VoI)
+                u_no_learn = (
+                    cfg.w_d * qd_vec
+                    + eff_w_b * qb_vec
+                    + base_n_weight * div_next
+                    + cfg.w_c * qc_vec
+                    + (cfg.w_b * u_b * 0.5 if use_behavioural_model and use_playstyle_uncertainty else 0.0)
+                )
+                safe_base_mask = over_vec <= cfg.alpha_overload
+                if np.any(safe_base_mask):
+                    v1_prior = float(np.max(u_no_learn[safe_base_mask]))
+                else:
+                    min_b_r = float(np.min(over_vec))
+                    v1_prior = float(np.max(u_no_learn[over_vec <= min_b_r + 0.025]))
 
                 expected_v1 = 0.0
                 for z_node, w_quad in zip(_GH_NODES, _GH_WEIGHTS):
@@ -336,8 +363,10 @@ class PosteriorSelectorV3:
                         v1_branch = float(np.max(u_next[over_next <= min_next_r + 0.025]))
                     expected_v1 += w_quad * v1_branch
 
-                lookahead_bonus[i] = cfg.lookahead_gamma * expected_v1
-                voi_by_idx[i] = expected_v1 - v1_no_learn_base
+                # Non-negative Bayesian Value of Information (Blackwell/Jensen gain from belief update)
+                pure_voi = max(0.0, expected_v1 - v1_prior)
+                lookahead_bonus[i] = cfg.lookahead_gamma * pure_voi
+                voi_by_idx[i] = pure_voi
 
             candidate_rank_indices = screen_order
         else:

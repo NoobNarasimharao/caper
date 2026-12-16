@@ -252,14 +252,10 @@ def train_and_calibrate_v3(seed: int = 123) -> dict[str, object]:
             inferred.update(_infer_player_theta_map(oof_by_p, fold_model, env.library, archetype_order, grid_c))
 
         sorted_pids = sorted(inferred.keys(), key=lambda k: inferred[k])
-        spread_min, spread_max = min(inferred.values()), max(inferred.values())
-        if spread_max - spread_min > 1e-6:
-            re_anchored = {
-                pid: float(0.14 + 0.76 * ((inferred[pid] - spread_min) / (spread_max - spread_min)))
-                for pid in sorted_pids
-            }
-        else:
-            re_anchored = inferred
+        n_p = len(sorted_pids)
+        # Rank-preserving Uniform[0.16, 0.90] IRT identifiability anchor (robust to outlier spread)
+        q_grid = np.linspace(0.16, 0.90, n_p)
+        re_anchored = {pid: float(q_grid[rank]) for rank, pid in enumerate(sorted_pids)}
         delta_theta = float(np.mean([abs(re_anchored[p] - theta_train[p]) for p in re_anchored]))
         corr_audit = float(
             np.corrcoef(
@@ -326,12 +322,10 @@ def train_and_calibrate_v3(seed: int = 123) -> dict[str, object]:
     # Refit final artifact on combined EM-inferred train+val cohort while keeping val conformal stats fixed
     combined_tv_obs = train_obs + val_obs
     combined_by_p = {**train_by_p, **val_by_p}
-    combined_theta = _infer_player_theta_map(combined_by_p, em_model, env.library, archetype_order, grid_c)
-    c_min, c_max = min(combined_theta.values()), max(combined_theta.values())
-    combined_theta = {
-        k: float(0.14 + 0.76 * ((v - c_min) / max(c_max - c_min, 1e-6)))
-        for k, v in combined_theta.items()
-    }
+    combined_theta_raw = _infer_player_theta_map(combined_by_p, em_model, env.library, archetype_order, grid_c)
+    c_sorted = sorted(combined_theta_raw.keys(), key=lambda k: combined_theta_raw[k])
+    q_comb = np.linspace(0.16, 0.90, len(c_sorted))
+    combined_theta = {pid: float(q_comb[rank]) for rank, pid in enumerate(c_sorted)}
     X_tv_final, y_tv_final = _build_X(combined_tv_obs, combined_theta, env.library, archetype_order)
     final_model = CalibratedDifficultyModelV3(archetype_order=archetype_order, random_state=seed)
     final_model.fit(X_tv_final, y_tv_final)

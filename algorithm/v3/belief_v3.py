@@ -52,7 +52,7 @@ class BeliefConfigV3:
     max_hypotheses: int = 4
     skill_hazard: float = 0.025
     # Local neighbor drift probability (splits across g_{m-1} and g_{m+1}); zero global uniform floor!
-    skill_local_drift: float = 0.02
+    skill_local_drift: float = 0.032
     style_hazard: float = 0.04
     style_within_discount: float = 0.92
     style_prior_alpha: tuple[float, float, float] = (1.5, 1.5, 1.5)
