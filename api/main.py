@@ -58,7 +58,10 @@ def create_app(
         return HealthResponse(
             status="ok",
             algorithm_version=services.active_algorithm_version,
-            ml_difficulty_loaded=services.brsec.difficulty_estimator.ml_model is not None,
+            ml_difficulty_loaded=(
+                services.bhbrs.ml_model_v3 is not None
+                or services.brsec.difficulty_estimator.ml_model is not None
+            ),
             regions_count=len(services.regions.list_ids()),
             archetypes_count=len(services.library.list_ids()),
         )

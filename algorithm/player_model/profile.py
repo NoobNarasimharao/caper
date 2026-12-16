@@ -49,6 +49,7 @@ class PlayerProfile:
         )
         self.stats = PlayerStats()
         self.brsec_belief_state: dict[str, object] | None = None
+        self.bhbrs_belief_state: dict[str, object] | None = None
         self.created_at = datetime.now(timezone.utc).isoformat()
         self.updated_at = self.created_at
 
@@ -126,6 +127,7 @@ class PlayerProfile:
             "capability_model": self.capability_model.to_dict(),
             "behaviour_model": self.behaviour_model.to_dict(),
             "brsec_belief_state": self.brsec_belief_state,
+            "bhbrs_belief_state": self.bhbrs_belief_state,
         }
 
     @classmethod
@@ -157,4 +159,6 @@ class PlayerProfile:
         )
         raw_belief = data.get("brsec_belief_state")
         profile.brsec_belief_state = raw_belief if isinstance(raw_belief, dict) else None
+        raw_v3 = data.get("bhbrs_belief_state")
+        profile.bhbrs_belief_state = raw_v3 if isinstance(raw_v3, dict) else None
         return profile

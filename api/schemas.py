@@ -43,6 +43,12 @@ class PlayerProfileResponse(BaseModel):
     capability_history: list[dict[str, object]]
     behaviour_history: list[dict[str, object]]
     updated_at: str
+    skill_std: float | None = None
+    skill_ci_low: float | None = None
+    skill_ci_high: float | None = None
+    last_skill_shift_prob: float | None = None
+    last_style_shift_prob: float | None = None
+    skill_posterior_grid: list[dict[str, float]] = Field(default_factory=list)
 
 
 class TelemetrySubmitRequest(BaseModel):
@@ -71,7 +77,7 @@ class EncounterGenerateRequest(BaseModel):
     world_context: WorldContextInput
     seed: int | None = None
     include_invalid_probes: bool = True
-    algorithm: Literal["brsec", "ccmor"] = "brsec"
+    algorithm: Literal["bhbrs", "brsec_cal", "brsec", "ccmor"] = "bhbrs"
     history_override: list[HistoryEntryInput] | None = None
     capability_override: CapabilitySnapshot | None = None
     behaviour_override: BehaviourSnapshot | None = None
@@ -131,6 +137,13 @@ class EncounterGenerateResponse(BaseModel):
     rejected_candidates: list[RejectedCandidateSummary]
     generation_latency_ms: float
     algorithm_version: str
+    tail_risk: float = 0.0
+    safe_pool_size: int = 0
+    rejected_unsafe_count: int = 0
+    safety_fallback_triggered: bool = False
+    lookahead_voi: float = 0.0
+    skill_shift_prob: float = 0.0
+    style_shift_prob: float = 0.0
 
 
 class EncounterCompleteRequest(BaseModel):
@@ -168,10 +181,24 @@ class EncounterHistoryItem(BaseModel):
     rejected_candidates: list[RejectedCandidateSummary]
     generation_latency_ms: float
     algorithm_version: str
+    tail_risk: float = 0.0
+    safe_pool_size: int = 0
+    rejected_unsafe_count: int = 0
+    safety_fallback_triggered: bool = False
+    lookahead_voi: float = 0.0
+    skill_shift_prob: float = 0.0
+    style_shift_prob: float = 0.0
     completed: bool | None
     player_survived: bool | None
     created_at: str
     completed_at: str | None
+    tail_risk: float = 0.0
+    safe_pool_size: int = 0
+    rejected_unsafe_count: int = 0
+    safety_fallback_triggered: bool = False
+    lookahead_voi: float = 0.0
+    skill_shift_prob: float = 0.0
+    style_shift_prob: float = 0.0
 
 
 class HealthResponse(BaseModel):

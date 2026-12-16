@@ -42,10 +42,13 @@ def submit_player_telemetry(
     db: Session = Depends(_get_db),
 ) -> PlayerProfileResponse:
     profile = services.get_or_create_player(db, req.player_id, create_if_missing=True)
-    belief = services.hydrate_brsec_belief(profile)
-    belief.update_playstyle(req.telemetry)
+    belief_v2 = services.hydrate_brsec_belief(profile)
+    belief_v2.update_playstyle(req.telemetry)
+    belief_v3 = services.hydrate_v3_belief(profile, engine=services.bhbrs)
+    belief_v3.update_playstyle(req.telemetry)
     profile.update(req.telemetry)
     services.persist_brsec_belief(profile)
+    services.persist_v3_belief(profile, engine=services.bhbrs)
     services.save_player(db, profile)
     return services.profile_to_response(profile)
 

@@ -87,7 +87,7 @@ def generate_encounter(
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
 
-    # Optional ephemeral overrides for controlled client/test queries.
+    # Optional ephemeral overrides & versioned algorithm routing.
     if req.algorithm == "ccmor":
         if req.capability_override is not None:
             c = req.capability_override
@@ -112,7 +112,7 @@ def generate_encounter(
             seed=req.seed,
             include_invalid_probes=req.include_invalid_probes,
         )
-    else:
+    elif req.algorithm == "brsec":
         belief = services.hydrate_brsec_belief(profile)
         if req.capability_override is not None:
             c = req.capability_override
@@ -124,6 +124,21 @@ def generate_encounter(
             tot = max(b.aggressive + b.defensive + b.evasive, 1e-6)
             belief.alpha_b = np.array([b.aggressive / tot, b.defensive / tot, b.evasive / tot]) * 30.0
         generated = services.brsec.generate_encounter(
+            player_profile=profile,
+            world_context=world_ctx,
+            seed=req.seed,
+            include_invalid_probes=req.include_invalid_probes,
+        )
+    else:
+        v3_engine = services.brsec_cal if req.algorithm == "brsec_cal" else services.bhbrs
+        belief3 = services.hydrate_v3_belief(profile, engine=v3_engine)
+        if req.capability_override is not None:
+            belief3.point_skill_override = float(req.capability_override.combat_effectiveness)
+        if req.behaviour_override is not None:
+            b = req.behaviour_override
+            tot = max(b.aggressive + b.defensive + b.evasive, 1e-6)
+            belief3.style_hyps[0].alpha_b = np.array([b.aggressive / tot, b.defensive / tot, b.evasive / tot]) * 30.0
+        generated = v3_engine.generate_encounter(
             player_profile=profile,
             world_context=world_ctx,
             seed=req.seed,
@@ -159,6 +174,16 @@ def generate_encounter(
         "overall": 0.5 * (generated.capability_confidence_mean + generated.behaviour_confidence_mean),
     }
 
+    diag_payload = {
+        "tail_risk": float(getattr(generated, "tail_risk", 0.0)),
+        "safe_pool_size": int(getattr(generated, "safe_pool_size", 0)),
+        "rejected_unsafe_count": int(getattr(generated, "rejected_unsafe_count", 0)),
+        "safety_fallback_triggered": bool(getattr(generated, "safety_fallback_triggered", False)),
+        "lookahead_voi": float(getattr(generated, "lookahead_voi", 0.0)),
+        "skill_shift_prob": float(getattr(generated, "skill_shift_prob", 0.0)),
+        "style_shift_prob": float(getattr(generated, "style_shift_prob", 0.0)),
+    }
+
     orm_row = EncounterORM(
         encounter_id=generated.encounter_id,
         player_id=req.player_id,
@@ -183,6 +208,7 @@ def generate_encounter(
         rejected_candidates_json=json.dumps([r.model_dump() for r in rejected_summaries]),
         generation_latency_ms=generated.generation_latency_ms,
         algorithm_version=generated.algorithm_version,
+        diagnostics_json=json.dumps(diag_payload),
     )
     db.add(orm_row)
     db.commit()
@@ -227,6 +253,13 @@ def generate_encounter(
         rejected_candidates=rejected_summaries,
         generation_latency_ms=generated.generation_latency_ms,
         algorithm_version=generated.algorithm_version,
+        tail_risk=diag_payload["tail_risk"],
+        safe_pool_size=diag_payload["safe_pool_size"],
+        rejected_unsafe_count=diag_payload["rejected_unsafe_count"],
+        safety_fallback_triggered=diag_payload["safety_fallback_triggered"],
+        lookahead_voi=diag_payload["lookahead_voi"],
+        skill_shift_prob=diag_payload["skill_shift_prob"],
+        style_shift_prob=diag_payload["style_shift_prob"],
     )
 
 
@@ -255,7 +288,31 @@ def complete_encounter(
     enc_row.completed_at = datetime.now(timezone.utc)
     db.commit()
 
-    if enc_row.algorithm_version == services.brsec.algorithm_version:
+    if enc_row.algorithm_version in (services.bhbrs.algorithm_version, services.brsec_cal.algorithm_version):
+        v3_engine = (
+            services.brsec_cal
+            if enc_row.algorithm_version == services.brsec_cal.algorithm_version
+            else services.bhbrs
+        )
+        services.hydrate_v3_belief(profile, engine=v3_engine)
+        comp = EncounterComposition(json.loads(enc_row.composition_json))
+        region = services.regions.get(enc_row.region_id)
+        world_ctx = WorldContext(region=region)
+        profile.stats.total_encounters += 1
+        if req.telemetry.abandoned:
+            profile.stats.abandoned_encounters += 1
+        elif req.telemetry.completed and req.telemetry.player_survived:
+            profile.stats.completed_encounters += 1
+        else:
+            profile.stats.failed_encounters += 1
+        v3_engine.update_from_telemetry(
+            player_id=req.player_id,
+            composition=comp,
+            world_context=world_ctx,
+            telemetry=req.telemetry,
+        )
+        services.persist_v3_belief(profile, engine=v3_engine)
+    elif enc_row.algorithm_version == services.brsec.algorithm_version:
         services.hydrate_brsec_belief(profile)
         comp = EncounterComposition(json.loads(enc_row.composition_json))
         region = services.regions.get(enc_row.region_id)

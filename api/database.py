@@ -6,7 +6,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Generator
 
-from sqlalchemy import Boolean, DateTime, Float, Integer, String, Text, create_engine
+from sqlalchemy import Boolean, DateTime, Float, Integer, String, Text, create_engine, text
 from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column, sessionmaker
 
 
@@ -63,6 +63,7 @@ class EncounterORM(Base):
     rejected_candidates_json: Mapped[str] = mapped_column(Text, nullable=False)
     generation_latency_ms: Mapped[float] = mapped_column(Float, nullable=False)
     algorithm_version: Mapped[str] = mapped_column(String(64), nullable=False)
+    diagnostics_json: Mapped[str | None] = mapped_column(Text, nullable=True)
 
     completed: Mapped[bool | None] = mapped_column(Boolean, nullable=True)
     player_survived: Mapped[bool | None] = mapped_column(Boolean, nullable=True)
@@ -80,6 +81,12 @@ def create_sqlite_session_factory(db_path: Path | str = "caper.db") -> tuple[obj
     connect_args = {"check_same_thread": False}
     engine = create_engine(url, connect_args=connect_args, future=True)
     Base.metadata.create_all(bind=engine)
+    # Safe additive migration for pre-existing caper.db encounters table
+    with engine.connect() as conn:
+        cols = {row[1] for row in conn.execute(text("PRAGMA table_info(encounters)")).fetchall()}
+        if "diagnostics_json" not in cols:
+            conn.execute(text("ALTER TABLE encounters ADD COLUMN diagnostics_json TEXT"))
+            conn.commit()
     session_factory = sessionmaker(bind=engine, autoflush=False, autocommit=False, expire_on_commit=False)
     return engine, session_factory
 

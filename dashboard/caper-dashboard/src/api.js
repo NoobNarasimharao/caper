@@ -21,12 +21,13 @@ export const caperApi = {
   getRegions: () => fetchJson("/api/world/regions"),
   getArchetypes: () => fetchJson("/api/enemies/archetypes"),
   getExperiments: () => fetchJson("/api/experiments"),
-  generateEncounter: (playerId, regionId, spawnZoneId = null) =>
+  generateEncounter: (playerId, regionId, spawnZoneId = null, algorithm = "bhbrs") =>
     fetchJson("/api/encounter/generate", {
       method: "POST",
       body: JSON.stringify({
         player_id: playerId,
         world_context: { region_id: regionId, spawn_zone_id: spawnZoneId },
+        algorithm,
       }),
     }),
 };

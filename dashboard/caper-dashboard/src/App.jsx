@@ -39,6 +39,7 @@ export default function App() {
   const [experiments, setExperiments] = useState(null);
   const [selectedEncounterId, setSelectedEncounterId] = useState("");
   const [regions, setRegions] = useState([]);
+  const [selectedAlgorithm, setSelectedAlgorithm] = useState("bhbrs");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
 
@@ -90,12 +91,14 @@ export default function App() {
         ? encounters.reduce((acc, e) => acc + (e.generation_latency_ms || 0), 0) / total
         : 0;
     const contextViolations = encounters.filter((e) => e.context_score <= 0).length;
+    const fallbacksTriggered = encounters.filter((e) => e.safety_fallback_triggered).length;
     return {
       total,
       completed,
       uniqueComps,
       avgLatency: avgLatency.toFixed(2),
       contextViolations,
+      fallbacksTriggered,
       version: health?.algorithm_version || "N/A",
     };
   }, [encounters, health]);
@@ -127,6 +130,17 @@ export default function App() {
           </p>
         </div>
         <div className="d-flex align-items-center gap-2">
+          <select
+            className="form-select form-select-sm bg-dark text-light border-secondary w-auto"
+            value={selectedAlgorithm}
+            onChange={(e) => setSelectedAlgorithm(e.target.value)}
+            title="Select CAPER Version for Live Test Generation"
+          >
+            <option value="bhbrs">BH-BRS H=2 (v0.3.0)</option>
+            <option value="brsec_cal">BRS-EC-Cal H=1 Control (v0.3.0)</option>
+            <option value="brsec">BRS-EC Draft 2 (v0.2.0)</option>
+            <option value="ccmor">CC-MOR Draft 1 (v0.1.0)</option>
+          </select>
           <span className={`badge ${health ? "bg-success" : "bg-danger"}`}>
             {health ? `API Online (${health.algorithm_version})` : "API Offline"}
           </span>
@@ -261,7 +275,23 @@ export default function App() {
                           </li>
                         ))}
                       </ul>
-                      <h6 className="mt-4 mb-2 text-info">Behavioural Tendencies (Continuous)</h6>
+                      <h6 className="mt-4 mb-2 text-info">Uncertainty, Credible Bounds &amp; Regime Shifts</h6>
+                      <div className="small text-secondary mb-3">
+                        {selectedPlayer.skill_std !== null && selectedPlayer.skill_std !== undefined ? (
+                          <div>
+                            Skill Std: <strong className="text-light">{selectedPlayer.skill_std.toFixed(4)}</strong> | 95% CI:{" "}
+                            <strong className="text-light">
+                              [{Number(selectedPlayer.skill_ci_low).toFixed(3)}, {Number(selectedPlayer.skill_ci_high).toFixed(3)}]
+                            </strong>
+                            <br />
+                            Skill Shift Prob: <strong className="text-warning">{Number(selectedPlayer.last_skill_shift_prob || 0).toFixed(3)}</strong> | Style Shift Prob:{" "}
+                            <strong className="text-warning">{Number(selectedPlayer.last_style_shift_prob || 0).toFixed(3)}</strong>
+                          </div>
+                        ) : (
+                          <div>EWMA capability baseline profile (no Bayesian grid posterior attached).</div>
+                        )}
+                      </div>
+                      <h6 className="mt-3 mb-2 text-info">Behavioural Tendencies (Continuous)</h6>
                       <div className="d-flex flex-wrap gap-2">
                         {Object.entries(selectedPlayer.behaviour).map(([k, v]) => (
                           <span key={k} className="badge bg-secondary p-2">
@@ -280,7 +310,7 @@ export default function App() {
                           description="Submit encounter telemetry to observe capability evolution over time."
                         />
                       ) : (
-                        <ResponsiveContainer width="100%" height={280}>
+                        <ResponsiveContainer width="100%" height={240}>
                           <LineChart data={playerTimelineData}>
                             <CartesianGrid stroke="#334155" strokeDasharray="3 3" />
                             <XAxis dataKey="step" stroke="#94a3b8" />
@@ -294,6 +324,20 @@ export default function App() {
                             <Line type="monotone" dataKey="confidence" stroke="#c084fc" strokeDasharray="4 4" />
                           </LineChart>
                         </ResponsiveContainer>
+                      )}
+                      {selectedPlayer.skill_posterior_grid && selectedPlayer.skill_posterior_grid.length > 0 && (
+                        <div className="mt-3">
+                          <h6 className="mb-2 text-info">Skill Posterior Distribution p(theta_c)</h6>
+                          <ResponsiveContainer width="100%" height={150}>
+                            <BarChart data={selectedPlayer.skill_posterior_grid}>
+                              <CartesianGrid stroke="#334155" strokeDasharray="3 3" />
+                              <XAxis dataKey="skill" stroke="#94a3b8" />
+                              <YAxis stroke="#94a3b8" />
+                              <Tooltip />
+                              <Bar dataKey="prob" name="Posterior Mass" fill="#38bdf8" />
+                            </BarChart>
+                          </ResponsiveContainer>
+                        </div>
                       )}
                     </div>
                   </div>
@@ -371,8 +415,55 @@ export default function App() {
             />
           ) : (
             <div className="d-flex flex-column gap-4">
+              {experiments.provenance && (
+                <div className="caper-card p-3">
+                  <h5 className="mb-2">Experimental Provenance &amp; Calibration ({experiments.version || "v0.3.0"})</h5>
+                  <div className="small text-secondary mb-2">
+                    Git Commit: <strong className="text-light">{experiments.provenance.git_commit}</strong> | Seeds:{" "}
+                    <strong className="text-light">{experiments.provenance.n_seeds}</strong> | Runtime:{" "}
+                    <strong className="text-light">{experiments.provenance.total_runtime_sec}s</strong> | Oracle True-Skill Used:{" "}
+                    <strong className="text-success">{String(experiments.provenance.em_irt_uses_oracle_true_skill)}</strong>
+                  </div>
+                  <div className="row g-3 mt-1">
+                    {experiments.em_irt_calibration?.conformal_calibration && (
+                      <div className="col-md-6">
+                        <div className="p-2 border border-secondary rounded small">
+                          <strong className="text-info">EM-IRT Split-Conformal Calibration</strong>
+                          <div>
+                            Test MAE: {experiments.em_irt_calibration.unseen_test_metrics?.test_mae} | Test RMSE:{" "}
+                            {experiments.em_irt_calibration.unseen_test_metrics?.test_rmse} | Test R²:{" "}
+                            {experiments.em_irt_calibration.unseen_test_metrics?.test_r2} | Latent Corr r:{" "}
+                            {experiments.em_irt_calibration.unseen_test_metrics?.audit_test_latent_skill_corr}
+                          </div>
+                          <div>
+                            RF Scale: {experiments.em_irt_calibration.conformal_calibration.rf_scale} | Obs Sigma:{" "}
+                            {experiments.em_irt_calibration.conformal_calibration.obs_noise_sigma} | Val Cov:{" "}
+                            {(experiments.em_irt_calibration.conformal_calibration.calibrated_val_coverage * 100).toFixed(1)}%
+                          </div>
+                        </div>
+                      </div>
+                    )}
+                    {experiments.generalization?.risk_calibration_reliability && (
+                      <div className="col-md-6">
+                        <div className="p-2 border border-secondary rounded small">
+                          <strong className="text-info">Overload Risk Calibration (Exp G)</strong>
+                          <div>
+                            Observed Overload: {(experiments.generalization.risk_calibration_reliability.observed_overload_rate * 100).toFixed(2)}% | Fallback Rate:{" "}
+                            {(experiments.generalization.risk_calibration_reliability.fallback_rate * 100).toFixed(2)}% | ECE:{" "}
+                            {experiments.generalization.risk_calibration_reliability.ece}
+                          </div>
+                          <div>
+                            Evaluated Encounters: {experiments.generalization.risk_calibration_reliability.total_encounters}
+                          </div>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              )}
+
               <div className="caper-card p-3">
-                <h5 className="mb-3">Baseline Comparison (Seed {experiments.seed})</h5>
+                <h5 className="mb-3">Baseline Comparison ({experiments.provenance?.n_seeds || 30} Seeds)</h5>
                 <ResponsiveContainer width="100%" height={280}>
                   <BarChart data={experiments.baselines}>
                     <CartesianGrid stroke="#334155" strokeDasharray="3 3" />
@@ -381,9 +472,9 @@ export default function App() {
                     <Tooltip />
                     <Legend />
                     <Bar dataKey="mean_difficulty_mismatch" name="Difficulty Mismatch" fill="#f87171" />
+                    <Bar dataKey="overload_violation_rate" name="Overload Rate" fill="#fb923c" />
+                    <Bar dataKey="skill_mae" name="Skill MAE" fill="#38bdf8" />
                     <Bar dataKey="consecutive_cosine_similarity" name="Consecutive Similarity" fill="#fbbf24" />
-                    <Bar dataKey="mean_behavioural_suitability" name="Behavioural Fit" fill="#38bdf8" />
-                    <Bar dataKey="satisfaction_proxy_mean" name="Synthetic Proxy" fill="#34d399" />
                   </BarChart>
                 </ResponsiveContainer>
                 <div className="table-responsive mt-3">
@@ -391,11 +482,13 @@ export default function App() {
                     <thead>
                       <tr>
                         <th>Method</th>
-                        <th>Unique / Player</th>
-                        <th>Consec. Sim</th>
-                        <th>Diff. Mismatch</th>
-                        <th>Behav. Fit</th>
-                        <th>Violations</th>
+                        <th>Mismatch</th>
+                        <th>Cold Mismatch</th>
+                        <th>Overload</th>
+                        <th>Fallback</th>
+                        <th>Skill MAE</th>
+                        <th>CI95 Cov</th>
+                        <th>Unique/P</th>
                         <th>Latency (ms)</th>
                       </tr>
                     </thead>
@@ -403,11 +496,13 @@ export default function App() {
                       {experiments.baselines.map((b) => (
                         <tr key={b.method}>
                           <td className="fw-semibold">{b.method}</td>
-                          <td>{b.unique_compositions_per_player}</td>
-                          <td>{b.consecutive_cosine_similarity}</td>
                           <td>{b.mean_difficulty_mismatch}</td>
-                          <td>{b.mean_behavioural_suitability}</td>
-                          <td>{b.hard_constraint_violations}</td>
+                          <td>{b.cold_start_difficulty_mismatch}</td>
+                          <td>{b.overload_violation_rate ?? "—"}</td>
+                          <td>{b.safety_fallback_rate ?? "—"}</td>
+                          <td>{b.skill_mae ?? "—"}</td>
+                          <td>{b.ci95_coverage ?? "—"}</td>
+                          <td>{b.unique_compositions_per_player}</td>
                           <td>{b.mean_latency_ms}</td>
                         </tr>
                       ))}
@@ -417,28 +512,32 @@ export default function App() {
               </div>
 
               <div className="caper-card p-3">
-                <h5 className="mb-3">Ablation Study</h5>
+                <h5 className="mb-3">Causal Ablation Study</h5>
                 <div className="table-responsive">
                   <table className="table table-dark table-dark-custom table-sm">
                     <thead>
                       <tr>
                         <th>Variant</th>
-                        <th>Cold-Start Diff Mismatch</th>
-                        <th>Full Diff Mismatch</th>
-                        <th>Consec. Similarity</th>
-                        <th>Behav. Fit</th>
-                        <th>Unique / Player</th>
+                        <th>Full Mismatch</th>
+                        <th>Cold Mismatch</th>
+                        <th>Overload</th>
+                        <th>Skill MAE</th>
+                        <th>Consec. Sim</th>
+                        <th>Unique/P</th>
+                        <th>VoI</th>
                       </tr>
                     </thead>
                     <tbody>
                       {experiments.ablations.map((a) => (
-                        <tr key={a.variant}>
-                          <td className="fw-semibold">{a.variant}</td>
+                        <tr key={a.variant || a.method}>
+                          <td className="fw-semibold">{a.variant || a.method}</td>
+                          <td>{a.mean_difficulty_mismatch ?? a.full_difficulty_mismatch}</td>
                           <td>{a.cold_start_difficulty_mismatch}</td>
-                          <td>{a.full_difficulty_mismatch}</td>
+                          <td>{a.overload_violation_rate ?? "—"}</td>
+                          <td>{a.skill_mae ?? "—"}</td>
                           <td>{a.consecutive_cosine_similarity}</td>
-                          <td>{a.mean_behavioural_suitability}</td>
                           <td>{a.unique_compositions_per_player}</td>
+                          <td>{a.mean_lookahead_voi ?? "—"}</td>
                         </tr>
                       ))}
                     </tbody>
@@ -475,6 +574,23 @@ export default function App() {
                   </select>
                 </div>
                 <p className="text-info mb-2">{selectedEncounter.selection_explanation}</p>
+                <div className="d-flex flex-wrap gap-2 mb-2">
+                  <span className={`badge ${selectedEncounter.safety_fallback_triggered ? "bg-warning text-dark" : "bg-success"}`}>
+                    {selectedEncounter.safety_fallback_triggered ? "MINIMAX OVERLOAD FALLBACK" : `SAFE CONSTRAINT SATISFIED (Pool ${selectedEncounter.safe_pool_size})`}
+                  </span>
+                  <span className="badge bg-secondary">
+                    Overload Risk: {Number(selectedEncounter.tail_risk || 0).toFixed(3)}
+                  </span>
+                  <span className="badge bg-secondary">
+                    Rejected Unsafe: {selectedEncounter.rejected_unsafe_count ?? 0}
+                  </span>
+                  <span className="badge bg-secondary">
+                    Lookahead VoI: {Number(selectedEncounter.lookahead_voi || 0).toFixed(4)}
+                  </span>
+                  <span className="badge bg-secondary">
+                    Shift Probs (Skill/Style): {Number(selectedEncounter.skill_shift_prob || 0).toFixed(2)} / {Number(selectedEncounter.style_shift_prob || 0).toFixed(2)}
+                  </span>
+                </div>
                 <div className="small text-secondary">
                   Weights: {JSON.stringify(selectedEncounter.weights_used)} | Confidence:{" "}
                   {JSON.stringify(selectedEncounter.confidence_summary)}

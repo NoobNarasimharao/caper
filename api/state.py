@@ -18,6 +18,9 @@ from algorithm.generation.archetypes import ArchetypeLibrary, build_default_arch
 from algorithm.generation.difficulty_estimator import MLDifficultyModel
 from algorithm.player_model.bayesian_belief import BayesianPlayerBelief
 from algorithm.player_model.profile import PlayerProfile
+from algorithm.v3.belief_v3 import BeliefStateV3
+from algorithm.v3.bh_brs import BhBrsAblationFlags, BhBrsEngine
+from algorithm.v3.difficulty_model_v3 import CalibratedDifficultyModelV3
 from algorithm.world_model.context import EncounterHistoryEntry
 from algorithm.world_model.region import RegionRegistry, build_default_region_registry
 from api.database import EncounterORM, PlayerORM, create_sqlite_session_factory
@@ -39,11 +42,19 @@ class AppServices:
         db_path: Path | str = Path("e:/CAPER/caper.db"),
         model_path: Path | str = Path("e:/CAPER/models/difficulty_model/difficulty_regressor.pkl"),
         results_dir: Path | str = Path("e:/CAPER/experiments/results"),
+        model_v3_path: Path | str = Path("e:/CAPER/models/difficulty_model_v3/difficulty_em_irt_v3.pkl"),
     ) -> None:
         self.config = CaperConfig()
         self.library: ArchetypeLibrary = build_default_archetype_library()
         self.regions: RegionRegistry = build_default_region_registry()
         self.results_dir = Path(results_dir)
+        default_res = Path("e:/CAPER/experiments/results")
+        self.results_v3_dir = (
+            Path("e:/CAPER/experiments/results_v3")
+            if self.results_dir == default_res
+            else None
+        )
+        self.em_irt_metrics_path = Path("e:/CAPER/models/difficulty_model_v3/em_irt_metrics_v3.json")
 
         ml_model: MLDifficultyModel | None = None
         mpath = Path(model_path)
@@ -52,6 +63,14 @@ class AppServices:
                 ml_model = MLDifficultyModel.load(mpath)
             except Exception:
                 ml_model = None
+
+        ml_model_v3: CalibratedDifficultyModelV3 | None = None
+        m3path = Path(model_v3_path)
+        if m3path.exists():
+            try:
+                ml_model_v3 = CalibratedDifficultyModelV3.load(m3path)
+            except Exception:
+                ml_model_v3 = None
 
         self.engine_obj, self.session_factory = create_sqlite_session_factory(db_path)
         self.caper = CaperEngine(
@@ -64,7 +83,19 @@ class AppServices:
             library=self.library,
             ml_difficulty_model=ml_model,
         )
-        self.active_algorithm_version = self.brsec.algorithm_version
+        self.brsec_cal = BhBrsEngine(
+            config=self.config,
+            library=self.library,
+            ml_model_v3=ml_model_v3,
+            ablation=BhBrsAblationFlags(enable_lookahead=False),
+        )
+        self.bhbrs = BhBrsEngine(
+            config=self.config,
+            library=self.library,
+            ml_model_v3=ml_model_v3,
+            ablation=BhBrsAblationFlags(enable_lookahead=True),
+        )
+        self.active_algorithm_version = self.bhbrs.algorithm_version
 
     def hydrate_brsec_belief(self, profile: PlayerProfile) -> BayesianPlayerBelief:
         """Restore persisted BayesianPlayerBelief from profile JSON into BrsecEngine."""
@@ -84,6 +115,28 @@ class AppServices:
         belief = self.brsec.get_or_create_belief(profile.player_id)
         profile.brsec_belief_state = belief.to_dict()
         self.brsec.sync_profile_after_update(profile)
+
+    def hydrate_v3_belief(self, profile: PlayerProfile, engine: BhBrsEngine | None = None) -> BeliefStateV3:
+        """Restore persisted v3 K-hypothesis BOCPD belief from profile JSON into BhBrsEngine/BRS-EC-Cal."""
+        target = engine or self.bhbrs
+        if profile.bhbrs_belief_state is not None:
+            belief = BeliefStateV3.from_dict(
+                profile.bhbrs_belief_state,
+                config=target.belief_config,
+            )
+        else:
+            belief = BeliefStateV3(config=target.belief_config)
+        belief.point_skill_override = None
+        self.bhbrs.set_belief(profile.player_id, belief)
+        self.brsec_cal.set_belief(profile.player_id, belief)
+        return belief
+
+    def persist_v3_belief(self, profile: PlayerProfile, engine: BhBrsEngine | None = None) -> None:
+        """Sync v3 belief summary & raw state back onto PlayerProfile for SQLite."""
+        target = engine or self.bhbrs
+        belief = target.get_or_create_belief(profile.player_id)
+        profile.bhbrs_belief_state = belief.to_dict()
+        target.sync_profile_after_update(profile)
 
     def get_or_create_player(self, db: Session, player_id: str, create_if_missing: bool = False) -> PlayerProfile:
         row = db.get(PlayerORM, player_id)
@@ -148,6 +201,34 @@ class AppServices:
     def profile_to_response(profile: PlayerProfile) -> PlayerProfileResponse:
         cap = profile.capability
         beh = profile.behaviour
+        skill_std = None
+        ci_low = None
+        ci_high = None
+        last_sk_shift = None
+        last_st_shift = None
+        grid_pts: list[dict[str, float]] = []
+
+        if profile.bhbrs_belief_state is not None:
+            b3 = BeliefStateV3.from_dict(profile.bhbrs_belief_state)
+            skill_std = round(b3.skill_std, 4)
+            ci_low, ci_high = b3.credible_interval(alpha=0.05)
+            last_sk_shift = round(b3.last_skill_shift_prob, 4)
+            last_st_shift = round(b3.last_style_shift_prob, 4)
+            grid_pts = [
+                {"skill": round(float(g), 3), "prob": round(float(p), 5)}
+                for g, p in zip(b3.grid_c, b3.p_skill)
+            ]
+        elif profile.brsec_belief_state is not None:
+            b2 = BayesianPlayerBelief.from_dict(profile.brsec_belief_state)
+            skill_std = round(b2.skill_std, 4)
+            ci_low, ci_high = b2.credible_interval(alpha=0.05)
+            last_sk_shift = round(b2.last_skill_shift_prob, 4)
+            last_st_shift = round(b2.last_style_shift_prob, 4)
+            grid_pts = [
+                {"skill": round(float(g), 3), "prob": round(float(p), 5)}
+                for g, p in zip(b2.grid_c, b2.p_skill)
+            ]
+
         return PlayerProfileResponse(
             player_id=profile.player_id,
             total_encounters=profile.stats.total_encounters,
@@ -163,12 +244,24 @@ class AppServices:
             capability_history=profile.capability_model.history,
             behaviour_history=profile.behaviour_model.history,
             updated_at=profile.updated_at,
+            skill_std=skill_std,
+            skill_ci_low=ci_low,
+            skill_ci_high=ci_high,
+            last_skill_shift_prob=last_sk_shift,
+            last_style_shift_prob=last_st_shift,
+            skill_posterior_grid=grid_pts,
         )
 
     @staticmethod
     def encounter_orm_to_history_item(row: EncounterORM) -> EncounterHistoryItem:
         ranked_raw = json.loads(row.ranked_candidates_json)
         rejected_raw = json.loads(row.rejected_candidates_json)
+        diag = {}
+        if getattr(row, "diagnostics_json", None):
+            try:
+                diag = json.loads(row.diagnostics_json or "{}")
+            except Exception:
+                diag = {}
         return EncounterHistoryItem(
             encounter_id=row.encounter_id,
             player_id=row.player_id,
@@ -196,4 +289,11 @@ class AppServices:
             player_survived=row.player_survived,
             created_at=row.created_at.isoformat(),
             completed_at=row.completed_at.isoformat() if row.completed_at else None,
+            tail_risk=float(diag.get("tail_risk", 0.0)),
+            safe_pool_size=int(diag.get("safe_pool_size", 0)),
+            rejected_unsafe_count=int(diag.get("rejected_unsafe_count", 0)),
+            safety_fallback_triggered=bool(diag.get("safety_fallback_triggered", False)),
+            lookahead_voi=float(diag.get("lookahead_voi", 0.0)),
+            skill_shift_prob=float(diag.get("skill_shift_prob", 0.0)),
+            style_shift_prob=float(diag.get("style_shift_prob", 0.0)),
         )

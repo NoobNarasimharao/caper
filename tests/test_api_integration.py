@@ -154,22 +154,24 @@ def test_experiments_empty_state_when_unrun(tmp_path: Path) -> None:
     assert data["baselines"] == []
 
 
-def test_brsec_persistence_and_legacy_ccmor_fallback(tmp_path: Path) -> None:
+def test_v3_and_legacy_versioned_algorithms_persistence(tmp_path: Path) -> None:
     client = _make_client(tmp_path)
     health = client.get("/api/health").json()
-    assert health["algorithm_version"] == "caper-brsec-v0.2.0"
+    assert health["algorithm_version"] == "caper-bhbrs-v0.3.0"
 
     gen1 = client.post(
         "/api/encounter/generate",
-        json={"player_id": "brs_api_p1", "world_context": {"region_id": "northern_forest"}, "seed": 12},
+        json={"player_id": "v3_api_p1", "world_context": {"region_id": "northern_forest"}, "seed": 12},
     ).json()
-    assert gen1["algorithm_version"] == "caper-brsec-v0.2.0"
+    assert gen1["algorithm_version"] == "caper-bhbrs-v0.3.0"
+    assert "safety_fallback_triggered" in gen1
+    assert "safe_pool_size" in gen1
 
     total_n = sum(gen1["composition"].values())
     comp = client.post(
         "/api/encounter/complete",
         json={
-            "player_id": "brs_api_p1",
+            "player_id": "v3_api_p1",
             "telemetry": {
                 "encounter_id": gen1["encounter_id"],
                 "completed": True,
@@ -188,17 +190,24 @@ def test_brsec_persistence_and_legacy_ccmor_fallback(tmp_path: Path) -> None:
             },
         },
     ).json()
-    assert comp["updated_profile"]["completed_encounters"] == 1
-    assert comp["updated_profile"]["overall_confidence"] > 0.0
+    up = comp["updated_profile"]
+    assert up["completed_encounters"] == 1
+    assert up["overall_confidence"] > 0.0
+    assert len(up["skill_posterior_grid"]) >= 21
 
-    # Legacy CC-MOR remains explicitly callable via algorithm="ccmor".
-    legacy = client.post(
-        "/api/encounter/generate",
-        json={
-            "player_id": "brs_api_p1",
-            "world_context": {"region_id": "northern_forest"},
-            "seed": 12,
-            "algorithm": "ccmor",
-        },
-    ).json()
-    assert legacy["algorithm_version"] == "caper-v0.1.0"
+    # Matched H=1 Control (caper-brsec-cal-v0.3.0), Draft 2 BRS-EC, and Draft 1 CC-MOR remain callable.
+    for alg, expected_ver in (
+        ("brsec_cal", "caper-brsec-cal-v0.3.0"),
+        ("brsec", "caper-brsec-v0.2.0"),
+        ("ccmor", "caper-v0.1.0"),
+    ):
+        resp = client.post(
+            "/api/encounter/generate",
+            json={
+                "player_id": "v3_api_p1",
+                "world_context": {"region_id": "northern_forest"},
+                "seed": 12,
+                "algorithm": alg,
+            },
+        ).json()
+        assert resp["algorithm_version"] == expected_ver
