@@ -1,0 +1,57 @@
+{
+  "version": "em-irt-conformal-v0.3.0",
+  "uses_oracle_true_skill": false,
+  "seed": 123,
+  "total_players": 44,
+  "train_players": 25,
+  "val_players": 9,
+  "test_players": 10,
+  "total_samples": 1100,
+  "em_trace": [
+    {
+      "iteration": 1,
+      "mean_theta_delta": 0.07081,
+      "audit_latent_r": 0.9422
+    },
+    {
+      "iteration": 2,
+      "mean_theta_delta": 0.02492,
+      "audit_latent_r": 0.9487
+    },
+    {
+      "iteration": 3,
+      "mean_theta_delta": 0.01822,
+      "audit_latent_r": 0.9482
+    },
+    {
+      "iteration": 4,
+      "mean_theta_delta": 0.01394,
+      "audit_latent_r": 0.9449
+    },
+    {
+      "iteration": 5,
+      "mean_theta_delta": 0.01469,
+      "audit_latent_r": 0.9424
+    }
+  ],
+  "conformal_calibration": {
+    "rf_scale": 1.44,
+    "obs_noise_sigma": 0.035,
+    "target_coverage": 0.95,
+    "raw_rf_val_coverage": 0.8376,
+    "calibrated_val_coverage": 0.9658
+  },
+  "unseen_test_metrics": {
+    "test_mae": 0.0493,
+    "test_rmse": 0.0757,
+    "test_r2": 0.9187,
+    "raw_rf_test_coverage": 0.9308,
+    "calibrated_test_coverage": 0.9923,
+    "audit_test_latent_skill_corr": 0.9011,
+    "pre_refit_calibrated_test_coverage": 0.9923
+  },
+  "monotonicity_audit": {
+    "total_valid_region_compositions": 92,
+    "non_monotonic_bumps_gt_0.015": 0
+  }
+}

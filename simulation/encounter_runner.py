@@ -65,6 +65,12 @@ class EncounterStepLog:
     tail_risk: float
     generation_latency_ms: float
     algorithm_version: str
+    safe_pool_size: int = 0
+    rejected_unsafe_count: int = 0
+    safety_fallback_triggered: bool = False
+    lookahead_voi: float = 0.0
+    skill_shift_prob: float = 0.0
+    style_shift_prob: float = 0.0
 
 
 class EncounterRunner:
@@ -129,6 +135,12 @@ class EncounterRunner:
         ci_low = float(getattr(gen, "skill_ci_low", max(0.0, profile.capability.combat_effectiveness - 1.96 * skill_std)))
         ci_high = float(getattr(gen, "skill_ci_high", min(1.0, profile.capability.combat_effectiveness + 1.96 * skill_std)))
         tail_risk = float(getattr(gen, "tail_risk", 0.0))
+        safe_pool_size = int(getattr(gen, "safe_pool_size", 0))
+        rejected_unsafe_count = int(getattr(gen, "rejected_unsafe_count", 0))
+        safety_fallback_triggered = bool(getattr(gen, "safety_fallback_triggered", False))
+        lookahead_voi = float(getattr(gen, "lookahead_voi", 0.0))
+        skill_shift_prob = float(getattr(gen, "skill_shift_prob", 0.0))
+        style_shift_prob = float(getattr(gen, "style_shift_prob", 0.0))
 
         # Capture true latent vectors before advancing step counter.
         true_cap = agent.current_params.true_capability
@@ -173,5 +185,11 @@ class EncounterRunner:
             tail_risk=tail_risk,
             generation_latency_ms=gen.generation_latency_ms,
             algorithm_version=gen.algorithm_version,
+            safe_pool_size=safe_pool_size,
+            rejected_unsafe_count=rejected_unsafe_count,
+            safety_fallback_triggered=safety_fallback_triggered,
+            lookahead_voi=lookahead_voi,
+            skill_shift_prob=skill_shift_prob,
+            style_shift_prob=style_shift_prob,
         )
         return gen, outcome, log
