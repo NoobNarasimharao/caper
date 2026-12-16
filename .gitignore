@@ -1,0 +1,54 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.venv/
+venv/
+env/
+.pytest_cache/
+.coverage
+htmlcov/
+*.egg-info/
+dist/
+build/
+
+# SQLite & local data
+*.db
+*.sqlite
+*.sqlite3
+datasets/generated/*
+!datasets/generated/.gitkeep
+datasets/raw/*
+!datasets/raw/.gitkeep
+datasets/processed/*
+!datasets/processed/.gitkeep
+experiments/results/*
+!experiments/results/.gitkeep
+models/**/*.joblib
+models/**/*.pkl
+
+# Node / Dashboard
+dashboard/caper-dashboard/node_modules/
+dashboard/caper-dashboard/dist/
+dashboard/caper-dashboard/.vite/
+
+# Unity
+unity_game/CAPERGame/Library/
+unity_game/CAPERGame/Temp/
+unity_game/CAPERGame/Obj/
+unity_game/CAPERGame/Build/
+unity_game/CAPERGame/Builds/
+unity_game/CAPERGame/Logs/
+unity_game/CAPERGame/UserSettings/
+*.csproj
+*.sln
+*.user
+*.pidb
+*.booproj
+
+# IDE & OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

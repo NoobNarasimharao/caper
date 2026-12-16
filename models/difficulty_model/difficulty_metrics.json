@@ -1,0 +1,40 @@
+{
+  "seed": 42,
+  "total_samples": 900,
+  "unique_players": 36,
+  "train_players": 21,
+  "val_players": 6,
+  "test_players": 9,
+  "best_model_by_val_rmse": "random_forest",
+  "metrics": {
+    "baseline_weight_sum": {
+      "test_mae": 0.17087677721554514,
+      "test_rmse": 0.19952822312351323,
+      "test_r2": 0.5242006051318255
+    },
+    "linear": {
+      "val_mae": 0.05769675102508219,
+      "val_rmse": 0.0772196129440863,
+      "val_r2": 0.8880748198595627,
+      "test_mae": 0.0739640737763921,
+      "test_rmse": 0.10141849124066299,
+      "test_r2": 0.8770723706879267
+    },
+    "random_forest": {
+      "val_mae": 0.039242122644955656,
+      "val_rmse": 0.05628186110681422,
+      "val_r2": 0.9405421143627563,
+      "test_mae": 0.04594286796284725,
+      "test_rmse": 0.07517740513636806,
+      "test_r2": 0.9324555176096853
+    },
+    "gradient_boosting": {
+      "val_mae": 0.03752492006382706,
+      "val_rmse": 0.06176208641856951,
+      "val_r2": 0.9283994301759502,
+      "test_mae": 0.044604766945338076,
+      "test_rmse": 0.07397503916858086,
+      "test_r2": 0.934598814163268
+    }
+  }
+}

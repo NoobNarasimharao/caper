@@ -1,0 +1,61 @@
+{
+  "n_players": 120,
+  "seed": 42,
+  "evaluations": [
+    {
+      "method": "kmeans",
+      "k": 2,
+      "silhouette_score": 0.4578
+    },
+    {
+      "method": "kmeans",
+      "k": 3,
+      "silhouette_score": 0.5434
+    },
+    {
+      "method": "kmeans",
+      "k": 4,
+      "silhouette_score": 0.6742
+    },
+    {
+      "method": "kmeans",
+      "k": 5,
+      "silhouette_score": 0.5822
+    },
+    {
+      "method": "kmeans",
+      "k": 6,
+      "silhouette_score": 0.4693
+    },
+    {
+      "method": "gmm",
+      "k": 2,
+      "silhouette_score": 0.3608,
+      "bic": -742.97
+    },
+    {
+      "method": "gmm",
+      "k": 3,
+      "silhouette_score": 0.5112,
+      "bic": -1053.81
+    },
+    {
+      "method": "gmm",
+      "k": 4,
+      "silhouette_score": 0.6742,
+      "bic": -1164.49
+    },
+    {
+      "method": "gmm",
+      "k": 5,
+      "silhouette_score": 0.5822,
+      "bic": -1095.86
+    },
+    {
+      "method": "gmm",
+      "k": 6,
+      "silhouette_score": 0.483,
+      "bic": -1044.92
+    }
+  ]
+}

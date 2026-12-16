@@ -1,0 +1,287 @@
+\documentclass[conference]{IEEEtran}
+
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{algorithm}
+\usepackage{algorithmic}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{hyperref}
+\usepackage{cite}
+\usepackage{xcolor}
+
+\graphicspath{{../../experiments/results/plots/}}
+
+\title{CAPER: Bayesian Regime-Switching Forward-Inverse Control for Dynamic Open-World Combat Encounter Recomposition}
+
+\author{
+\IEEEauthorblockN{M.Komal Narasimha Rao}
+\IEEEauthorblockA{Independent AI \& Game Systems Research\\
+Email: komalnarasimharao@gmail.com\\
+Repository: \texttt{CAPER} (\texttt{caper-brsec-v0.2.0})}
+}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+Dynamic ambient encounters in open-world action-adventure games must adapt multi-archetype enemy compositions to player skill, playstyle, regional invariants, and recent encounter history under sparse, noisy, and non-stationary telemetry. Existing Dynamic Difficulty Adjustment (DDA), Experience-Driven PCG, and heuristic multi-objective pipelines suffer from two structural failures: (i) difficulty-blind capability updates inflate estimated skill after easy wins, and (ii) certainty-equivalent plug-in optimization ignores epistemic sensitivity to player uncertainty and conflates playstyle shifts with skill drift. We present \textbf{BRS-EC} (\emph{Bayesian Regime-Switching Forward-Inverse Encounter Control}), the core algorithmic engine of the \textbf{CAPER} platform. BRS-EC maintains a discretized Bayesian posterior over latent combat skill by inverting a learned multi-feature ensemble difficulty model via Student-$t$ likelihoods with predictive Bayes-factor regime switching, paired with an independent Dirichlet-Multinomial switching filter over continuous non-exclusive playstyles. At generation time, BRS-EC propagates the active skill posterior through the nonlinear difficulty predictor to evaluate posterior-expected suitability and enforce a probabilistic tail-risk safety gate alongside behavioural fit, smooth sequential novelty, and ecological affinity. Across $30$ independent seeds ($7{,}200$ encounters per method across $8$ synthetic player archetypes and $4$ world regions), BRS-EC reduces ground-truth difficulty mismatch to $0.1817 \pm 0.0082$ and skill estimation MAE to $0.0471$ ($p_{\text{Holm}} = 1.01 \times 10^{-7}$, Cliff's $\delta = -1.000$ vs.\ all $9$ baselines including Continuous DDA, FBCA, D-LinUCB, Pareto Knee, and our prior CC-MOR heuristic), achieves $0\%$ hard violations, and runs in $2.93\,\text{ms}$ mean CPU latency inside a live Unity~6.7 + FastAPI/SQLite + React system.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Procedural Content Generation, Dynamic Difficulty Adjustment, Bayesian Player Modelling, Regime Switching, Safe Exploration, Open-World Games.
+\end{IEEEkeywords}
+
+\section{Introduction}
+Open-world action-adventure role-playing games (e.g., \emph{Ghost of Tsushima}, \emph{Elden Ring}, \emph{Sekiro}) populate exploration spaces with ambient enemy encounters outside scripted bosses. Hand-authored spawn tables assign static enemy squads per zone, failing to challenge skilled players, overwhelming struggling players, and inducing compositional repetition. Conversely, unconstrained randomization violates ecological world-building rules (e.g., placing elite commanders in starter village roads), while conventional scalar Dynamic Difficulty Adjustment (DDA) alters numeric multipliers or repeats a single closest-difficulty squad without accounting for tactical style or sequential diversity~\cite{hunicke2005case,zohaib2018dda}.
+
+Designing a principled online encounter generator poses three deeper algorithmic challenges beyond engineering a multi-objective pipeline:
+\begin{enumerate}
+    \item \emph{Difficulty-Blind Skill Inflation:} Heuristic performance estimators (such as EWMA over win/damage ratios) reward beating trivial encounters almost as strongly as beating difficult ones, systematically overestimating low-skill players and overshooting subsequent encounters.
+    \item \emph{Coupled Non-Stationarity:} When a player abruptly changes weapons or tactics, action distributions shift sharply even if underlying combat skill remains stationary; coupled confidence trackers misinterpret stylistic exploration as skill uncertainty.
+    \item \emph{Certainty-Equivalent Plug-In Scoring:} Optimizing multi-objective utilities around a shrunk point estimate ignores how sensitive each candidate composition is to player-parameter uncertainty, failing to bound catastrophic mismatch risk.
+\end{enumerate}
+
+To address these challenges within the \textbf{CAPER} (\emph{Context-Aware Player-Experience-Based Encounter Recomposition}) architecture, we propose \textbf{Bayesian Regime-Switching Forward-Inverse Encounter Control (BRS-EC)}. Rather than relying on difficulty-blind telemetry ratios, heuristic confidence shrinkage, and ad-hoc adaptive simplex weights, BRS-EC unifies: (i) \emph{forward-inverse Bayesian skill inference} over a learned ensemble difficulty model $\hat{D}(E, \theta_c, \mathbf{b}, W)$ with Student-$t$ likelihoods and Bayes-factor regime switching; (ii) an \emph{independent Dirichlet-Multinomial + Beta playstyle switching filter}; and (iii) \emph{posterior-propagated expected suitability and probabilistic tail-risk safety gating} over hard-constrained regional candidate pools.
+
+We evaluate BRS-EC across $30$ independent seeds ($7{,}200$ encounters per method) against $9$ strong literature baselines—including Continuous PI DDA, Feature-Shared LinUCB, Non-Stationary D-LinUCB, Fast Bayesian Content Adaptation (FBCA), Fixed-Weight MOO, Exact Pareto Knee, and our earlier CC-MOR heuristic—alongside a $7$-variant equal-horizon ablation suite, calibration and regime-shift stress tests, sensitivity sweeps, and a live Unity~6.7 + FastAPI/SQLite + React integration.
+
+\section{Related Work}
+\textbf{DDA, AI Directors, and Combat Encounters.} Hunicke~\cite{hunicke2005case} introduced Hamlet to regulate challenge dynamically, and Zohaib~\cite{zohaib2018dda} surveyed rule-based, fuzzy, evolutionary, and learning DDA systems. Booth~\cite{booth2009l4d} demonstrated pacing-driven procedural spawning in \emph{Left 4 Dead} using navmesh flow distance. Xue et al.~\cite{xue2017dda} modeled retention MDPs for engagement-maximizing matchmaking, Silva et al.~\cite{silva2017moba} adapted MOBA bot profiles online, and Pfau et al.~\cite{pfau2020enemy} showed deep player behavior models improve long-term DDA motivation. Closest to RPG squad synthesis, Kozma et al.~\cite{kozma2021encounters} combined stochastic hill-climbing and runtime RL to generate RPG combat encounters, though without decoupled non-stationary playstyle uncertainty, hard regional faction rules, or probabilistic safety bounds.
+
+\textbf{ED-PCG, Constrained PCG, and Quality-Diversity.} Yannakakis and Togelius~\cite{yannakakis2011edpcg} formalized Experience-Driven PCG (ED-PCG) closing the loop between player models and search-based generation~\cite{togelius2011sbpcg,shaker2016pcgbook}, while Yannakakis et al.~\cite{yannakakis2013player} and Bakkes et al.~\cite{bakkes2012behavioural} separated behavioral, cognitive, and skill facets. Smith and Mateas~\cite{smith2011asp} enforced zero-tolerance declarative constraints prior to selection via ASP. Quality-Diversity algorithms~\cite{gravina2019qd} illuminate diverse archives, yet static archives do not penalize per-player sequential repetition over time.
+
+\textbf{Bayesian Adaptation, Non-Stationary Bandits, MOO, and Diversity.} TrueSkill~\cite{herbrich2007trueskill} performs Bayesian skill inference relative to opponent difficulty on binary/team outcomes, and Zook and Riedl~\cite{zook2012temporal} modeled temporal player difficulty trajectories via tensor factorization. Most closely related to cold-start PCG, González-Duque et al.~\cite{gonzalezduque2021fbca} proposed Fast Bayesian Content Adaptation (FBCA), fitting a Gaussian Process over a MAP-Elites archive to match target difficulty in few trials—yet FBCA assumes a stationary player and does not decouple skill from non-stationary playstyle shifts. Non-stationary contextual bandits such as dLinUCB~\cite{wu2018dlinucb} and D-LinUCB~\cite{russac2019dlinucb} address reward shifts via residual resets and discounted ridge matrices, while SafeOpt~\cite{sui2015safeopt} restricts decisions to GP-calibrated safe sets. Multi-objective PCG and evolutionary optimization employ NSGA-II~\cite{deb2002nsgaii}, MOEA/D~\cite{zhang2007moead}, and dynamic weights, while sequential diversity draws on Maximal Marginal Relevance (MMR)~\cite{carbonell1998mmr}. BRS-EC bridges these streams by inverting a learned multi-feature encounter difficulty surface under decoupled Bayesian regime switching and propagating full skill posteriors into probabilistic safe-set multi-objective selection.
+
+\section{Problem Formulation and Hypotheses}
+Let $\mathcal{E} = \{E = \{n_a\}_{a \in \mathcal{A}} : n_a \in \mathbb{Z}_{\ge 0}\}$ denote multi-archetype enemy compositions over archetype library $\mathcal{A}$, and let $W_t = (G_t, T_t, F_t, H_t)$ denote world context (region $G_t$, terrain attributes $T_t \in [0,1]^5$, compatible active factions $F_t$, and encounter history $H_t$). Hard declarative rules restrict feasible candidates to $\mathcal{E}_{\text{valid}}(W_t) \subseteq \mathcal{E}$. Each player is governed by a latent combat skill $\theta_c^*(t) \in [0, 1]$ and continuous non-exclusive behavioural profile $\mathbf{b}^*(t) \in [0, 1]^5$, yielding a regionally bounded ideal difficulty $D_{\text{ideal}}(\theta_c^*, W_t) = \operatorname{clip}_{[D_{\min}(G_t), D_{\max}(G_t)]}(0.22 + 0.63\,\theta_c^*)$.
+
+We test five falsifiable hypotheses:
+\begin{itemize}
+    \item \textbf{(H1) Difficulty-Normalized Inference:} Forward-inverse Bayesian skill filtering reduces skill MAE and ground-truth difficulty mismatch $|y_t^{\text{diff}} - D_{\text{ideal}}|$ relative to difficulty-blind EWMA/CC-MOR, scalar DDA, FBCA, and contextual bandits.
+    \item \textbf{(H2) Decoupled Shift Resilience:} Independent Bayes-factor regime switching adapts rapidly to abrupt playstyle and skill shifts without corrupting stationary skill beliefs during tactic-only changes.
+    \item \textbf{(H3) Posterior Calibration \& Safety:} Propagating skill posteriors through $\hat{D}$ to enforce tail-risk safe sets yields calibrated credible intervals and lowers catastrophic mismatch ($>0.25$) and cold-start error.
+    \item \textbf{(H4) Sequential Diversity:} Smooth exponential MMR novelty reduces consecutive similarity and repeat rates without degrading difficulty alignment.
+    \item \textbf{(H5) Feasibility \& Latency:} Hard contextual filtering guarantees $0\%$ violations while batched posterior selection runs in $<5\,\text{ms}$ mean CPU time.
+\end{itemize}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.92\textwidth]{fig1_architecture.png}
+\caption{CAPER closed-loop system architecture integrating Unity~6.7, FastAPI/SQLite persistence, React analytics dashboard, hard contextual filters (Modules C/D), and BRS-EC Bayesian belief and posterior-safe selection modules.}
+\label{fig:arch}
+\end{figure*}
+
+\section{Proposed Algorithm: BRS-EC}
+As shown in Figs.~\ref{fig:arch} and~\ref{fig:pipeline}, BRS-EC retains CAPER's deterministic hard constraint filter $\mathcal{E}_{\text{valid}}(W_t)$ and Random Forest forward difficulty predictor $\hat{D}(E, \theta_c, \mathbf{b}, W)$ (with inter-tree spread $\sigma_{\hat{D}}$), while replacing heuristic capability/confidence tracking and adaptive weight formulas with a unified Bayesian forward-inverse formulation.
+
+\subsection{Decoupled Belief Representation}
+BRS-EC maintains a decoupled player belief $\mathcal{B}_t = (\mathbf{p}_t, \boldsymbol{\alpha}_t, (\alpha_{r,t}, \beta_{r,t}), \bar{\tau}_t)$:
+\begin{itemize}
+    \item $\mathbf{p}_t \in \Delta^{M-1}$ is a discrete posterior over a uniform skill grid $\mathcal{G}_c = \{g_1, \dots, g_M\} \subset [0.05, 0.95]$ ($M=21$), initialized uniformly ($\mathbf{p}_0$).
+    \item $\boldsymbol{\alpha}_t = (\alpha_{o,t}, \alpha_{d,t}, \alpha_{e,t}) \in \mathbb{R}_{>0}^3$ parameterizes a Dirichlet posterior over offensive, defensive, and evasive action proportions ($\boldsymbol{\alpha}_0 = (1.5, 1.5, 1.5)$), paired with a Beta posterior $(\alpha_{r,t}, \beta_{r,t})$ for resource preservation ($\alpha_{r,0}=\beta_{r,0}=2.0$).
+\end{itemize}
+From $\boldsymbol{\alpha}_t$, normalized action shares $\hat{\mathbf{p}}_b = \boldsymbol{\alpha}_t / \sum_j \alpha_{j,t}$ and auxiliary tempo/mitigation EMAs yield the non-exclusive behavioural vector $\hat{\mathbf{b}}_t \in [0, 1]^5$ (including balanced share score $b_{\text{bal}} = 1 - \min(1, \operatorname{std}(\hat{p}_o, \hat{p}_d, \hat{p}_e) / (\sqrt{2}/3))$), with playstyle epistemic uncertainty:
+\begin{equation}
+u_b(t) = \frac{1}{1 + \frac{1}{\tau_b}\left(\sum_j \alpha_{j,t} - \sum_j \alpha_{j,0}\right)} \in (0, 1].
+\end{equation}
+
+\subsection{Forward-Inverse Skill Update with Regime Switching}
+Upon encounter completion, physical combat strain (HP loss fraction, resource consumption ratio, normalized duration, and failure indicator) yields an observed difficulty scalar $y_t^{\text{diff}} \in [0, 1]$ independent of any generator target. Evaluating the learned forward model $\hat{D}$ across all $M$ skill hypotheses yields $\mu_{t,m} = \hat{D}(E_t, g_m, \hat{\mathbf{b}}_t, W_t)$ and variance $s_{t,m}^2 = \sigma_{\hat{D}}^2(E_t, g_m, \hat{\mathbf{b}}_t, W_t) + \sigma_{\text{obs}}^2$. Using a heavy-tailed Student-$t$ likelihood ($\nu = 4$) to guard against single-encounter outliers:
+\begin{equation}
+\ell_m(y_t^{\text{diff}}) = \left(1 + \frac{(y_t^{\text{diff}} - \mu_{t,m})^2}{\nu\, s_{t,m}^2}\right)^{-(\nu+1)/2} s_{t,m}^{-1}.
+\end{equation}
+Computing marginal likelihoods under the current posterior $Z_{\text{stay}} = \sum_m p_{t-1}(g_m)\ell_m$ versus the reset prior $Z_{\text{reset}} = \sum_m p_0(g_m)\ell_m$ yields a 1-step Bayes-factor regime-switch probability ($h_{0,c}=0.03$):
+\begin{equation}
+h_c(t) = \frac{h_{0,c} Z_{\text{reset}}}{(1 - h_{0,c}) Z_{\text{stay}} + h_{0,c} Z_{\text{reset}}}.
+\end{equation}
+Mixing with mild diffusion ($\eta_c = 0.02$) and applying Bayes' rule gives:
+\begin{align}
+p_{t|t-1}(g_m) &= (1 - h_c(t))\bigl[(1-\eta_c)p_{t-1}(g_m) + \eta_c p_0(g_m)\bigr] + h_c(t)p_0(g_m), \\
+p_t(g_m) &\propto p_{t|t-1}(g_m)\,\ell_m(y_t^{\text{diff}}).
+\end{align}
+Because $\ell_m$ conditions on $E_t$ and $W_t$ via $\hat{D}$, winning an easy encounter with low predicted difficulty for low $g_m$ does not inflate $\hat{\theta}_c(t) = \sum_m p_t(g_m) g_m$.
+
+\subsection{Independent Playstyle Regime-Switching Update}
+Playstyle action counts $\mathbf{a}_t = (a_o, a_d, a_e)$ follow a Dirichlet-Multinomial marginal likelihood $\operatorname{DM}(\mathbf{a}_t \mid \boldsymbol{\alpha})$ evaluated in log-space via $\ln\Gamma(\cdot)$. Comparing $\operatorname{DM}(\mathbf{a}_t \mid \boldsymbol{\alpha}_{t-1})$ against $\operatorname{DM}(\mathbf{a}_t \mid \boldsymbol{\alpha}_0)$ with prior hazard $h_{0,b}=0.05$ produces an independent playstyle shift probability $h_b(t)$ and discounted update ($\gamma_b = 0.85$):
+\begin{equation}
+\boldsymbol{\alpha}_t = (1 - h_b(t))\,\gamma_b\,\boldsymbol{\alpha}_{t-1} + h_b(t)\,\boldsymbol{\alpha}_0 + \mathbf{a}_t.
+\end{equation}
+Thus, an abrupt weapon/tactic switch spikes $h_b(t)$ and resets $\boldsymbol{\alpha}_t$ within $1$--$2$ encounters without perturbing $\mathbf{p}_t(\theta_c)$.
+
+\subsection{Posterior-Propagated Probabilistic Safe Selection}
+During generation, active posterior support $\mathcal{S}_t = \{m : p_t(g_m) \ge 10^{-3}\}$ (renormalized to $\tilde{p}_t$) is paired with every $E \in \mathcal{E}_{\text{valid}}(W_t)$ in a single vectorized Random Forest batch call. For each candidate $E$, BRS-EC integrates difficulty suitability and catastrophic mismatch tail risk ($\delta_{\text{safe}} = 0.25$) analytically over $\mathcal{S}_t$:
+\begin{align}
+\bar{Q}_d(E) &= \sum_{m \in \mathcal{S}_t} \tilde{p}_t(g_m) \exp\!\left(-\frac{(\hat{D}_{E,m} - D^*(g_m, W_t))^2}{2(\sigma_{\text{tol}}^2 + \sigma_{\hat{D},E,m}^2)}\right), \\
+R_{\text{tail}}(E) &= \sum_{m \in \mathcal{S}_t} \tilde{p}_t(g_m)\,\mathbb{P}\!\left(|D - D^*_{m}| > \delta_{\text{safe}} \;\middle|\; \mathcal{N}(\hat{D}_{E,m}, s_{E,m}^2)\right).
+\end{align}
+Candidates are filtered to the probabilistic safe set $\mathcal{E}_{\text{safe}}(t) = \{E \in \mathcal{E}_{\text{valid}}(W_t) : R_{\text{tail}}(E) \le \alpha_{\text{safe}}\}$ ($\alpha_{\text{safe}} = 0.25$), with deterministic fallback to the top-$3$ lowest-risk candidates if $\mathcal{E}_{\text{safe}}(t) = \emptyset$ (e.g., high-skill players inside low-cap starter regions). Finally, BRS-EC selects:
+\begin{equation}
+\begin{split}
+E^* = \arg\max_{E \in \mathcal{E}_{\text{safe}}(t)} \Bigl[ &w_d \bar{Q}_d(E) + w_b (1 - u_b(t)) Q_b(E) \\
+&+ w_n Q_n(E, H_t) + w_c Q_c(E, W_t) \Bigr],
+\end{split}
+\end{equation}
+with fixed trade-off weights $(w_d, w_b, w_n, w_c) = (0.45, 0.20, 0.20, 0.15)$, complementary role suitability $Q_b(E) \in [0,1]$, smooth exponential MMR novelty $Q_n(E, H_t) = \exp(-\kappa_n (0.65\bar{s}_{\text{decay}} + 0.35 s_{\max} + p_{\text{seq}}))$ avoiding hard clipping saturation, and ecological terrain affinity $Q_c(E, W_t) \in [0,1]$. Algorithm~\ref{alg:brsec} summarizes execution; total per-encounter complexity is $O(|\mathcal{E}_{\text{valid}}| \cdot |\mathcal{S}_t| \cdot T_{\text{RF}} + |\mathcal{E}_{\text{valid}}| \cdot |H_K|)$.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.92\textwidth]{fig2_caper_pipeline.png}
+\caption{BRS-EC online pipeline: decoupled skill/style beliefs, hard contextual filtering, batched posterior propagation, probabilistic tail-risk safe gating, and forward-inverse Bayes-factor updates.}
+\label{fig:pipeline}
+\end{figure*}
+
+\begin{algorithm}[t]
+\caption{BRS-EC Encounter Recomposition}
+\label{alg:brsec}
+\begin{algorithmic}[1]
+\REQUIRE Belief $(\mathbf{p}_t, \boldsymbol{\alpha}_t, \alpha_{r,t}, \beta_{r,t})$, world context $W_t$, RF model $\hat{D}$
+\STATE Enumerate $\mathcal{C}$ and filter to $\mathcal{E}_{\text{valid}}(W_t)$ via hard regional, faction, size, and cap rules
+\STATE Prune active skill support $\mathcal{S}_t = \{m : p_t(g_m) \ge 10^{-3}\}$; compute $\hat{\mathbf{b}}_t$ and $u_b(t)$
+\STATE Batch-evaluate $\hat{D}_{E,m}, \sigma_{\hat{D},E,m}$ across $\mathcal{E}_{\text{valid}}(W_t) \times \mathcal{S}_t$
+\STATE Compute $\bar{Q}_d(E), R_{\text{tail}}(E), Q_b(E), Q_n(E, H_t), Q_c(E, W_t)$
+\STATE Construct $\mathcal{E}_{\text{safe}}(t) = \{E : R_{\text{tail}}(E) \le \alpha_{\text{safe}}\}$ (or top-$3$ min-$R_{\text{tail}}$ fallback)
+\STATE Select $E^* \leftarrow \arg\max_{E \in \mathcal{E}_{\text{safe}}(t)} U(E)$ with deterministic tie-breaking
+\STATE \textbf{Upon completion:} extract $y_t^{\text{diff}}, \mathbf{a}_t$; update $\boldsymbol{\alpha}_t$ via $h_b(t)$ and $\mathbf{p}_t$ via Student-$t$ inversion + $h_c(t)$; append $E^*$ to $H_t$
+\end{algorithmic}
+\end{algorithm}
+
+\section{System Implementation and Integration}
+CAPER is implemented as a modular Python~3.14 core verified by $30$ unit and integration tests (\texttt{pytest}, $100\%$ passing), a FastAPI + SQLAlchemy/SQLite backend persisting `BayesianPlayerBelief` states inside player records while preserving legacy CC-MOR (`caper-v0.1.0`) as a selectable endpoint mode, a React~18 + Vite analytics dashboard (`vite build` verified), and a compiled Unity~6.7 (`6000.7.0f1`, `ExitCode: 0`) 3D third-person prototype with NavMesh agents and HTTP telemetry. Across a live $43$-encounter developer integration trace (`unity\_player\_01` stored in `caper.db`, $42$ completed) spanning all $4$ regions, server-side `generation\_latency\_ms` averaged $33.46\,\text{ms}$ ($0$ regional violations; client-side HTTP round-trip was not separately instrumented, and this single-developer trace serves strictly as engine integration verification rather than a human study).
+
+\section{Experimental Methodology}
+\textbf{Non-Circular Mechanistic Combat Simulator.} Combat outcomes simulate physical enemy HP pools, DPS, count coordination pressure, terrain interactions, and role-specific combat physics (shielded frontline drag against unmitigated aggression spam, flanker pressure on low-evasion/defense players, and heavy-armor resource strain), plus Gaussian telemetry noise. Crucially, the simulator never reads any generator's objective scores. Ground-truth mismatch is measured strictly against $D_{\text{ideal}}(\theta_c^*, W_t)$—never against an algorithm's own internal target.
+
+\textbf{Player-Grouped Forward Model Training.} $900$ simulated encounters across $36$ sampled players were split strictly by \texttt{player\_id} using \texttt{GroupShuffleSplit} ($21$ train / $6$ validation / $9$ unseen test players).
+
+\textbf{30-Seed Benchmark Protocol.} All $10$ methods and all $7$ ablation variants are evaluated under an \emph{identical} horizon across $30$ independent seeds ($30 \times 8$ archetypes $\times 30$ encounters $= 7{,}200$ encounters per method/variant): (1) \textbf{Fixed Baseline}; (2) \textbf{Random Constrained}; (3) \textbf{Continuous PI DDA} (strain-feedback scalar control); (4) \textbf{Feature-Shared LinUCB}~\cite{li2010contextual} (19D joint features); (5) \textbf{D-LinUCB}~\cite{russac2019dlinucb,wu2018dlinucb} (discounted $\gamma=0.88$ + residual reset); (6) \textbf{Fixed-Weight MOO}; (7) \textbf{FBCA}~\cite{gonzalezduque2021fbca} (online GP surrogate over composition/terrain features); (8) \textbf{Exact Pareto Knee}~\cite{deb2002nsgaii} (utopia-point selection on the non-dominated front); (9) \textbf{CC-MOR (Draft 1)}~\cite{yannakakis2011edpcg}; and (10) \textbf{BRS-EC (Proposed)}. Statistical significance across the $30$ paired seed units uses two-sided Wilcoxon signed-rank tests with Holm--Bonferroni family-wise correction and Cliff's $\delta$ effect sizes.
+
+\section{Results}
+
+\subsection{Player-Grouped Forward Difficulty Estimation}
+Table~\ref{tab:ml} and Fig.~\ref{fig:ml} confirm that incorporating player skill, playstyle, and terrain reduces unseen-player test RMSE from $0.1995$ ($R^2=0.5242$, Static Weight Sum) to $0.0752$ ($R^2=0.9325$) using Random Forest (selected on lowest validation RMSE $0.0563$).
+
+\begin{table}[t]
+\centering
+\caption{Difficulty Estimation on $9$ Unseen Test Players ($900$ Samples)}
+\label{tab:ml}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Model & Test MAE & Test RMSE & Test $R^2$ \\
+\midrule
+Static Weight Sum & $0.1709$ & $0.1995$ & $0.5242$ \\
+Ridge Linear & $0.0740$ & $0.1014$ & $0.8771$ \\
+Random Forest (Selected) & $0.0459$ & $0.0752$ & $0.9325$ \\
+Gradient Boosting & $\mathbf{0.0446}$ & $\mathbf{0.0740}$ & $\mathbf{0.9346}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{fig6_ml_difficulty_comparison.png}
+\caption{Player-grouped held-out difficulty estimation across $9$ unseen test players.}
+\label{fig:ml}
+\end{figure}
+
+\subsection{30-Seed Baseline Comparison (H1, H3, H4, H5)}
+Table~\ref{tab:baselines} and Fig.~\ref{fig:baselines} summarize $7{,}200$ encounters per method across $30$ seeds:
+\begin{itemize}
+    \item \textbf{Ground-Truth Difficulty Alignment \& Safety (H1, H3):} BRS-EC achieves the lowest ground-truth difficulty mismatch ($0.1817 \pm 0.0082$, 95\% CI $[0.1788, 0.1846]$), lowest cold-start mismatch ($0.2111$), highest flow-zone hit rate ($48.14\%$), lowest catastrophic mismatch rate ($29.68\%$), and highest completion rate ($94.08\%$). Improvements over \emph{all} $9$ baselines—including Continuous DDA ($0.2232$), FBCA ($0.2574$), D-LinUCB ($0.2753$), and CC-MOR ($0.2956$)—are statistically significant ($p_{\text{Holm}} = 1.01 \times 10^{-7}$, Cliff's $\delta = -1.000$).
+    \item \textbf{Eliminating Skill Inflation (H1):} Every EWMA-based method suffers high skill MAE ($0.2049$--$0.2671$) from easy-win inflation, whereas BRS-EC's forward-inverse filter achieves $0.0471$ skill MAE ($4.4\times$ lower than CC-MOR, $p_{\text{Holm}} = 1.01 \times 10^{-7}$).
+    \item \textbf{Diversity, Feasibility \& Latency (H4, H5):} All constrained methods record $0$ ($0.0\%$) hard violations. Continuous DDA repeats consecutive compositions $57.5\%$ of the time ($0.8368$ cosine similarity), whereas BRS-EC delivers $9.729$ unique compositions/player and $0.6801$ consecutive similarity ($p_{\text{Holm}} = 1.01 \times 10^{-7}$ vs.\ DDA/Fixed) at $3.549\,\text{ms}$ simulation latency ($2.933\,\text{ms}$ standalone mean, $2.032\,\text{ms}$ median, $\text{p95} = 6.600\,\text{ms}$, $\max = 7.529\,\text{ms}$ across $400$ uninstrumented generations; $1.91\,\text{MB}$ traced peak memory).
+\end{itemize}
+
+\begin{table*}[t]
+\centering
+\caption{30-Seed Baseline Comparison ($7{,}200$ Encounters/Method, Ground-Truth Metrics; Holm-Corrected Wilcoxon vs.\ BRS-EC)}
+\label{tab:baselines}
+\setlength{\tabcolsep}{4.0pt}
+\resizebox{\textwidth}{!}{
+\begin{tabular}{@{}lccccccccc@{}}
+\toprule
+Method & True Mismatch $\downarrow$ & Cold Mismatch $\downarrow$ & Flow Hit $\uparrow$ & Catastrophic $\downarrow$ & Skill MAE $\downarrow$ & Consec.\ Sim.\ $\downarrow$ & Unique/Player & Completion & Latency (ms) \\
+\midrule
+Fixed Baseline & $0.3081 \pm 0.0194^{\dagger}$ & $0.3108^{\dagger}$ & $0.3042$ & $0.6151^{\dagger}$ & $0.2499^{\dagger}$ & $0.9314 \pm 0.0064^{\dagger}$ & $2.667$ & $0.9168$ & $0.302$ \\
+Random Constrained & $0.3342 \pm 0.0145^{\dagger}$ & $0.3315^{\dagger}$ & $0.2204$ & $0.6472^{\dagger}$ & $0.2267^{\dagger}$ & $0.6447 \pm 0.0186^{\dagger}$ & $\mathbf{19.762}$ & $0.8669$ & $0.618$ \\
+Continuous DDA & $0.2232 \pm 0.0107^{\dagger}$ & $0.2429^{\dagger}$ & $0.3572$ & $0.3565^{\dagger}$ & $0.2671^{\dagger}$ & $0.8368 \pm 0.0202^{\dagger}$ & $8.800$ & $0.9210$ & $1.159$ \\
+Shared LinUCB & $0.2641 \pm 0.0143^{\dagger}$ & $0.2879^{\dagger}$ & $0.2992$ & $0.4506^{\dagger}$ & $0.2520^{\dagger}$ & $0.6678 \pm 0.0228^{**}$ & $15.238$ & $0.8383$ & $0.825$ \\
+D-LinUCB & $0.2753 \pm 0.0137^{\dagger}$ & $0.2866^{\dagger}$ & $0.2993$ & $0.4969^{\dagger}$ & $0.2439^{\dagger}$ & $\mathbf{0.5681 \pm 0.0300}^{\dagger}$ & $15.275$ & $0.8299$ & $0.836$ \\
+Fixed-Weight MOO & $0.2907 \pm 0.0172^{\dagger}$ & $0.2815^{\dagger}$ & $0.2428$ & $0.5118^{\dagger}$ & $0.2049^{\dagger}$ & $0.6771 \pm 0.0142$ & $14.154$ & $0.7971$ & $2.376$ \\
+FBCA (GP-Bayesian) & $0.2574 \pm 0.0118^{\dagger}$ & $0.2999^{\dagger}$ & $0.2947$ & $0.4374^{\dagger}$ & $0.2563^{\dagger}$ & $0.7108 \pm 0.0260^{\dagger}$ & $13.358$ & $0.8417$ & $0.838$ \\
+Pareto Knee & $0.3046 \pm 0.0159^{\dagger}$ & $0.2885^{\dagger}$ & $0.2261$ & $0.5656^{\dagger}$ & $0.2078^{\dagger}$ & $0.6073 \pm 0.0130^{\dagger}$ & $16.742$ & $0.8135$ & $3.582$ \\
+CC-MOR (Draft 1) & $0.2956 \pm 0.0162^{\dagger}$ & $0.2815^{\dagger}$ & $0.2363$ & $0.5497^{\dagger}$ & $0.2053^{\dagger}$ & $0.6774 \pm 0.0095$ & $13.425$ & $0.8021$ & $2.180$ \\
+\textbf{BRS-EC (Proposed)} & $\mathbf{0.1817 \pm 0.0082}$ & $\mathbf{0.2111}$ & $\mathbf{0.4814}$ & $\mathbf{0.2968}$ & $\mathbf{0.0471}$ & $0.6801 \pm 0.0232$ & $9.729$ & $\mathbf{0.9408}$ & $3.549$ \\
+\bottomrule
+\multicolumn{10}{@{}l}{\footnotesize $^{\dagger}p_{\text{Holm}} < 10^{-4}$, $^{**}p_{\text{Holm}} = 0.0077$ (paired Wilcoxon across 30 seeds; Cliff's $\delta = -1.000$ on True Mismatch vs.\ all baselines). Violations $= 0.0\%$ for all methods.}
+\end{tabular}
+}
+\end{table*}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.95\textwidth]{fig3_baseline_comparison.png}
+\caption{30-seed baseline comparison across ground-truth difficulty mismatch, skill estimation MAE, and consecutive similarity.}
+\label{fig:baselines}
+\end{figure*}
+
+\subsection{Calibration, Decoupled Shifts, and Sensitivity (H2, H3)}
+Across $30$ seeds, BRS-EC skill MAE drops from $0.1170$ (step~1) to $0.0438$ (step~3) and $0.0465$ (step~30), achieving $99.96\%$ ($99.81\%$ under $\sigma=0.16$) $95\%$-credible interval coverage and positive uncertainty--error correlation (Spearman $\rho = 0.3408$). Under an abrupt playstyle-only shift at step~12 (Fig.~\ref{fig:shift}), BRS-EC style confidence drops cleanly ($0.6252 \to 0.3621$) while skill MAE remains isolated at $0.0576$--$0.0617$ (vs.\ CC-MOR $0.1001$). Under an abrupt \emph{skill} drop ($0.84 \to 0.26$ at step~12), BRS-EC regime switching achieves post-shift skill MAE $0.0622$ ($0.0293$ by step~18) and $0.0732$ mismatch, compared to $0.3880$ skill MAE and $0.2998$ mismatch for stationary Bayes ($6.2\times$ error reduction). Across noise levels $\sigma \in \{0.04, 0.08, 0.16, 0.24\}$, BRS-EC mismatch stays $0.1846$--$0.2054$ (always outperforming Continuous DDA $0.2322$--$0.2414$), and across simulator physics perturbations it stays $0.1800$--$0.1872$ (vs.\ CC-MOR $0.2986$--$0.3074$). On an expanded $6$-archetype library, BRS-EC runs in $3.725\,\text{ms}$.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{fig4_playstyle_shift.png}
+\caption{30-seed decoupled adaptation under abrupt playstyle-only shift at step~12: BRS-EC isolates skill from tactic shifts more cleanly than coupled CC-MOR.}
+\label{fig:shift}
+\end{figure}
+
+\subsection{Controlled Ablations \& Candidate Comparison (Exp. 6--7)}
+Table~\ref{tab:ablation} and Fig.~\ref{fig:ablation} report equal-horizon $30$-seed ablations ($7{,}200$ encounters/variant):
+\begin{itemize}
+    \item Removing \textbf{Forward-Inverse Inference} degrades mismatch ($0.1817 \to 0.2788$), cold-start mismatch ($0.2111 \to 0.2762$), skill MAE ($0.0471 \to 0.2059$), catastrophic rate ($29.68\% \to 48.79\%$), and completion ($94.08\% \to 79.25\%$, all $p_{\text{Holm}} < 10^{-4}$).
+    \item Removing \textbf{Posterior Propagation} significantly degrades cold-start mismatch ($0.2111 \to 0.2201$, $p_{\text{Holm}} = 0.0478$).
+    \item Removing \textbf{History Novelty} spikes consecutive similarity ($0.6801 \to 0.8921$, $p_{\text{Holm}} = 5.6 \times 10^{-8}$) and halves compositional variety ($9.729 \to 5.975$).
+    \item Removing \textbf{Style Uncertainty} increases consecutive similarity ($0.6801 \to 0.6947$, $p_{\text{Holm}} = 1.5 \times 10^{-5}$).
+    \item Adding an Information-Directed Sampling ratio (\textbf{Safe-IDER}) yields $0.1823$ mismatch ($p_{\text{Holm}} = 0.458$), showing no significant gain over simpler BRS-EC.
+\end{itemize}
+
+\begin{table*}[t]
+\centering
+\caption{30-Seed Equal-Horizon Ablation Study ($7{,}200$ Encounters/Variant; Holm-Corrected vs.\ Full BRS-EC)}
+\label{tab:ablation}
+\setlength{\tabcolsep}{4.5pt}
+\resizebox{\textwidth}{!}{
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+Variant & Cold Mismatch $\downarrow$ & Full Mismatch $\downarrow$ & Catastrophic $\downarrow$ & Skill MAE $\downarrow$ & Consec.\ Sim.\ $\downarrow$ & Unique/Player \\
+\midrule
+\textbf{Full BRS-EC} & $0.2111 \pm 0.0207$ & $0.1817 \pm 0.0082$ & $0.2968$ & $0.0471$ & $0.6801 \pm 0.0232$ & $9.729$ \\
+BRS-EC + InfoRatio (Safe-IDER) & $0.2123 \pm 0.0206$ & $0.1823 \pm 0.0087$ & $0.2965$ & $0.0469$ & $0.6813 \pm 0.0238$ & $9.808$ \\
+w/o Forward-Inverse (EWMA) & $0.2762 \pm 0.0317^{\dagger}$ & $0.2788 \pm 0.0152^{\dagger}$ & $0.4879$ & $0.2059^{\dagger}$ & $0.7611 \pm 0.0165^{\dagger}$ & $\mathbf{11.108}^{\dagger}$ \\
+w/o Regime Switching & $0.2107 \pm 0.0210$ & $0.1796 \pm 0.0088^{\dagger}$ & $0.2946$ & $0.0503^{\dagger}$ & $0.6815 \pm 0.0205$ & $9.721$ \\
+w/o Posterior Propagation & $0.2201 \pm 0.0258^{*}$ & $0.1831 \pm 0.0103$ & $0.2954$ & $\mathbf{0.0440}^{\dagger}$ & $\mathbf{0.6643 \pm 0.0256}^{\dagger}$ & $10.250^{\dagger}$ \\
+w/o Style Uncertainty & $0.2124 \pm 0.0201$ & $0.1820 \pm 0.0087$ & $0.2963$ & $0.0466$ & $0.6947 \pm 0.0232^{\dagger}$ & $9.896$ \\
+w/o History Novelty & $\mathbf{0.2092 \pm 0.0199}$ & $\mathbf{0.1729 \pm 0.0084}^{\dagger}$ & $\mathbf{0.2744}$ & $0.0464$ & $0.8921 \pm 0.0144^{\dagger}$ & $5.975^{\dagger}$ \\
+\bottomrule
+\multicolumn{7}{@{}l}{\footnotesize $^{\dagger}p_{\text{Holm}} < 10^{-4}$, $^{*}p_{\text{Holm}} = 0.0478$ (paired Wilcoxon across 30 seeds).}
+\end{tabular}
+}
+\end{table*}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.78\textwidth]{fig5_ablation_study.png}
+\caption{30-seed equal-horizon ablation comparing ground-truth difficulty mismatch and consecutive similarity across BRS-EC variants.}
+\label{fig:ablation}
+\end{figure*}
+
+\section{Discussion, Limitations, and Conclusion}
+Our $30$-seed results explain why heuristic multi-objective DDA (CC-MOR) underperformed Continuous DDA on ground-truth mismatch ($0.2956$ vs.\ $0.2232$): difficulty-blind capability estimation inflates low-skill estimates after easy regional wins. By inverting a learned ensemble difficulty model under decoupled Bayesian regime switching and propagating posteriors into probabilistic tail-risk gates, \textbf{BRS-EC} eliminates skill inflation ($0.0471$ MAE), halves catastrophic mismatch relative to CC-MOR ($29.68\%$ vs.\ $54.97\%$), achieves $0.1817$ ground-truth mismatch ($p_{\text{Holm}} = 1.01 \times 10^{-7}$, Cliff's $\delta = -1.000$ vs.\ all $9$ baselines), preserves $0\%$ hard contextual violations, and executes in $2.93\,\text{ms}$ mean CPU latency inside our live Unity~6.7 + FastAPI + React system.
+
+\textbf{Limitations.} Quantitative comparisons rely on synthetic agents and a mechanistic combat simulator rather than controlled human playtests; BRS-EC models overall combat skill along a 1D posterior grid ($M=21$); and $Q_b$ currently uses a role-rule scorer rather than preference-learned human models. Counterbalanced human playtesting ($N \ge 30$) comparing Fixed, Continuous DDA, and BRS-EC remains our immediate next step.
+
+\IEEEtriggeratref{13}
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}
