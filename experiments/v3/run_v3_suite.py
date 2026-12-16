@@ -48,7 +48,7 @@ from algorithm.v3.belief_v3 import BeliefStateV3
 from algorithm.v3.bh_brs import BhBrsAblationFlags, BhBrsEngine
 from algorithm.v3.difficulty_model_v3 import CalibratedDifficultyModelV3
 from algorithm.world_model.context import EncounterHistoryEntry, WorldContext
-from algorithm.world_model.region import RegionConfig, RegionRegistry, TerrainCharacteristics, build_default_region_registry
+from algorithm.world_model.region import RegionConfig, RegionRegistry, SpawnZone, TerrainCharacteristics, build_default_region_registry
 from experiments.baselines.generators import (
     ContinuousDDABaseline,
     DLinUCBBaseline,
@@ -455,13 +455,14 @@ def run_exp_fg_generalization_and_risk(
         sim = EncounterSimulator(env=env, outcome_model=o_model)
         buckets: dict[str, dict[str, list[float]]] = {}
         ce = CompositionConstraintEngine(library)
+        dec_gens = [
+            ("Continuous DDA", ContinuousDDABaseline(library, ml_model=ml_v2)),
+            ("BRS-EC v0.2", BrsecEngine(library=library, ml_difficulty_model=ml_v2)),
+            ("BRS-EC-Cal H=1", BhBrsEngine(library=library, ml_model_v3=ml_v3, ablation=BhBrsAblationFlags(enable_lookahead=False))),
+            ("BH-BRS H=2", BhBrsEngine(library=library, ml_model_v3=ml_v3, ablation=BhBrsAblationFlags(enable_lookahead=True))),
+        ]
         for seed in seeds:
-            for name, gen in [
-                ("Continuous DDA", ContinuousDDABaseline(library, ml_model=ml_v2)),
-                ("BRS-EC v0.2", BrsecEngine(library=library, ml_difficulty_model=ml_v2)),
-                ("BRS-EC-Cal H=1", BhBrsEngine(library=library, ml_model_v3=ml_v3, ablation=BhBrsAblationFlags(enable_lookahead=False))),
-                ("BH-BRS H=2", BhBrsEngine(library=library, ml_model_v3=ml_v3, ablation=BhBrsAblationFlags(enable_lookahead=True))),
-            ]:
+            for name, gen in dec_gens:
                 logs = sim.simulate_cohort(gen, build_extended_player_cohort(), n_encounters_per_agent=30, base_seed=seed, dwell_steps=6)
                 df = sim.logs_to_dataframe(logs)
                 agg = _aggregate_seed_metrics(logs, df, library.list_ids(), ce, env)
@@ -484,12 +485,13 @@ def run_exp_fg_generalization_and_risk(
     sim_unseen = EncounterSimulator(env=env, outcome_model=decoupled_shifted)
     unseen_buckets: dict[str, dict[str, list[float]]] = {}
     ce = CompositionConstraintEngine(library)
+    unseen_gens = [
+        ("BRS-EC v0.2", BrsecEngine(library=library, ml_difficulty_model=ml_v2)),
+        ("BRS-EC-Cal H=1", BhBrsEngine(library=library, ml_model_v3=ml_v3, ablation=BhBrsAblationFlags(enable_lookahead=False))),
+        ("BH-BRS H=2", BhBrsEngine(library=library, ml_model_v3=ml_v3, ablation=BhBrsAblationFlags(enable_lookahead=True))),
+    ]
     for seed in seeds[:15]:
-        for name, gen in [
-            ("BRS-EC v0.2", BrsecEngine(library=library, ml_difficulty_model=ml_v2)),
-            ("BRS-EC-Cal H=1", BhBrsEngine(library=library, ml_model_v3=ml_v3, ablation=BhBrsAblationFlags(enable_lookahead=False))),
-            ("BH-BRS H=2", BhBrsEngine(library=library, ml_model_v3=ml_v3, ablation=BhBrsAblationFlags(enable_lookahead=True))),
-        ]:
+        for name, gen in unseen_gens:
             logs = sim_unseen.simulate_cohort(gen, unseen_cohort(), n_encounters_per_agent=24, base_seed=seed, dwell_steps=6)
             df = sim_unseen.logs_to_dataframe(logs)
             agg = _aggregate_seed_metrics(logs, df, library.list_ids(), ce, env)
@@ -499,52 +501,78 @@ def run_exp_fg_generalization_and_risk(
     out["unseen_6_profiles_decoupled"] = _summarize_seed_buckets(unseen_buckets, seeds[:15], 24, 6)
 
     # 3. Expanded 6-archetype catalog + Unseen Region (`frostpeak_citadel`) with heuristic fallback (zero ML leakage)
-    exp_archs = list(library.all()) + [
-        EnemyArchetype("pyromancer", "Pyromancer", "ranged_mage", "marauders", 70.0, 26.0, 3.6, 0.52, ("aggressive", "evasive"), ("chokepoints", "high_ground"), "Enemy/Pyro"),
-        EnemyArchetype("warden", "Frost Warden", "heavy_support", "sentinels", 190.0, 20.0, 2.3, 0.72, ("defensive", "balanced"), ("open_ground", "ruins"), "Enemy/Warden"),
-    ]
-    exp_lib = ArchetypeLibrary(exp_archs)
-    exp_regs = RegionRegistry(
-        list(env.regions.all()) + [
-            RegionConfig(
-                region_id="frostpeak_citadel",
-                display_name="Frostpeak Citadel",
-                environment_type="alpine",
-                allowed_archetypes=("scout", "guard", "elite", "commander", "pyromancer", "warden"),
-                allowed_factions=("sentinels", "marauders"),
-                max_enemies=4,
-                min_enemies=2,
-                min_difficulty=0.32,
-                max_difficulty=0.92,
-                default_prior_difficulty=0.58,
-                terrain=TerrainCharacteristics(0.25, 0.80, 0.65, 0.60, 0.45),
-                archetype_affinities={"warden": 0.90, "pyromancer": 0.85, "elite": 0.80},
-            )
-        ]
+    exp_arch_dict = {a.archetype_id: a for a in library.all()}
+    exp_arch_dict["pyromancer"] = EnemyArchetype(
+        archetype_id="pyromancer",
+        display_name="Pyromancer",
+        difficulty_weight=0.45,
+        combat_role="ranged_caster",
+        max_health=80.0,
+        attack_damage=24.0,
+        movement_speed=3.6,
+        attack_range=8.0,
+        allowed_regions=("rocky_mountains", "ancient_ruins", "frostpeak_citadel"),
+        factions=("iron_clans", "oathbound_order"),
+        behaviour_config={"aggression": 0.78, "flank_tendency": 0.45, "guard_tendency": 0.15, "dodge_tendency": 0.65},
+        unity_prefab="Prefabs/Enemies/Enemy_Pyro",
     )
-    exp_env = SimulationEnvironment(library=exp_lib, regions=exp_regs)
+    exp_arch_dict["warden"] = EnemyArchetype(
+        archetype_id="warden",
+        display_name="Frost Warden",
+        difficulty_weight=0.52,
+        combat_role="heavy_tank",
+        max_health=210.0,
+        attack_damage=22.0,
+        movement_speed=2.8,
+        attack_range=2.6,
+        allowed_regions=("northern_forest", "rocky_mountains", "frostpeak_citadel"),
+        factions=("iron_clans", "mountain_watch", "forest_raiders"),
+        behaviour_config={"aggression": 0.42, "flank_tendency": 0.20, "guard_tendency": 0.85, "dodge_tendency": 0.20},
+        unity_prefab="Prefabs/Enemies/Enemy_Warden",
+    )
+    exp_lib = ArchetypeLibrary(exp_arch_dict)
+    exp_reg_dict = {r.region_id: r for r in env.regions.all()}
+    exp_reg_dict["frostpeak_citadel"] = RegionConfig(
+        region_id="frostpeak_citadel",
+        display_name="Frostpeak Citadel",
+        environment_type="alpine",
+        terrain=TerrainCharacteristics(0.25, 0.80, 0.65, 0.60, 0.45),
+        available_factions=("iron_clans", "oathbound_order", "mountain_watch"),
+        allowed_archetypes=("scout", "guard", "elite", "commander", "pyromancer", "warden"),
+        min_enemies=2,
+        max_enemies=4,
+        min_difficulty=0.32,
+        max_difficulty=0.92,
+        spawn_zones=(SpawnZone("fp_gate", "Frostpeak Gate", (0.0, 0.0, 0.0)),),
+        default_prior_difficulty=0.58,
+    )
+    exp_regs = RegionRegistry(exp_reg_dict)
+    exp_env = SimulationEnvironment(region_registry=exp_regs, archetype_library=exp_lib)
     sim_exp = EncounterSimulator(env=exp_env, outcome_model=ProbabilisticOutcomeModel(exp_lib))
     exp_buckets: dict[str, dict[str, list[float]]] = {}
     ce_exp = CompositionConstraintEngine(exp_lib)
-    for seed in seeds[:10]:
-        for name, gen in [
-            ("BRS-EC v0.2 (Unseen Catalog)", BrsecEngine(library=exp_lib, ml_difficulty_model=None)),
-            ("BH-BRS v0.3 (Unseen Catalog)", BhBrsEngine(library=exp_lib, ml_model_v3=None)),
-        ]:
+    exp_gens = [
+        ("BRS-EC v0.2 (Unseen Catalog)", BrsecEngine(library=exp_lib, ml_difficulty_model=None)),
+        ("BH-BRS v0.3 (Unseen Catalog)", BhBrsEngine(library=exp_lib, ml_model_v3=None)),
+    ]
+    exp_seeds = seeds[: min(10, len(seeds))]
+    for seed in exp_seeds:
+        for name, gen in exp_gens:
             logs = sim_exp.simulate_cohort(gen, unseen_cohort(), n_encounters_per_agent=20, base_seed=seed, dwell_steps=5)
             df = sim_exp.logs_to_dataframe(logs)
             agg = _aggregate_seed_metrics(logs, df, exp_lib.list_ids(), ce_exp, exp_env)
             b = exp_buckets.setdefault(name, {k: [] for k in agg})
             for k, v in agg.items():
                 b[k].append(v)
-    out["expanded_6arch_unseen_region"] = _summarize_seed_buckets(exp_buckets, seeds[:10], 20, 6)
+    out["expanded_6arch_unseen_region"] = _summarize_seed_buckets(exp_buckets, exp_seeds, 20, 6)
 
     # 4. Experiment G: Risk Reliability Curve (predicted overload probability bins vs observed overload frequencies)
     sim_risk = EncounterSimulator(env=env, outcome_model=ProbabilisticOutcomeModel(library))
     all_risk_rows = []
-    for seed in seeds[:10]:
+    risk_gen = BhBrsEngine(library=library, ml_model_v3=ml_v3, ablation=BhBrsAblationFlags(enable_lookahead=True))
+    for seed in exp_seeds:
         logs = sim_risk.simulate_cohort(
-            BhBrsEngine(library=library, ml_model_v3=ml_v3, ablation=BhBrsAblationFlags(enable_lookahead=True)),
+            risk_gen,
             build_extended_player_cohort(),
             n_encounters_per_agent=30,
             base_seed=seed,
@@ -801,8 +829,10 @@ def run_all_v3(n_seeds: int = 30, n_encounters: int = 30, start_seed: int = 1000
 
     base_buckets: dict[str, dict[str, list[float]]] = {}
     seed0_dfs: list[pd.DataFrame] = []
+    all_methods = make_all_methods()
+    print("[v3 suite] Running Exp D (30 seeds x 14 methods)...", flush=True)
     for s_idx, seed in enumerate(seeds):
-        for label, gen in make_all_methods():
+        for label, gen in all_methods:
             logs = sim.simulate_cohort(gen, build_extended_player_cohort(), n_encounters_per_agent=n_encounters, base_seed=seed, dwell_steps=6)
             df = sim.logs_to_dataframe(logs)
             df["seed"] = seed
@@ -851,9 +881,15 @@ def run_all_v3(n_seeds: int = 30, n_encounters: int = 30, start_seed: int = 1000
         ]
 
     abl_buckets: dict[str, dict[str, list[float]]] = {}
+    all_ablations = make_ablations()
+    print("[v3 suite] Running Exp E (30 seeds x 7 ablations)...", flush=True)
     for seed in seeds:
-        for ab_label, flags in make_ablations():
-            gen = BhBrsEngine(library=library, ml_model_v3=ml_v3, ablation=flags)
+        for ab_label, flags in all_ablations:
+            # Reuse cached engine per ablation across seeds via dict lookup on all_ablations
+            pass
+    abl_engines = [(ab_label, BhBrsEngine(library=library, ml_model_v3=ml_v3, ablation=flags)) for ab_label, flags in all_ablations]
+    for seed in seeds:
+        for ab_label, gen in abl_engines:
             logs = sim.simulate_cohort(gen, build_extended_player_cohort(), n_encounters_per_agent=n_encounters, base_seed=seed, dwell_steps=6)
             df = sim.logs_to_dataframe(logs)
             agg = _aggregate_seed_metrics(logs, df, archetype_order, ce, env)
@@ -880,8 +916,11 @@ def run_all_v3(n_seeds: int = 30, n_encounters: int = 30, start_seed: int = 1000
         abl_stats[ab_label][f"{mk}_p_holm"] = p_h
 
     # Experiments C, F, G, I, J
-    exp_c = run_exp_c_regime_switching(ml_v2, ml_v3, n_seeds=15)
+    print("[v3 suite] Running Exp C (Regime switching)...", flush=True)
+    exp_c = run_exp_c_regime_switching(ml_v2, ml_v3, n_seeds=min(15, max(2, n_seeds)))
+    print("[v3 suite] Running Exp F/G (Decoupled sims, unseen cohort, 6-arch catalog, risk curve)...", flush=True)
     exp_fg = run_exp_fg_generalization_and_risk(ml_v2, ml_v3, seeds=seeds)
+    print("[v3 suite] Running Exp I/J (Latency/scaling + starter identifiability)...", flush=True)
     exp_ij = run_exp_ij_performance_and_identifiability(ml_v2, ml_v3)
 
     out_dir = ROOT / "experiments" / "results_v3"
