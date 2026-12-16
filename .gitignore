@@ -25,6 +25,7 @@ datasets/processed/*
 !datasets/processed/.gitkeep
 experiments/results/*
 !experiments/results/.gitkeep
+experiments/results_v3/seed*_detailed_logs*.csv
 models/**/*.joblib
 models/**/*.pkl
 
