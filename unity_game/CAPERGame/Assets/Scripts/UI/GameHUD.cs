@@ -156,13 +156,17 @@ namespace CAPER.UI
             }
         }
 
+        public bool AllowResearchOverlay { get; set; } = true;
+        public bool SuppressHudForModal { get; set; } = false;
+
         private void OnGUI()
         {
+            if (SuppressHudForModal) return;
             EnsureStyles();
             DrawPlayerVitals();
             DrawEncounterBanner();
             DrawControlsHint();
-            if (showDebugOverlay)
+            if (showDebugOverlay && AllowResearchOverlay)
             {
                 DrawResearchOverlay();
             }

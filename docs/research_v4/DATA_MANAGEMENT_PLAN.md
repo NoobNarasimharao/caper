@@ -1,0 +1,7 @@
+# Data Management, Anonymization & Retention Plan
+
+1. **Zero Personal Identifying Information (PII):** All study API routes reject/omit participant names, email addresses, IP addresses, OS usernames, and raw timestamps outside consent records. Participants receive random alphanumeric `P-XXXXXXXX` IDs.
+2. **Structural Consent Isolation:** Consent records (`ConsentRecordORM`) reside in `consent_records`, never joined into encounter telemetry, questionnaire CSV exports, or Bayesian modeling snapshots.
+3. **Dataset Tier Segregation:** `study_tier` (`pilot` vs `formal`) and `is_automated_test` flags enforce three non-overlapping partitions across SQLite queries, dashboard panels, REST exports, and [analyze_human_study.py](file:///E:/CAPER/experiments/study_analysis/analyze_human_study.py).
+4. **Right to Withdraw & Telemetry Deletion:** Participants can trigger `POST /api/study/session/{id}/withdraw` at any stage; setting `delete_telemetry=true` executes transactional deletion across `encounter_events`, `player_state_snapshots`, `questionnaire_responses`, and `latency_measurements`, retaining only an empty `withdrawal_records` audit tombstone.
+5. **Archival & Reproducibility:** Post-freeze experimental configs, condition mappings, git SHA (`git rev-parse HEAD`), statistical scripts, and anonymized CSVs are archived in versioned read-only release bundles for open-science supplemental review alongside institutional retention schedules.

@@ -12,6 +12,7 @@ import {
   YAxis,
 } from "recharts";
 import { caperApi } from "./api.js";
+import HumanStudyTab from "./HumanStudyTab.jsx";
 
 const TABS = [
   { id: "overview", label: "Overview" },
@@ -19,6 +20,7 @@ const TABS = [
   { id: "history", label: "Encounter History" },
   { id: "experiments", label: "Experiment Comparison" },
   { id: "explain", label: "Algorithm Explainability" },
+  { id: "study", label: "Human Study" },
 ];
 
 function EmptyState({ title, description }) {
@@ -657,6 +659,8 @@ export default function App() {
           )}
         </div>
       )}
+
+      {activeTab === "study" && <HumanStudyTab />}
     </div>
   );
 }

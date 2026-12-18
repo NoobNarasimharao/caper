@@ -1,10 +1,12 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Text;
 using System.Threading.Tasks;
 using UnityEngine;
 using UnityEngine.Networking;
 using CAPER.Player;
+using Debug = UnityEngine.Debug;
 
 namespace CAPER.Integration
 {
@@ -20,6 +22,7 @@ namespace CAPER.Integration
     {
         public string player_id;
         public WorldContextPayload world_context;
+        public string algorithm = "bhbrs";
     }
 
     [Serializable]
@@ -118,8 +121,10 @@ namespace CAPER.Integration
         [Header("Backend Endpoint")]
         [SerializeField] private string baseUrl = "http://127.0.0.1:8000";
         [SerializeField] private int timeoutSeconds = 5;
+        [SerializeField] private string defaultAlgorithm = "bhbrs";
 
         public string LastErrorMessage { get; private set; } = "";
+        public float LastGenerateRttMs { get; private set; } = 0f;
 
         public async Task<PlayerProfileDto> RegisterPlayerAsync(string playerId)
         {
@@ -143,8 +148,13 @@ namespace CAPER.Integration
             return JsonUtility.FromJson<PlayerProfileDto>(req.downloadHandler.text);
         }
 
-        public async Task<EncounterGenerateResponseDto> GenerateEncounterAsync(string playerId, string regionId, string spawnZoneId)
+        public async Task<EncounterGenerateResponseDto> GenerateEncounterAsync(
+            string playerId,
+            string regionId,
+            string spawnZoneId,
+            string algorithmOverride = null)
         {
+            string alg = string.IsNullOrEmpty(algorithmOverride) ? defaultAlgorithm : algorithmOverride;
             var payload = new EncounterGenerateRequestPayload
             {
                 player_id = playerId,
@@ -152,10 +162,14 @@ namespace CAPER.Integration
                 {
                     region_id = regionId,
                     spawn_zone_id = spawnZoneId
-                }
+                },
+                algorithm = alg
             };
             string json = JsonUtility.ToJson(payload);
+            var sw = Stopwatch.StartNew();
             string resp = await PostJsonAsync($"{baseUrl}/api/encounter/generate", json);
+            sw.Stop();
+            LastGenerateRttMs = (float)sw.Elapsed.TotalMilliseconds;
             if (string.IsNullOrEmpty(resp)) return null;
             var dto = JsonUtility.FromJson<EncounterGenerateResponseDto>(resp);
             if (dto != null) dto.isFallback = false;

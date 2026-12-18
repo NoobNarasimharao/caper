@@ -77,7 +77,7 @@ class EncounterGenerateRequest(BaseModel):
     world_context: WorldContextInput
     seed: int | None = None
     include_invalid_probes: bool = True
-    algorithm: Literal["bhbrs", "brsec_cal", "brsec", "ccmor"] = "bhbrs"
+    algorithm: Literal["bhbrs", "brsec_cal", "brsec", "ccmor", "continuous_dda"] = "bhbrs"
     history_override: list[HistoryEntryInput] | None = None
     capability_override: CapabilitySnapshot | None = None
     behaviour_override: BehaviourSnapshot | None = None
@@ -144,6 +144,44 @@ class EncounterGenerateResponse(BaseModel):
     lookahead_voi: float = 0.0
     skill_shift_prob: float = 0.0
     style_shift_prob: float = 0.0
+    client_rtt_ms: float | None = None
+    study_session_id: str | None = None
+    condition_label: str | None = None
+
+
+class PlaytestRatingSubmitRequest(BaseModel):
+    participant_id: str = Field(..., min_length=1, max_length=128)
+    session_id: str = Field(..., min_length=1, max_length=128)
+    condition_label: str = Field(..., min_length=1, max_length=64)
+    algorithm_version: str = Field(default="bhbrs", min_length=1, max_length=64)
+    block_order: int = Field(default=1, ge=1, le=10)
+    perceived_challenge_fit: int = Field(..., ge=1, le=7)
+    perceived_flow: int = Field(..., ge=1, le=7)
+    perceived_variety: int = Field(..., ge=1, le=7)
+    perceived_fairness: int = Field(..., ge=1, le=7)
+    notes: str = Field(default="", max_length=1000)
+
+
+class PlaytestConditionSummary(BaseModel):
+    condition_label: str
+    n_blocks: int
+    n_unique_participants: int
+    mean_challenge_fit: float
+    mean_flow: float
+    mean_variety: float
+    mean_fairness: float
+    total_logged_encounters: int
+    mean_completion_rate: float | None = None
+    mean_server_latency_ms: float | None = None
+    mean_client_rtt_ms: float | None = None
+
+
+class PlaytestStudySummaryResponse(BaseModel):
+    has_data: bool
+    total_submissions: int
+    unique_participants: int
+    conditions: list[PlaytestConditionSummary]
+    recent_submissions: list[dict[str, object]]
 
 
 class EncounterCompleteRequest(BaseModel):
@@ -181,13 +219,6 @@ class EncounterHistoryItem(BaseModel):
     rejected_candidates: list[RejectedCandidateSummary]
     generation_latency_ms: float
     algorithm_version: str
-    tail_risk: float = 0.0
-    safe_pool_size: int = 0
-    rejected_unsafe_count: int = 0
-    safety_fallback_triggered: bool = False
-    lookahead_voi: float = 0.0
-    skill_shift_prob: float = 0.0
-    style_shift_prob: float = 0.0
     completed: bool | None
     player_survived: bool | None
     created_at: str
@@ -199,6 +230,44 @@ class EncounterHistoryItem(BaseModel):
     lookahead_voi: float = 0.0
     skill_shift_prob: float = 0.0
     style_shift_prob: float = 0.0
+    client_rtt_ms: float | None = None
+    study_session_id: str | None = None
+    condition_label: str | None = None
+
+
+class PlaytestRatingSubmitRequest(BaseModel):
+    participant_id: str = Field(..., min_length=1, max_length=128)
+    session_id: str = Field(..., min_length=1, max_length=128)
+    condition_label: str = Field(..., min_length=1, max_length=64)
+    algorithm_version: str = Field(default="bhbrs", min_length=1, max_length=64)
+    block_order: int = Field(default=1, ge=1, le=10)
+    perceived_challenge_fit: int = Field(..., ge=1, le=7)
+    perceived_flow: int = Field(..., ge=1, le=7)
+    perceived_variety: int = Field(..., ge=1, le=7)
+    perceived_fairness: int = Field(..., ge=1, le=7)
+    notes: str = Field(default="", max_length=1000)
+
+
+class PlaytestConditionSummary(BaseModel):
+    condition_label: str
+    n_blocks: int
+    n_unique_participants: int
+    mean_challenge_fit: float
+    mean_flow: float
+    mean_variety: float
+    mean_fairness: float
+    total_logged_encounters: int
+    mean_completion_rate: float | None = None
+    mean_server_latency_ms: float | None = None
+    mean_client_rtt_ms: float | None = None
+
+
+class PlaytestStudySummaryResponse(BaseModel):
+    has_data: bool
+    total_submissions: int
+    unique_participants: int
+    conditions: list[PlaytestConditionSummary]
+    recent_submissions: list[dict[str, object]]
 
 
 class HealthResponse(BaseModel):

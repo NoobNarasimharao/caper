@@ -1,0 +1,48 @@
+{
+  "selected_condition_c_label": "Adaptive BH-BRS (cold<4|shift)",
+  "selected_engine_id": "adaptive_bh_brs_v4",
+  "selected_horizon_mode": "cold_or_shift_gated",
+  "selected_std_threshold": 0.11,
+  "selected_cold_steps_limit": 4,
+  "preserve_anchor": true,
+  "ood_heuristic_base_sigma": 0.145,
+  "candidate_evaluations": [
+    {
+      "candidate": "Adaptive BH-BRS (std>=0.11)",
+      "horizon_mode": "std_gated",
+      "std_threshold": 0.11,
+      "retained_step3_gain_pct": 100.0,
+      "step3_mae": 0.0417,
+      "step4_mae": 0.0281,
+      "mean_latency_ms": 9.908,
+      "p95_latency_ms": 29.445,
+      "h2_pct": 35.67,
+      "qualifies": true
+    },
+    {
+      "candidate": "Adaptive BH-BRS (std>=0.13)",
+      "horizon_mode": "std_gated",
+      "std_threshold": 0.13,
+      "retained_step3_gain_pct": 98.1,
+      "step3_mae": 0.0429,
+      "step4_mae": 0.0414,
+      "mean_latency_ms": 9.244,
+      "p95_latency_ms": 28.7,
+      "h2_pct": 31.33,
+      "qualifies": false
+    },
+    {
+      "candidate": "Adaptive BH-BRS (cold<4|shift)",
+      "horizon_mode": "cold_or_shift_gated",
+      "cold_steps_limit": 4,
+      "retained_step3_gain_pct": 100.0,
+      "step3_mae": 0.0417,
+      "step4_mae": 0.0281,
+      "mean_latency_ms": 3.624,
+      "p95_latency_ms": 8.414,
+      "h2_pct": 13.33,
+      "qualifies": true
+    }
+  ],
+  "selection_rationale": "Selected Adaptive BH-BRS (cold<4|shift) because it retains >=80% of H=2 Step-3 & Step-4 cold-start identifiability gains with zero difficulty-mismatch or overload regression while cutting H=2 lookahead invocations substantially."
+}

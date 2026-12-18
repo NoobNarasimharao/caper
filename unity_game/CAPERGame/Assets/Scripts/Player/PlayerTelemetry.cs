@@ -23,6 +23,9 @@ namespace CAPER.Player
         public int enemies_defeated;
         public int total_enemies;
         public float encounter_difficulty_hint;
+        public float client_rtt_ms;
+        public string study_session_id;
+        public string condition_label;
     }
 
     public class PlayerTelemetry : MonoBehaviour

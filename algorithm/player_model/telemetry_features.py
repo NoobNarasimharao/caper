@@ -34,6 +34,9 @@ class EncounterTelemetry(BaseModel):
     enemies_defeated: int = Field(default=0, ge=0)
     total_enemies: int = Field(default=1, ge=0)
     encounter_difficulty_hint: float = Field(default=0.5, ge=0.0, le=1.0)
+    client_rtt_ms: float | None = Field(default=None, ge=0.0)
+    study_session_id: str | None = Field(default=None, max_length=128)
+    condition_label: str | None = Field(default=None, max_length=64)
 
     @field_validator("combat_duration_sec", "damage_dealt", "damage_received", "damage_mitigated", "resources_consumed", "resources_available")
     @classmethod

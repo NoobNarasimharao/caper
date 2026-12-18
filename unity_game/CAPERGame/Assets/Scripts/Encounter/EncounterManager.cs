@@ -18,6 +18,11 @@ namespace CAPER.Encounter
         [SerializeField] private GameHUD hud;
         [SerializeField] private float abandonDistance = 42f;
 
+        [Header("Human Playtest Study")]
+        [SerializeField] private string studySessionId = "";
+        [SerializeField] private string studyCondition = "";
+        [SerializeField] private string algorithmVersion = "bhbrs";
+
         private readonly List<EnemyController> _activeEnemies = new List<EnemyController>();
         private EncounterGenerateResponseDto _currentPlan;
         private PlayerProfileDto _latestProfile;
@@ -28,6 +33,14 @@ namespace CAPER.Encounter
         public bool IsEncounterActive => _isEncounterActive;
         public EncounterGenerateResponseDto CurrentPlan => _currentPlan;
         public PlayerProfileDto LatestProfile => _latestProfile;
+
+        public void SetStudyCondition(string newPlayerId, string newSessionId, string conditionLabel, string algorithm)
+        {
+            if (!string.IsNullOrEmpty(newPlayerId)) playerId = newPlayerId;
+            studySessionId = newSessionId ?? "";
+            studyCondition = conditionLabel ?? "";
+            algorithmVersion = string.IsNullOrEmpty(algorithm) ? "bhbrs" : algorithm;
+        }
 
         private async void Start()
         {
@@ -62,7 +75,7 @@ namespace CAPER.Encounter
             EncounterGenerateResponseDto plan = null;
             if (caperClient != null)
             {
-                plan = await caperClient.GenerateEncounterAsync(playerId, regionId, spawnZoneId);
+                plan = await caperClient.GenerateEncounterAsync(playerId, regionId, spawnZoneId, algorithmVersion);
             }
 
             // Explicit documented fallback if FastAPI is unreachable; never masked as CAPER output.
@@ -126,6 +139,12 @@ namespace CAPER.Encounter
             _activeEnemies.Clear();
 
             var telemetry = player.Telemetry.FinishEncounter(completed, abandoned, survived);
+            if (caperClient != null)
+            {
+                telemetry.client_rtt_ms = caperClient.LastGenerateRttMs;
+            }
+            telemetry.study_session_id = string.IsNullOrEmpty(studySessionId) ? null : studySessionId;
+            telemetry.condition_label = string.IsNullOrEmpty(studyCondition) ? algorithmVersion : studyCondition;
             if (!survived || completed)
             {
                 player.ResetForEncounter();

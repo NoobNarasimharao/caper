@@ -129,6 +129,12 @@ def generate_encounter(
             seed=req.seed,
             include_invalid_probes=req.include_invalid_probes,
         )
+    elif req.algorithm == "continuous_dda":
+        generated = services.continuous_dda.generate_encounter(
+            player_profile=profile,
+            world_context=world_ctx,
+            seed=req.seed,
+        )
     else:
         v3_engine = services.brsec_cal if req.algorithm == "brsec_cal" else services.bhbrs
         belief3 = services.hydrate_v3_belief(profile, engine=v3_engine)
@@ -286,6 +292,20 @@ def complete_encounter(
     enc_row.player_survived = req.telemetry.player_survived
     enc_row.telemetry_json = req.telemetry.model_dump_json()
     enc_row.completed_at = datetime.now(timezone.utc)
+    if req.telemetry.client_rtt_ms is not None or req.telemetry.study_session_id is not None or req.telemetry.condition_label is not None:
+        diag = {}
+        if getattr(enc_row, "diagnostics_json", None):
+            try:
+                diag = json.loads(enc_row.diagnostics_json or "{}")
+            except Exception:
+                diag = {}
+        if req.telemetry.client_rtt_ms is not None:
+            diag["client_rtt_ms"] = float(req.telemetry.client_rtt_ms)
+        if req.telemetry.study_session_id is not None:
+            diag["study_session_id"] = req.telemetry.study_session_id
+        if req.telemetry.condition_label is not None:
+            diag["condition_label"] = req.telemetry.condition_label
+        enc_row.diagnostics_json = json.dumps(diag)
     db.commit()
 
     if enc_row.algorithm_version in (services.bhbrs.algorithm_version, services.brsec_cal.algorithm_version):
@@ -331,6 +351,13 @@ def complete_encounter(
             telemetry=req.telemetry,
         )
         services.persist_brsec_belief(profile)
+    elif enc_row.algorithm_version == services.continuous_dda.algorithm_version:
+        profile.update(req.telemetry)
+        comp = EncounterComposition(json.loads(enc_row.composition_json))
+        region = services.regions.get(enc_row.region_id)
+        world_ctx = WorldContext(region=region)
+        dummy_gen = services.continuous_dda.generate_encounter(profile, world_ctx)
+        services.continuous_dda.observe_outcome(dummy_gen, type("_O", (), {"telemetry": req.telemetry})(), profile, world_ctx)
     else:
         profile.update(req.telemetry)
     services.save_player(db, profile)

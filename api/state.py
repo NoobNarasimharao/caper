@@ -21,9 +21,14 @@ from algorithm.player_model.profile import PlayerProfile
 from algorithm.v3.belief_v3 import BeliefStateV3
 from algorithm.v3.bh_brs import BhBrsAblationFlags, BhBrsEngine
 from algorithm.v3.difficulty_model_v3 import CalibratedDifficultyModelV3
+from algorithm.v4.adaptive_bh_brs import AdaptiveBhBrsConfig, AdaptiveBhBrsEngine
+from algorithm.v4.belief_v4 import BeliefConfigV4
+from algorithm.v4.ood_calibrator import OodCalibrationWrapper
 from algorithm.world_model.context import EncounterHistoryEntry
 from algorithm.world_model.region import RegionRegistry, build_default_region_registry
 from api.database import EncounterORM, PlayerORM, create_sqlite_session_factory
+from api.study_db import ensure_study_schema_indexes, seed_study_metadata
+from experiments.baselines.generators import ContinuousDDABaseline
 from api.schemas import (
     BehaviourSnapshot,
     CandidateCandidateSummary,
@@ -95,6 +100,60 @@ class AppServices:
             ml_model_v3=ml_model_v3,
             ablation=BhBrsAblationFlags(enable_lookahead=True),
         )
+        self.continuous_dda = ContinuousDDABaseline(
+            library=self.library,
+            ml_model=ml_model,
+            config=self.config,
+        )
+        self.results_v4_dir = (
+            Path("e:/CAPER/experiments/results_v4")
+            if self.results_dir == default_res
+            else None
+        )
+        frozen_path = Path("e:/CAPER/experiments/results_v4/algorithm_v4_frozen_config.json")
+        frozen_cfg: dict | None = None
+        if frozen_path.exists():
+            try:
+                frozen_cfg = json.loads(frozen_path.read_text(encoding="utf-8"))
+            except Exception:
+                frozen_cfg = None
+        sel_mode = str(frozen_cfg.get("selected_horizon_mode", "std_gated")) if frozen_cfg else "std_gated"
+        sel_std = float(frozen_cfg.get("selected_std_threshold", 0.11)) if frozen_cfg else 0.11
+        sel_cold = int(frozen_cfg.get("selected_cold_steps_limit", 4)) if frozen_cfg else 4
+        heur_sig = float(frozen_cfg.get("ood_heuristic_base_sigma", 0.145)) if frozen_cfg else 0.145
+
+        self.ood_wrapper_v4 = OodCalibrationWrapper.from_observable_csv(
+            ml_model_v3,
+            self.library,
+            self.regions,
+            heuristic_base_sigma=heur_sig,
+        )
+        self.adaptive_bhbrs_v4 = AdaptiveBhBrsEngine(
+            config=self.config,
+            library=self.library,
+            ml_model_v3=ml_model_v3,
+            ood_wrapper=self.ood_wrapper_v4,
+            belief_config=BeliefConfigV4(preserve_anchor=True, anchor_min_log_weight=-7.5),
+            selector_config=AdaptiveBhBrsConfig(
+                horizon_mode=sel_mode,  # type: ignore[arg-type]
+                std_threshold=sel_std,
+                cold_steps_limit=sel_cold,
+            ),
+            algorithm_version="caper-bhbrs-v0.4.0",
+        )
+        ensure_study_schema_indexes(self.engine_obj)
+        with self.session_factory() as init_db:
+            seed_study_metadata(
+                init_db,
+                frozen_condition_c={
+                    "algorithm_id": "adaptive_bh_brs_v4",
+                    "label": "BH-BRS Phase 4 (caper-bhbrs-v0.4.0)",
+                    "horizon_mode": sel_mode,
+                    "std_threshold": sel_std,
+                    "cold_steps_limit": sel_cold,
+                    "ood_heuristic_base_sigma": heur_sig,
+                },
+            )
         self.active_algorithm_version = self.bhbrs.algorithm_version
 
     def hydrate_brsec_belief(self, profile: PlayerProfile) -> BayesianPlayerBelief:
@@ -296,4 +355,7 @@ class AppServices:
             lookahead_voi=float(diag.get("lookahead_voi", 0.0)),
             skill_shift_prob=float(diag.get("skill_shift_prob", 0.0)),
             style_shift_prob=float(diag.get("style_shift_prob", 0.0)),
+            client_rtt_ms=diag.get("client_rtt_ms"),
+            study_session_id=diag.get("study_session_id"),
+            condition_label=diag.get("condition_label"),
         )

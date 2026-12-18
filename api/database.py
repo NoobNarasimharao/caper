@@ -72,6 +72,32 @@ class EncounterORM(Base):
     completed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
 
 
+class PlaytestRatingORM(Base):
+    """Persisted post-block human playtest ratings and matched objective session summaries."""
+
+    __tablename__ = "playtest_ratings"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    participant_id: Mapped[str] = mapped_column(String(128), index=True, nullable=False)
+    session_id: Mapped[str] = mapped_column(String(128), index=True, nullable=False)
+    condition_label: Mapped[str] = mapped_column(String(64), index=True, nullable=False)
+    algorithm_version: Mapped[str] = mapped_column(String(64), nullable=False)
+    block_order: Mapped[int] = mapped_column(Integer, default=1, nullable=False)
+
+    perceived_challenge_fit: Mapped[int] = mapped_column(Integer, nullable=False)
+    perceived_flow: Mapped[int] = mapped_column(Integer, nullable=False)
+    perceived_variety: Mapped[int] = mapped_column(Integer, nullable=False)
+    perceived_fairness: Mapped[int] = mapped_column(Integer, nullable=False)
+    notes: Mapped[str] = mapped_column(Text, default="", nullable=False)
+
+    encounter_count: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+    completion_rate: Mapped[float | None] = mapped_column(Float, nullable=True)
+    server_latency_mean_ms: Mapped[float | None] = mapped_column(Float, nullable=True)
+    client_rtt_mean_ms: Mapped[float | None] = mapped_column(Float, nullable=True)
+    fallback_rate: Mapped[float | None] = mapped_column(Float, nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_utcnow, nullable=False)
+
+
 def create_sqlite_session_factory(db_path: Path | str = "caper.db") -> tuple[object, sessionmaker[Session]]:
     """Initialize SQLite engine, create tables, and return (engine, SessionLocal)."""
     path_str = str(db_path)

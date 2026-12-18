@@ -8,7 +8,7 @@ from pathlib import Path
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from api.routes import encounter, experiments, player, world
+from api.routes import encounter, experiments, player, playtest, study, world
 from api.schemas import HealthResponse
 from api.state import AppServices
 
@@ -52,6 +52,8 @@ def create_app(
     app.include_router(encounter.router)
     app.include_router(world.router)
     app.include_router(experiments.router)
+    app.include_router(playtest.router)
+    app.include_router(study.router)
 
     @app.get("/api/health", response_model=HealthResponse, tags=["system"])
     def health_check() -> HealthResponse:
