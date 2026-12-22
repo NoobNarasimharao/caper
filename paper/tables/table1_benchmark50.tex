@@ -1,0 +1,27 @@
+\begin{table*}[t]
+\centering
+\caption{Independent 50-Seed Benchmark (Seeds 2000--2049, $N{=}12{,}000$ Encounters/Method). Best Non-Oracle Values in \textbf{Bold}.}
+\label{tab:benchmark50}
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{lccccccc}
+\toprule
+Method & Mismatch $\downarrow$ & Cold ($t{<}4$) $\downarrow$ & Overload $\downarrow$ & Flow Hit $\uparrow$ & Unique $\uparrow$ & Skill MAE $\downarrow$ & $H{=}2$ Rate \\
+\midrule
+Fixed Encounter & 0.3117$\pm$0.0181 & 0.3134 & 0.1018 & 0.3063 & 2.73 & 0.2940 & 0.000 \\
+Uniform Random & 0.3420$\pm$0.0140 & 0.3403 & 0.1572 & 0.2161 & 20.00 & 0.2603 & 0.000 \\
+Continuous DDA (Heur.) & 0.2085$\pm$0.0069 & 0.2331 & 0.0246 & 0.4223 & 9.44 & 0.1725 & 0.000 \\
+Continuous DDA (EM-IRT) & 0.2241$\pm$0.0091 & 0.2436 & 0.0649 & 0.3463 & 9.31 & 0.1343 & 0.000 \\
+Cold LinUCB & 0.2635$\pm$0.0139 & 0.2958 & 0.1475 & 0.3027 & 15.35 & 0.2527 & 0.000 \\
+Warm D-LinUCB & 0.2647$\pm$0.0134 & 0.2736 & 0.1851 & 0.2462 & 10.53 & 0.2246 & 0.000 \\
+Warm Thompson Samp. & 0.2722$\pm$0.0137 & 0.2774 & 0.1690 & 0.2662 & 14.22 & 0.2316 & 0.000 \\
+Warm FBCA (GP-UCB) & 0.2390$\pm$0.0114 & 0.2442 & 0.1383 & 0.3041 & 11.16 & 0.2652 & 0.000 \\
+BRS-EC-Cal $H{=}1$ (Ctrl) & 0.2019$\pm$0.0116 & 0.2395 & 0.0393 & 0.4248 & 10.61 & 0.0728 & 0.000 \\
+Always $H{=}2$ BH-BRS & 0.2004$\pm$0.0119 & 0.2263 & 0.0393 & 0.4308 & 10.53 & 0.0700 & 1.000 \\
+\textbf{Adaptive BH-BRS v0.4} & 0.2004$\pm$0.0120 & 0.2263 & 0.0396 & 0.4313 & 10.57 & 0.0711 & 0.138 \\
+\midrule
+CC-MOR v0.1 (Oracle$^*$) & 0.2966$\pm$0.0175 & 0.2910 & 0.2147 & 0.2339 & 13.37 & 0.2013 & 0.000 \\
+BRS-EC v0.2 (Oracle$^*$) & 0.1824$\pm$0.0108 & 0.2129 & 0.0300 & 0.4818 & 9.98 & 0.0484 & 0.000 \\
+\bottomrule
+\multicolumn{8}{l}{\footnotesize $^*$Historical oracle baselines use simulator \texttt{true\_skill} labels during RF training and are excluded from fair non-oracle ranking.}
+\end{tabular}
+\end{table*}

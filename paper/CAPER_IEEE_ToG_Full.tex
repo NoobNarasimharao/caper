@@ -1,0 +1,9 @@
+% Wrapper 2: Full / Camera-Ready IEEE Transactions on Games PDF
+% Compile: pdflatex CAPER_IEEE_ToG_Full && bibtex CAPER_IEEE_ToG_Full && pdflatex CAPER_IEEE_ToG_Full && pdflatex CAPER_IEEE_ToG_Full
+\documentclass[journal]{IEEEtran}
+
+\newif\ifanonymous
+\anonymousfalse
+
+\PassOptionsToPackage{hidelinks}{hyperref}
+\input{manuscript_body.tex}

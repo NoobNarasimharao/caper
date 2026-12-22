@@ -1,0 +1,9 @@
+% Wrapper 1: Double-Anonymous IEEE Transactions on Games Submission PDF
+% Compile: pdflatex CAPER_IEEE_ToG_Anonymous && bibtex CAPER_IEEE_ToG_Anonymous && pdflatex CAPER_IEEE_ToG_Anonymous && pdflatex CAPER_IEEE_ToG_Anonymous
+\documentclass[journal]{IEEEtran}
+
+\newif\ifanonymous
+\anonymoustrue
+
+\PassOptionsToPackage{hidelinks}{hyperref}
+\input{manuscript_body.tex}
