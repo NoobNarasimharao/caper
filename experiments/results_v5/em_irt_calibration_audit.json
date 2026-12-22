@@ -1,0 +1,6810 @@
+{
+  "audit": "phase5_em_irt_and_calibration",
+  "multi_seed_44_players": [
+    {
+      "seed": 123,
+      "n_players": 44,
+      "split_counts": {
+        "train_players": 25,
+        "val_players": 9,
+        "test_players": 10,
+        "val_eval_n": 117,
+        "test_eval_n": 130
+      },
+      "init_mode": "strain_rank",
+      "anchor_mode": "rank_uniform",
+      "em_trace": [
+        {
+          "iteration": 1,
+          "mean_theta_delta": 0.04193,
+          "audit_pearson_r": 0.9344,
+          "audit_spearman_rho": 0.9469,
+          "audit_theta_mae": 0.0612
+        },
+        {
+          "iteration": 2,
+          "mean_theta_delta": 0.01973,
+          "audit_pearson_r": 0.9449,
+          "audit_spearman_rho": 0.9538,
+          "audit_theta_mae": 0.0551
+        },
+        {
+          "iteration": 3,
+          "mean_theta_delta": 0.01233,
+          "audit_pearson_r": 0.9381,
+          "audit_spearman_rho": 0.9492,
+          "audit_theta_mae": 0.06
+        },
+        {
+          "iteration": 4,
+          "mean_theta_delta": 0.0148,
+          "audit_pearson_r": 0.9411,
+          "audit_spearman_rho": 0.9492,
+          "audit_theta_mae": 0.059
+        },
+        {
+          "iteration": 5,
+          "mean_theta_delta": 0.0222,
+          "audit_pearson_r": 0.9349,
+          "audit_spearman_rho": 0.9454,
+          "audit_theta_mae": 0.06
+        },
+        {
+          "iteration": 6,
+          "mean_theta_delta": 0.01973,
+          "audit_pearson_r": 0.9512,
+          "audit_spearman_rho": 0.9615,
+          "audit_theta_mae": 0.0515
+        },
+        {
+          "iteration": 7,
+          "mean_theta_delta": 0.0148,
+          "audit_pearson_r": 0.9437,
+          "audit_spearman_rho": 0.9562,
+          "audit_theta_mae": 0.0575
+        },
+        {
+          "iteration": 8,
+          "mean_theta_delta": 0.01727,
+          "audit_pearson_r": 0.9434,
+          "audit_spearman_rho": 0.9492,
+          "audit_theta_mae": 0.0559
+        },
+        {
+          "iteration": 9,
+          "mean_theta_delta": 0.01727,
+          "audit_pearson_r": 0.94,
+          "audit_spearman_rho": 0.9515,
+          "audit_theta_mae": 0.0604
+        },
+        {
+          "iteration": 10,
+          "mean_theta_delta": 0.02467,
+          "audit_pearson_r": 0.9507,
+          "audit_spearman_rho": 0.9577,
+          "audit_theta_mae": 0.0511
+        },
+        {
+          "iteration": 11,
+          "mean_theta_delta": 0.02467,
+          "audit_pearson_r": 0.9551,
+          "audit_spearman_rho": 0.9631,
+          "audit_theta_mae": 0.0506
+        },
+        {
+          "iteration": 12,
+          "mean_theta_delta": 0.02467,
+          "audit_pearson_r": 0.947,
+          "audit_spearman_rho": 0.9585,
+          "audit_theta_mae": 0.0551
+        }
+      ],
+      "cal_stats": {
+        "rf_scale": 1.64,
+        "obs_noise_sigma": 0.035,
+        "raw_rf_val_cov": 0.8547,
+        "heuristic_val_cov": 0.9658,
+        "exact_split_conformal_q95_factor": 2.50468
+      },
+      "test_skill_recovery": {
+        "pearson_r": 0.9116,
+        "spearman_rho": 0.8303,
+        "theta_mae": 0.0775
+      },
+      "test_uncertainty": {
+        "raw_rf_uncalibrated": {
+          "n": 130,
+          "mae": 0.04606,
+          "rmse": 0.07469,
+          "r2": 0.92076,
+          "cov_95": 0.94615,
+          "cov_80": 0.80769,
+          "mean_width_95": 0.1985,
+          "winkler_95": 0.31237,
+          "gaussian_nll": -1.62182,
+          "overload_base_rate": 0.12308,
+          "overload_mean_pred": 0.11943,
+          "overload_brier": 0.02534,
+          "overload_ece": 0.03644,
+          "reliability_bins": [
+            {
+              "bin": 0,
+              "range": [
+                0.0,
+                0.1
+              ],
+              "count": 109,
+              "mean_pred_prob": 0.0031,
+              "empirical_freq": 0.0
+            },
+            {
+              "bin": 1,
+              "range": [
+                0.1,
+                0.2
+              ],
+              "count": 1,
+              "mean_pred_prob": 0.1886,
+              "empirical_freq": 0.0
+            },
+            {
+              "bin": 2,
+              "range": [
+                0.2,
+                0.3
+              ],
+              "count": 2,
+              "mean_pred_prob": 0.2453,
+              "empirical_freq": 0.5
+            },
+            {
+              "bin": 3,
+              "range": [
+                0.3,
+                0.4
+              ],
+              "count": 1,
+              "mean_pred_prob": 0.3775,
+              "empirical_freq": 0.0
+            },
+            {
+              "bin": 4,
+              "range": [
+                0.4,
+                0.5
+              ],
+              "count": 3,
+              "mean_pred_prob": 0.4484,
+              "empirical_freq": 1.0
+            },
+            {
+              "bin": 5,
+              "range": [
+                0.5,
+                0.6
+              ],
+              "count": 0,
+              "mean_pred_prob": null,
+              "empirical_freq": null
+            },
+            {
+              "bin": 6,
+              "range": [
+                0.6,
+                0.7
+              ],
+              "count": 2,
+              "mean_pred_prob": 0.6705,
+              "empirical_freq": 0.5
+            },
+            {
+              "bin": 7,
+              "range": [
+                0.7,
+                0.8
+              ],
+              "count": 1,
+              "mean_pred_prob": 0.7379,
+              "empirical_freq": 1.0
+            },
+            {
+              "bin": 8,
+              "range": [
+                0.8,
+                0.9
+              ],
+              "count": 1,
+              "mean_pred_prob": 0.8205,
+              "empirical_freq": 1.0
+            },
+            {
+              "bin": 9,
+              "range": [
+                0.9,
+                1.0
+              ],
+              "count": 10,
+              "mean_pred_prob": 0.9891,
+              "empirical_freq": 0.9
+            }
+          ]
+        },
+        "heuristic_calibrated_pre_refit": {
+          "n": 130,
+          "mae": 0.04606,
+          "rmse": 0.07469,
+          "r2": 0.92076,
+          "cov_95": 0.99231,
+          "cov_80": 0.96154,
+          "mean_width_95": 0.36539,
+          "winkler_95": 0.41002,
+          "gaussian_nll": -1.42917,
+          "overload_base_rate": 0.12308,
+          "overload_mean_pred": 0.12696,
+          "overload_brier": 0.0274,
+          "overload_ece": 0.0459,
+          "reliability_bins": [
+            {
+              "bin": 0,
+              "range": [
+                0.0,
+                0.1
+              ],
+              "count": 103,
+              "mean_pred_prob": 0.0046,
+              "empirical_freq": 0.0
+            },
+            {
+              "bin": 1,
+              "range": [
+                0.1,
+                0.2
+              ],
+              "count": 6,
+              "mean_pred_prob": 0.1625,
+              "empirical_freq": 0.0
+            },
+            {
+              "bin": 2,
+              "range": [
+                0.2,
+                0.3
+              ],
+              "count": 1,
+              "mean_pred_prob": 0.2982,
+              "empirical_freq": 0.0
+            },
+            {
+              "bin": 3,
+              "range": [
+                0.3,
+                0.4
+              ],
+              "count": 2,
+              "mean_pred_prob": 0.3382,
+              "empirical_freq": 0.5
+            },
+            {
+              "bin": 4,
+              "range": [
+                0.4,
+                0.5
+              ],
+              "count": 4,
+              "mean_pred_prob": 0.4578,
+              "empirical_freq": 0.75
+            },
+            {
+              "bin": 5,
+              "range": [
+                0.5,
+                0.6
+              ],
+              "count": 1,
+              "mean_pred_prob": 0.589,
+              "empirical_freq": 0.0
+            },
+            {
+              "bin": 6,
+              "range": [
+                0.6,
+                0.7
+              ],
+              "count": 2,
+              "mean_pred_prob": 0.6354,
+              "empirical_freq": 1.0
+            },
+            {
+              "bin": 7,
+              "range": [
+                0.7,
+                0.8
+              ],
+              "count": 2,
+              "mean_pred_prob": 0.7454,
+              "empirical_freq": 1.0
+            },
+            {
+              "bin": 8,
+              "range": [
+                0.8,
+                0.9
+              ],
+              "count": 0,
+              "mean_pred_prob": null,
+              "empirical_freq": null
+            },
+            {
+              "bin": 9,
+              "range": [
+                0.9,
+                1.0
+              ],
+              "count": 9,
+              "mean_pred_prob": 0.9885,
+              "empirical_freq": 0.8889
+            }
+          ]
+        },
+        "heuristic_calibrated_post_refit": {
+          "n": 130,
+          "mae": 0.04851,
+          "rmse": 0.0728,
+          "r2": 0.92473,
+          "cov_95": 0.99231,
+          "cov_80": 0.97692,
+          "mean_width_95": 0.35927,
+          "winkler_95": 0.41425,
+          "gaussian_nll": -1.3853,
+          "overload_base_rate": 0.12308,
+          "overload_mean_pred": 0.13706,
+          "overload_brier": 0.02237,
+          "overload_ece": 0.0493,
+          "reliability_bins": [
+            {
+              "bin": 0,
+              "range": [
+                0.0,
+                0.1
+              ],
+              "count": 103,
+              "mean_pred_prob": 0.0073,
+              "empirical_freq": 0.0
+            },
+            {
+              "bin": 1,
+              "range": [
+                0.1,
+                0.2
+              ],
+              "count": 2,
+              "mean_pred_prob": 0.1502,
+              "empirical_freq": 0.0
+            },
+            {
+              "bin": 2,
+              "range": [
+                0.2,
+                0.3
+              ],
+              "count": 5,
+              "mean_pred_prob": 0.2427,
+              "empirical_freq": 0.0
+            },
+            {
+              "bin": 3,
+              "range": [
+                0.3,
+                0.4
+              ],
+              "count": 1,
+              "mean_pred_prob": 0.3042,
+              "empirical_freq": 0.0
+            },
+            {
+              "bin": 4,
+              "range": [
+                0.4,
+                0.5
+              ],
+              "count": 1,
+              "mean_pred_prob": 0.4606,
+              "empirical_freq": 0.0
+            },
+            {
+              "bin": 5,
+              "range": [
+                0.5,
+                0.6
+              ],
+              "count": 2,
+              "mean_pred_prob": 0.5617,
+              "empirical_freq": 0.5
+            },
+            {
+              "bin": 6,
+              "range": [
+                0.6,
+                0.7
+              ],
+              "count": 4,
+              "mean_pred_prob": 0.6504,
+              "empirical_freq": 1.0
+            },
+            {
+              "bin": 7,
+              "range": [
+                0.7,
+                0.8
+              ],
+              "count": 2,
+              "mean_pred_prob": 0.7276,
+              "empirical_freq": 1.0
+            },
+            {
+              "bin": 8,
+              "range": [
+                0.8,
+                0.9
+              ],
+              "count": 2,
+              "mean_pred_prob": 0.824,
+              "empirical_freq": 1.0
+            },
+            {
+              "bin": 9,
+              "range": [
+                0.9,
+                1.0
+              ],
+              "count": 8,
+              "mean_pred_prob": 0.9951,
+              "empirical_freq": 0.875
+            }
+          ]
+        },
+        "exact_split_conformal_pre_refit": {
+          "n": 130,
+          "mae": 0.04606,
+          "rmse": 0.07469,
+          "r2": 0.92076,
+          "cov_95": 0.99231,
+          "cov_80": 0.93846,
+          "mean_width_95": 0.32688,
+          "winkler_95": 0.37626,
+          "gaussian_nll": -1.42749,
+          "overload_base_rate": 0.12308,
+          "overload_mean_pred": 0.12303,
+          "overload_brier": 0.02613,
+          "overload_ece": 0.03615,
+          "reliability_bins": [
+            {
+              "bin": 0,
+              "range": [
+                0.0,
+                0.1
+              ],
+              "count": 105,
+              "mean_pred_prob": 0.0039,
+              "empirical_freq": 0.0
+            },
+            {
+              "bin": 1,
+              "range": [
+                0.1,
+                0.2
+              ],
+              "count": 4,
+              "mean_pred_prob": 0.1179,
+              "empirical_freq": 0.0
+            },
+            {
+              "bin": 2,
+              "range": [
+                0.2,
+                0.3
+              ],
+              "count": 2,
+              "mean_pred_prob": 0.2633,
+              "empirical_freq": 0.0
+            },
+            {
+              "bin": 3,
+              "range": [
+                0.3,
+                0.4
+              ],
+              "count": 1,
+              "mean_pred_prob": 0.3272,
+              "empirical_freq": 1.0
+            },
+            {
+              "bin": 4,
+              "range": [
+                0.4,
+                0.5
+              ],
+              "count": 4,
+              "mean_pred_prob": 0.4465,
+              "empirical_freq": 0.75
+            },
+            {
+              "bin": 5,
+              "range": [
+                0.5,
+                0.6
+              ],
+              "count": 0,
+              "mean_pred_prob": null,
+              "empirical_freq": null
+            },
+            {
+              "bin": 6,
+              "range": [
+                0.6,
+                0.7
+              ],
+              "count": 3,
+              "mean_pred_prob": 0.6497,
+              "empirical_freq": 0.6667
+            },
+            {
+              "bin": 7,
+              "range": [
+                0.7,
+                0.8
+              ],
+              "count": 1,
+              "mean_pred_prob": 0.757,
+              "empirical_freq": 1.0
+            },
+            {
+              "bin": 8,
+              "range": [
+                0.8,
+                0.9
+              ],
+              "count": 1,
+              "mean_pred_prob": 0.8282,
+              "empirical_freq": 1.0
+            },
+            {
+              "bin": 9,
+              "range": [
+                0.9,
+                1.0
+              ],
+              "count": 9,
+              "mean_pred_prob": 0.9935,
+              "empirical_freq": 0.8889
+            }
+          ]
+        }
+      }
+    },
+    {
+      "seed": 223,
+      "n_players": 44,
+      "split_counts": {
+        "train_players": 25,
+        "val_players": 9,
+        "test_players": 10,
+        "val_eval_n": 117,
+        "test_eval_n": 130
+      },
+      "init_mode": "strain_rank",
+      "anchor_mode": "rank_uniform",
+      "em_trace": [
+        {
+          "iteration": 1,
+          "mean_theta_delta": 0.0798,
+          "audit_pearson_r": 0.9282,
+          "audit_spearman_rho": 0.9292,
+          "audit_theta_mae": 0.0745
+        },
+        {
+          "iteration": 2,
+          "mean_theta_delta": 0.04193,
+          "audit_pearson_r": 0.9044,
+          "audit_spearman_rho": 0.9023,
+          "audit_theta_mae": 0.0825
+        },
+        {
+          "iteration": 3,
+          "mean_theta_delta": 0.02467,
+          "audit_pearson_r": 0.895,
+          "audit_spearman_rho": 0.8946,
+          "audit_theta_mae": 0.0891
+        },
+        {
+          "iteration": 4,
+          "mean_theta_delta": 0.02713,
+          "audit_pearson_r": 0.8995,
+          "audit_spearman_rho": 0.8969,
+          "audit_theta_mae": 0.085
+        },
+        {
+          "iteration": 5,
+          "mean_theta_delta": 0.02713,
+          "audit_pearson_r": 0.8947,
+          "audit_spearman_rho": 0.8962,
+          "audit_theta_mae": 0.0881
+        },
+        {
+          "iteration": 6,
+          "mean_theta_delta": 0.0296,
+          "audit_pearson_r": 0.9034,
+          "audit_spearman_rho": 0.9015,
+          "audit_theta_mae": 0.0811
+        },
+        {
+          "iteration": 7,
+          "mean_theta_delta": 0.0222,
+          "audit_pearson_r": 0.8894,
+          "audit_spearman_rho": 0.89,
+          "audit_theta_mae": 0.0891
+        },
+        {
+          "iteration": 8,
+          "mean_theta_delta": 0.01973,
+          "audit_pearson_r": 0.9013,
+          "audit_spearman_rho": 0.9,
+          "audit_theta_mae": 0.0825
+        },
+        {
+          "iteration": 9,
+          "mean_theta_delta": 0.0148,
+          "audit_pearson_r": 0.8862,
+          "audit_spearman_rho": 0.8869,
+          "audit_theta_mae": 0.0891
+        },
+        {
+          "iteration": 10,
+          "mean_theta_delta": 0.01727,
+          "audit_pearson_r": 0.8938,
+          "audit_spearman_rho": 0.89,
+          "audit_theta_mae": 0.0906
+        },
+        {
+          "iteration": 11,
+          "mean_theta_delta": 0.01973,
+          "audit_pearson_r": 0.8897,
+          "audit_spearman_rho": 0.8862,
+          "audit_theta_mae": 0.0906
+        },
+        {
+          "iteration": 12,
+          "mean_theta_delta": 0.01233,
+          "audit_pearson_r": 0.8855,
+          "audit_spearman_rho": 0.8838,
+          "audit_theta_mae": 0.093
+        }
+      ],
+      "cal_stats": {
+        "rf_scale": 0.76,
+        "obs_noise_sigma": 0.035,
+        "raw_rf_val_cov": 0.8889,
+        "heuristic_val_cov": 0.9658,
+        "exact_split_conformal_q95_factor": 1.77429
+      },
+      "test_skill_recovery": {
+        "pearson_r": 0.9203,
+        "spearman_rho": 0.8788,
+        "theta_mae": 0.083
+      },
+      "test_uncertainty": {
+        "raw_rf_uncalibrated": {
+          "n": 130,
+          "mae": 0.0406,
+          "rmse": 0.0707,
+          "r2": 0.90412,
+          "cov_95": 0.92308,
+          "cov_80": 0.75385,
+          "mean_width_95": 0.17428,
+          "winkler_95": 0.28426,
+          "gaussian_nll": -1.86362,
+          "overload_base_rate": 0.07692,
+          "overload_mean_pred": 0.06476,
+          "overload_brier": 0.02707,
+          "overload_ece": 0.01496,
+          "reliability_bins": [
+            {
+              "bin": 0,
+              "range": [
+                0.0,
+                0.1
+              ],
+              "count": 113,
+              "mean_pred_prob": 0.0022,
+              "empirical_freq": 0.0088
+            },
+            {
+              "bin": 1,
+              "range": [
+                0.1,
+                0.2
+              ],
+              "count": 5,
+              "mean_pred_prob": 0.1449,
+              "empirical_freq": 0.2
+            },
+            {
+              "bin": 2,
+              "range": [
+                0.2,
+                0.3
+              ],
+              "count": 3,
+              "mean_pred_prob": 0.2184,
+              "empirical_freq": 0.3333
+            },
+            {
+              "bin": 3,
+              "range": [
+                0.3,
+                0.4
+              ],
+              "count": 2,
+              "mean_pred_prob": 0.3691,
+              "empirical_freq": 0.5
+            },
+            {
+              "bin": 4,
+              "range": [
+                0.4,
+                0.5
+              ],
+              "count": 0,
+              "mean_pred_prob": null,
+              "empirical_freq": null
+            },
+            {
+              "bin": 5,
+              "range": [
+                0.5,
+                0.6
+              ],
+              "count": 2,
+              "mean_pred_prob": 0.5909,
+              "empirical_freq": 0.5
+            },
+            {
+              "bin": 6,
+              "range": [
+                0.6,
+                0.7
+              ],
+              "count": 0,
+              "mean_pred_prob": null,
+              "empirical_freq": null
+            },
+            {
+              "bin": 7,
+              "range": [
+                0.7,
+                0.8
+              ],
+              "count": 0,
+              "mean_pred_prob": null,
+              "empirical_freq": null
+            },
+            {
+              "bin": 8,
+              "range": [
+                0.8,
+                0.9
+              ],
+              "count": 1,
+              "mean_pred_prob": 0.8827,
+              "empirical_freq": 1.0
+            },
+            {
+              "bin": 9,
+              "range": [
+                0.9,
+                1.0
+              ],
+              "count": 4,
+              "mean_pred_prob": 0.9958,
+              "empirical_freq": 1.0
+            }
+          ]
+        },
+        "heuristic_calibrated_pre_refit": {
+          "n": 130,
+          "mae": 0.0406,
+          "rmse": 0.0707,
+          "r2": 0.90412,
+          "cov_95": 0.96923,
+          "cov_80": 0.9,
+          "mean_width_95": 0.2041,
+          "winkler_95": 0.33664,
+          "gaussian_nll": -1.72513,
+          "overload_base_rate": 0.07692,
+          "overload_mean_pred": 0.06096,
+          "overload_brier": 0.02846,
+          "overload_ece": 0.01948,
+          "reliability_bins": [
+            {
+              "bin": 0,
+              "range": [
+                0.0,
+                0.1
+              ],
+              "count": 116,
+              "mean_pred_prob": 0.0029,
+              "empirical_freq": 0.0172
+            },
+            {
+              "bin": 1,
+              "range": [
+                0.1,
+                0.2
+              ],
+              "count": 5,
+              "mean_pred_prob": 0.1544,
+              "empirical_freq": 0.2
+            },
+            {
+              "bin": 2,
+              "range": [
+                0.2,
+                0.3
+              ],
+              "count": 0,
+              "mean_pred_prob": null,
+              "empirical_freq": null
+            },
+            {
+              "bin": 3,
+              "range": [
+                0.3,
+                0.4
+              ],
+              "count": 2,
+              "mean_pred_prob": 0.3348,
+              "empirical_freq": 0.5
+            },
+            {
+              "bin": 4,
+              "range": [
+                0.4,
+                0.5
+              ],
+              "count": 0,
+              "mean_pred_prob": null,
+              "empirical_freq": null
+            },
+            {
+              "bin": 5,
+              "range": [
+                0.5,
+                0.6
+              ],
+              "count": 0,
+              "mean_pred_prob": null,
+              "empirical_freq": null
+            },
+            {
+              "bin": 6,
+              "range": [
+                0.6,
+                0.7
+              ],
+              "count": 2,
+              "mean_pred_prob": 0.6144,
+              "empirical_freq": 0.5
+            },
+            {
+              "bin": 7,
+              "range": [
+                0.7,
+                0.8
+              ],
+              "count": 0,
+              "mean_pred_prob": null,
+              "empirical_freq": null
+            },
+            {
+              "bin": 8,
+              "range": [
+                0.8,
+                0.9
+              ],
+              "count": 0,
+              "mean_pred_prob": null,
+              "empirical_freq": null
+            },
+            {
+              "bin": 9,
+              "range": [
+                0.9,
+                1.0
+              ],
+              "count": 5,
+              "mean_pred_prob": 0.9845,
+              "empirical_freq": 1.0
+            }
+          ]
+        },
+        "heuristic_calibrated_post_refit": {
+          "n": 130,
+          "mae": 0.03664,
+          "rmse": 0.07074,
+          "r2": 0.90401,
+          "cov_95": 0.96923,
+          "cov_80": 0.91538,
+          "mean_width_95": 0.18901,
+          "winkler_95": 0.3792,
+          "gaussian_nll": -1.69475,
+          "overload_base_rate": 0.07692,
+          "overload_mean_pred": 0.0518,
+          "overload_brier": 0.02969,
+          "overload_ece": 0.03219,
+          "reliability_bins": [
+            {
+              "bin": 0,
+              "range": [
+                0.0,
+                0.1
+              ],
+              "count": 121,
+              "mean_pred_prob": 0.0024,
+              "empirical_freq": 0.0248
+            },
+            {
+              "bin": 1,
+              "range": [
+                0.1,
+                0.2
+              ],
+              "count": 2,
+              "mean_pred_prob": 0.1424,
+              "empirical_freq": 0.5
+            },
+            {
+              "bin": 2,
+              "range": [
+                0.2,
+                0.3
+              ],
+              "count": 0,
+              "mean_pred_prob": null,
+              "empirical_freq": null
+            },
+            {
+              "bin": 3,
+              "range": [
+                0.3,
+                0.4
+              ],
+              "count": 0,
+              "mean_pred_prob": null,
+              "empirical_freq": null
+            },
+            {
+              "bin": 4,
+              "range": [
+                0.4,
+                0.5
+              ],
+              "count": 1,
+              "mean_pred_prob": 0.4597,
+              "empirical_freq": 0.0
+            },
+            {
+              "bin": 5,
+              "range": [
+                0.5,
+                0.6
+              ],
+              "count": 0,
+              "mean_pred_prob": null,
+              "empirical_freq": null
+            },
+            {
+              "bin": 6,
+              "range": [
+                0.6,
+                0.7
+              ],
+              "count": 0,
+              "mean_pred_prob": null,
+              "empirical_freq": null
+            },
+            {
+              "bin": 7,
+              "range": [
+                0.7,
+                0.8
+              ],
+              "count": 1,
+              "mean_pred_prob": 0.7065,
+              "empirical_freq": 1.0
+            },
+            {
+              "bin": 8,
+              "range": [
+                0.8,
+                0.9
+              ],
+              "count": 0,
+              "mean_pred_prob": null,
+              "empirical_freq": null
+            },
+            {
+              "bin": 9,
+              "range": [
+                0.9,
+                1.0
+              ],
+              "count": 5,
+              "mean_pred_prob": 0.9986,
+              "empirical_freq": 1.0
+            }
+          ]
+        },
+        "exact_split_conformal_pre_refit": {
+          "n": 130,
+          "mae": 0.0406,
+          "rmse": 0.0707,
+          "r2": 0.90412,
+          "cov_95": 0.97692,
+          "cov_80": 0.92308,
+          "mean_width_95": 0.21586,
+          "winkler_95": 0.31877,
+          "gaussian_nll": -1.75168,
+          "overload_base_rate": 0.07692,
+          "overload_mean_pred": 0.06361,
+          "overload_brier": 0.02744,
+          "overload_ece": 0.02581,
+          "reliability_bins": [
+            {
+              "bin": 0,
+              "range": [
+                0.0,
+                0.1
+              ],
+              "count": 114,
+              "mean_pred_prob": 0.0027,
+              "empirical_freq": 0.0088
+            },
+            {
+              "bin": 1,
+              "range": [
+                0.1,
+                0.2
+              ],
+              "count": 6,
+              "mean_pred_prob": 0.1571,
+              "empirical_freq": 0.3333
+            },
+            {
+              "bin": 2,
+              "range": [
+                0.2,
+                0.3
+              ],
+              "count": 1,
+              "mean_pred_prob": 0.2215,
+              "empirical_freq": 0.0
+            },
+            {
+              "bin": 3,
+              "range": [
+                0.3,
+                0.4
+              ],
+              "count": 2,
+              "mean_pred_prob": 0.3583,
+              "empirical_freq": 0.5
+            },
+            {
+              "bin": 4,
+              "range": [
+                0.4,
+                0.5
+              ],
+              "count": 0,
+              "mean_pred_prob": null,
+              "empirical_freq": null
+            },
+            {
+              "bin": 5,
+              "range": [
+                0.5,
+                0.6
+              ],
+              "count": 1,
+              "mean_pred_prob": 0.5914,
+              "empirical_freq": 0.0
+            },
+            {
+              "bin": 6,
+              "range": [
+                0.6,
+                0.7
+              ],
+              "count": 1,
+              "mean_pred_prob": 0.6046,
+              "empirical_freq": 1.0
+            },
+            {
+              "bin": 7,
+              "range": [
+                0.7,
+                0.8
+              ],
+              "count": 0,
+              "mean_pred_prob": null,
+              "empirical_freq": null
+            },
+            {
+              "bin": 8,
+              "range": [
+                0.8,
+                0.9
+              ],
+              "count": 1,
+              "mean_pred_prob": 0.897,
+              "empirical_freq": 1.0
+            },
+            {
+              "bin": 9,
+              "range": [
+                0.9,
+                1.0
+              ],
+              "count": 4,
+              "mean_pred_prob": 0.9963,
+              "empirical_freq": 1.0
+            }
+          ]
+        }
+      }
+    },
+    {
+      "seed": 323,
+      "n_players": 44,
+      "split_counts": {
+        "train_players": 25,
+        "val_players": 9,
+        "test_players": 10,
+        "val_eval_n": 117,
+        "test_eval_n": 130
+      },
+      "init_mode": "strain_rank",
+      "anchor_mode": "rank_uniform",
+      "em_trace": [
+        {
+          "iteration": 1,
+          "mean_theta_delta": 0.0586,
+          "audit_pearson_r": 0.9043,
+          "audit_spearman_rho": 0.8938,
+          "audit_theta_mae": 0.0871
+        },
+        {
+          "iteration": 2,
+          "mean_theta_delta": 0.02713,
+          "audit_pearson_r": 0.8846,
+          "audit_spearman_rho": 0.8777,
+          "audit_theta_mae": 0.0954
+        },
+        {
+          "iteration": 3,
+          "mean_theta_delta": 0.02467,
+          "audit_pearson_r": 0.8833,
+          "audit_spearman_rho": 0.8685,
+          "audit_theta_mae": 0.0954
+        },
+        {
+          "iteration": 4,
+          "mean_theta_delta": 0.0148,
+          "audit_pearson_r": 0.8927,
+          "audit_spearman_rho": 0.8831,
+          "audit_theta_mae": 0.0954
+        },
+        {
+          "iteration": 5,
+          "mean_theta_delta": 0.00987,
+          "audit_pearson_r": 0.8818,
+          "audit_spearman_rho": 0.87,
+          "audit_theta_mae": 0.0978
+        },
+        {
+          "iteration": 6,
+          "mean_theta_delta": 0.01233,
+          "audit_pearson_r": 0.8789,
+          "audit_spearman_rho": 0.8662,
+          "audit_theta_mae": 0.0978
+        },
+        {
+          "iteration": 7,
+          "mean_theta_delta": 0.0148,
+          "audit_pearson_r": 0.865,
+          "audit_spearman_rho": 0.8515,
+          "audit_theta_mae": 0.1003
+        },
+        {
+          "iteration": 8,
+          "mean_theta_delta": 0.02467,
+          "audit_pearson_r": 0.8752,
+          "audit_spearman_rho": 0.8646,
+          "audit_theta_mae": 0.0939
+        },
+        {
+          "iteration": 9,
+          "mean_theta_delta": 0.02713,
+          "audit_pearson_r": 0.8655,
+          "audit_spearman_rho": 0.8546,
+          "audit_theta_mae": 0.1052
+        },
+        {
+          "iteration": 10,
+          "mean_theta_delta": 0.02467,
+          "audit_pearson_r": 0.887,
+          "audit_spearman_rho": 0.8777,
+          "audit_theta_mae": 0.088
+        },
+        {
+          "iteration": 11,
+          "mean_theta_delta": 0.01973,
+          "audit_pearson_r": 0.8749,
+          "audit_spearman_rho": 0.8631,
+          "audit_theta_mae": 0.1003
+        },
+        {
+          "iteration": 12,
+          "mean_theta_delta": 0.00987,
+          "audit_pearson_r": 0.8659,
+          "audit_spearman_rho": 0.8515,
+          "audit_theta_mae": 0.1003
+        }
+      ],
+      "cal_stats": {
+        "rf_scale": 1.06,
+        "obs_noise_sigma": 0.0395,
+        "raw_rf_val_cov": 0.8462,
+        "heuristic_val_cov": 0.9658,
+        "exact_split_conformal_q95_factor": 2.24697
+      },
+      "test_skill_recovery": {
+        "pearson_r": 0.9352,
+        "spearman_rho": 0.9273,
+        "theta_mae": 0.0712
+      },
+      "test_uncertainty": {
+        "raw_rf_uncalibrated": {
+          "n": 130,
+          "mae": 0.05958,
+          "rmse": 0.08646,
+          "r2": 0.89985,
+          "cov_95": 0.76923,
+          "cov_80": 0.56154,
+          "mean_width_95": 0.18694,
+          "winkler_95": 0.46074,
+          "gaussian_nll": -0.70317,
+          "overload_base_rate": 0.14615,
+          "overload_mean_pred": 0.14849,
+          "overload_brier": 0.02836,
+          "overload_ece": 0.04835,
+          "reliability_bins": [
+            {
+              "bin": 0,
+              "range": [
+                0.0,
+                0.1
+              ],
+              "count": 103,
+              "mean_pred_prob": 0.0006,
+              "empirical_freq": 0.0
+            },
+            {
+              "bin": 1,
+              "range": [
+                0.1,
+                0.2
+              ],
+              "count": 0,
+              "mean_pred_prob": null,
+              "empirical_freq": null
+            },
+            {
+              "bin": 2,
+              "range": [
+                0.2,
+                0.3
+              ],
+              "count": 0,
+              "mean_pred_prob": null,
+              "empirical_freq": null
+            },
+            {
+              "bin": 3,
+              "range": [
+                0.3,
+                0.4
+              ],
+              "count": 4,
+              "mean_pred_prob": 0.3241,
+              "empirical_freq": 0.5
+            },
+            {
+              "bin": 4,
+              "range": [
+                0.4,
+                0.5
+              ],
+              "count": 3,
+              "mean_pred_prob": 0.4299,
+              "empirical_freq": 0.0
+            },
+            {
+              "bin": 5,
+              "range": [
+                0.5,
+                0.6
+              ],
+              "count": 3,
+              "mean_pred_prob": 0.5635,
+              "empirical_freq": 1.0
+            },
+            {
+              "bin": 6,
+              "range": [
+                0.6,
+                0.7
+              ],
+              "count": 3,
+              "mean_pred_prob": 0.6489,
+              "empirical_freq": 0.0
+            },
+            {
+              "bin": 7,
+              "range": [
+                0.7,
+                0.8
+              ],
+              "count": 3,
+              "mean_pred_prob": 0.7656,
+              "empirical_freq": 1.0
+            },
+            {
+              "bin": 8,
+              "range": [
+                0.8,
+                0.9
+              ],
+              "count": 0,
+              "mean_pred_prob": null,
+              "empirical_freq": null
+            },
+            {
+              "bin": 9,
+              "range": [
+                0.9,
+                1.0
+              ],
+              "count": 11,
+              "mean_pred_prob": 0.9751,
+              "empirical_freq": 1.0
+            }
+          ]
+        },
+        "heuristic_calibrated_pre_refit": {
+          "n": 130,
+          "mae": 0.05958,
+          "rmse": 0.08646,
+          "r2": 0.89985,
+          "cov_95": 0.93846,
+          "cov_80": 0.80769,
+          "mean_width_95": 0.26986,
+          "winkler_95": 0.33051,
+          "gaussian_nll": -1.3615,
+          "overload_base_rate": 0.14615,
+          "overload_mean_pred": 0.14747,
+          "overload_brier": 0.02848,
+          "overload_ece": 0.04985,
+          "reliability_bins": [
+            {
+              "bin": 0,
+              "range": [
+                0.0,
+                0.1
+              ],
+              "count": 103,
+              "mean_pred_prob": 0.001,
+              "empirical_freq": 0.0
+            },
+            {
+              "bin": 1,
+              "range": [
+                0.1,
+                0.2
+              ],
+              "count": 0,
+              "mean_pred_prob": null,
+              "empirical_freq": null
+            },
+            {
+              "bin": 2,
+              "range": [
+                0.2,
+                0.3
+              ],
+              "count": 0,
+              "mean_pred_prob": null,
+              "empirical_freq": null
+            },
+            {
+              "bin": 3,
+              "range": [
+                0.3,
+                0.4
+              ],
+              "count": 4,
+              "mean_pred_prob": 0.3377,
+              "empirical_freq": 0.5
+            },
+            {
+              "bin": 4,
+              "range": [
+                0.4,
+                0.5
+              ],
+              "count": 3,
+              "mean_pred_prob": 0.4365,
+              "empirical_freq": 0.0
+            },
+            {
+              "bin": 5,
+              "range": [
+                0.5,
+                0.6
+              ],
+              "count": 3,
+              "mean_pred_prob": 0.5582,
+              "empirical_freq": 1.0
+            },
+            {
+              "bin": 6,
+              "range": [
+                0.6,
+                0.7
+              ],
+              "count": 3,
+              "mean_pred_prob": 0.6377,
+              "empirical_freq": 0.0
+            },
+            {
+              "bin": 7,
+              "range": [
+                0.7,
+                0.8
+              ],
+              "count": 3,
+              "mean_pred_prob": 0.7464,
+              "empirical_freq": 1.0
+            },
+            {
+              "bin": 8,
+              "range": [
+                0.8,
+                0.9
+              ],
+              "count": 1,
+              "mean_pred_prob": 0.8891,
+              "empirical_freq": 1.0
+            },
+            {
+              "bin": 9,
+              "range": [
+                0.9,
+                1.0
+              ],
+              "count": 10,
+              "mean_pred_prob": 0.9691,
+              "empirical_freq": 1.0
+            }
+          ]
+        },
+        "heuristic_calibrated_post_refit": {
+          "n": 130,
+          "mae": 0.04944,
+          "rmse": 0.07473,
+          "r2": 0.92518,
+          "cov_95": 0.96154,
+          "cov_80": 0.84615,
+          "mean_width_95": 0.24562,
+          "winkler_95": 0.29093,
+          "gaussian_nll": -1.51557,
+          "overload_base_rate": 0.14615,
+          "overload_mean_pred": 0.16264,
+          "overload_brier": 0.02158,
+          "overload_ece": 0.03321,
+          "reliability_bins": [
+            {
+              "bin": 0,
+              "range": [
+                0.0,
+                0.1
+              ],
+              "count": 104,
+              "mean_pred_prob": 0.001,
+              "empirical_freq": 0.0
+            },
+            {
+              "bin": 1,
+              "range": [
+                0.1,
+                0.2
+              ],
+              "count": 0,
+              "mean_pred_prob": null,
+              "empirical_freq": null
+            },
+            {
+              "bin": 2,
+              "range": [
+                0.2,
+                0.3
+              ],
+              "count": 0,
+              "mean_pred_prob": null,
+              "empirical_freq": null
+            },
+            {
+              "bin": 3,
+              "range": [
+                0.3,
+                0.4
+              ],
+              "count": 2,
+              "mean_pred_prob": 0.3536,
+              "empirical_freq": 0.0
+            },
+            {
+              "bin": 4,
+              "range": [
+                0.4,
+                0.5
+              ],
+              "count": 1,
+              "mean_pred_prob": 0.4374,
+              "empirical_freq": 0.0
+            },
+            {
+              "bin": 5,
+              "range": [
+                0.5,
+                0.6
+              ],
+              "count": 2,
+              "mean_pred_prob": 0.5599,
+              "empirical_freq": 0.0
+            },
+            {
+              "bin": 6,
+              "range": [
+                0.6,
+                0.7
+              ],
+              "count": 2,
+              "mean_pred_prob": 0.652,
+              "empirical_freq": 1.0
+            },
+            {
+              "bin": 7,
+              "range": [
+                0.7,
+                0.8
+              ],
+              "count": 4,
+              "mean_pred_prob": 0.7537,
+              "empirical_freq": 0.75
+            },
+            {
+              "bin": 8,
+              "range": [
+                0.8,
+                0.9
+              ],
+              "count": 1,
+              "mean_pred_prob": 0.8513,
+              "empirical_freq": 0.0
+            },
+            {
+              "bin": 9,
+              "range": [
+                0.9,
+                1.0
+              ],
+              "count": 14,
+              "mean_pred_prob": 0.9721,
+              "empirical_freq": 1.0
+            }
+          ]
+        },
+        "exact_split_conformal_pre_refit": {
+          "n": 130,
+          "mae": 0.05958,
+          "rmse": 0.08646,
+          "r2": 0.89985,
+          "cov_95": 0.96923,
+          "cov_80": 0.85385,
+          "mean_width_95": 0.30084,
+          "winkler_95": 0.34164,
+          "gaussian_nll": -1.34844,
+          "overload_base_rate": 0.14615,
+          "overload_mean_pred": 0.14668,
+          "overload_brier": 0.02861,
+          "overload_ece": 0.0464,
+          "reliability_bins": [
+            {
+              "bin": 0,
+              "range": [
+                0.0,
+                0.1
+              ],
+              "count": 103,
+              "mean_pred_prob": 0.0015,
+              "empirical_freq": 0.0
+            },
+            {
+              "bin": 1,
+              "range": [
+                0.1,
+                0.2
+              ],
+              "count": 0,
+              "mean_pred_prob": null,
+              "empirical_freq": null
+            },
+            {
+              "bin": 2,
+              "range": [
+                0.2,
+                0.3
+              ],
+              "count": 0,
+              "mean_pred_prob": null,
+              "empirical_freq": null
+            },
+            {
+              "bin": 3,
+              "range": [
+                0.3,
+                0.4
+              ],
+              "count": 4,
+              "mean_pred_prob": 0.3498,
+              "empirical_freq": 0.5
+            },
+            {
+              "bin": 4,
+              "range": [
+                0.4,
+                0.5
+              ],
+              "count": 3,
+              "mean_pred_prob": 0.4415,
+              "empirical_freq": 0.0
+            },
+            {
+              "bin": 5,
+              "range": [
+                0.5,
+                0.6
+              ],
+              "count": 3,
+              "mean_pred_prob": 0.5537,
+              "empirical_freq": 1.0
+            },
+            {
+              "bin": 6,
+              "range": [
+                0.6,
+                0.7
+              ],
+              "count": 4,
+              "mean_pred_prob": 0.644,
+              "empirical_freq": 0.25
+            },
+            {
+              "bin": 7,
+              "range": [
+                0.7,
+                0.8
+              ],
+              "count": 2,
+              "mean_pred_prob": 0.7473,
+              "empirical_freq": 1.0
+            },
+            {
+              "bin": 8,
+              "range": [
+                0.8,
+                0.9
+              ],
+              "count": 2,
+              "mean_pred_prob": 0.8831,
+              "empirical_freq": 1.0
+            },
+            {
+              "bin": 9,
+              "range": [
+                0.9,
+                1.0
+              ],
+              "count": 9,
+              "mean_pred_prob": 0.9663,
+              "empirical_freq": 1.0
+            }
+          ]
+        }
+      }
+    },
+    {
+      "seed": 423,
+      "n_players": 44,
+      "split_counts": {
+        "train_players": 25,
+        "val_players": 9,
+        "test_players": 10,
+        "val_eval_n": 117,
+        "test_eval_n": 130
+      },
+      "init_mode": "strain_rank",
+      "anchor_mode": "rank_uniform",
+      "em_trace": [
+        {
+          "iteration": 1,
+          "mean_theta_delta": 0.07233,
+          "audit_pearson_r": 0.953,
+          "audit_spearman_rho": 0.9431,
+          "audit_theta_mae": 0.0635
+        },
+        {
+          "iteration": 2,
+          "mean_theta_delta": 0.04193,
+          "audit_pearson_r": 0.9463,
+          "audit_spearman_rho": 0.9308,
+          "audit_theta_mae": 0.0703
+        },
+        {
+          "iteration": 3,
+          "mean_theta_delta": 0.0222,
+          "audit_pearson_r": 0.9294,
+          "audit_spearman_rho": 0.9077,
+          "audit_theta_mae": 0.0728
+        },
+        {
+          "iteration": 4,
+          "mean_theta_delta": 0.02713,
+          "audit_pearson_r": 0.9257,
+          "audit_spearman_rho": 0.9062,
+          "audit_theta_mae": 0.0749
+        },
+        {
+          "iteration": 5,
+          "mean_theta_delta": 0.03207,
+          "audit_pearson_r": 0.9448,
+          "audit_spearman_rho": 0.9292,
+          "audit_theta_mae": 0.0743
+        },
+        {
+          "iteration": 6,
+          "mean_theta_delta": 0.0296,
+          "audit_pearson_r": 0.9346,
+          "audit_spearman_rho": 0.9223,
+          "audit_theta_mae": 0.0703
+        },
+        {
+          "iteration": 7,
+          "mean_theta_delta": 0.02467,
+          "audit_pearson_r": 0.9364,
+          "audit_spearman_rho": 0.9169,
+          "audit_theta_mae": 0.0703
+        },
+        {
+          "iteration": 8,
+          "mean_theta_delta": 0.0074,
+          "audit_pearson_r": 0.9374,
+          "audit_spearman_rho": 0.92,
+          "audit_theta_mae": 0.0728
+        },
+        {
+          "iteration": 9,
+          "mean_theta_delta": 0.00987,
+          "audit_pearson_r": 0.9323,
+          "audit_spearman_rho": 0.9138,
+          "audit_theta_mae": 0.0728
+        },
+        {
+          "iteration": 10,
+          "mean_theta_delta": 0.01727,
+          "audit_pearson_r": 0.9386,
+          "audit_spearman_rho": 0.9215,
+          "audit_theta_mae": 0.0703
+        },
+        {
+          "iteration": 11,
+          "mean_theta_delta": 0.01727,
+          "audit_pearson_r": 0.9321,
+          "audit_spearman_rho": 0.9146,
+          "audit_theta_mae": 0.0728
+        },
+        {
+          "iteration": 12,
+          "mean_theta_delta": 0.0222,
+          "audit_pearson_r": 0.9354,
+          "audit_spearman_rho": 0.9185,
+          "audit_theta_mae": 0.0703
+        }
+      ],
+      "cal_stats": {
+        "rf_scale": 1.16,
+        "obs_noise_sigma": 0.035,
+        "raw_rf_val_cov": 0.8974,
+        "heuristic_val_cov": 0.9658,
+        "exact_split_conformal_q95_factor": 2.18246
+      },
+      "test_skill_recovery": {
+        "pearson_r": 0.9523,
+        "spearman_rho": 0.8667,
+        "theta_mae": 0.0632
+      },
+      "test_uncertainty": {
+        "raw_rf_uncalibrated": {
+          "n": 130,
+          "mae": 0.0418,
+          "rmse": 0.06776,
+          "r2": 0.9187,
+          "cov_95": 0.88462,
+          "cov_80": 0.7,
+          "mean_width_95": 0.15184,
+          "winkler_95": 0.32076,
+          "gaussian_nll": -1.45279,
+          "overload_base_rate": 0.09231,
+          "overload_mean_pred": 0.0942,
+          "overload_brier": 0.01672,
+          "overload_ece": 0.02392,
+          "reliability_bins": [
+            {
+              "bin": 0,
+              "range": [
+                0.0,
+                0.1
+              ],
+              "count": 115,
+              "mean_pred_prob": 0.0034,
+              "empirical_freq": 0.0087
+            },
+            {
+              "bin": 1,
+              "range": [
+                0.1,
+                0.2
+              ],
+              "count": 0,
+              "mean_pred_prob": null,
+              "empirical_freq": null
+            },
+            {
+              "bin": 2,
+              "range": [
+                0.2,
+                0.3
+              ],
+              "count": 1,
+              "mean_pred_prob": 0.2188,
+              "empirical_freq": 0.0
+            },
+            {
+              "bin": 3,
+              "range": [
+                0.3,
+                0.4
+              ],
+              "count": 1,
+              "mean_pred_prob": 0.3027,
+              "empirical_freq": 0.0
+            },
+            {
+              "bin": 4,
+              "range": [
+                0.4,
+                0.5
+              ],
+              "count": 1,
+              "mean_pred_prob": 0.4677,
+              "empirical_freq": 1.0
+            },
+            {
+              "bin": 5,
+              "range": [
+                0.5,
+                0.6
+              ],
+              "count": 1,
+              "mean_pred_prob": 0.5498,
+              "empirical_freq": 0.0
+            },
+            {
+              "bin": 6,
+              "range": [
+                0.6,
+                0.7
+              ],
+              "count": 1,
+              "mean_pred_prob": 0.6066,
+              "empirical_freq": 0.0
+            },
+            {
+              "bin": 7,
+              "range": [
+                0.7,
+                0.8
+              ],
+              "count": 1,
+              "mean_pred_prob": 0.7079,
+              "empirical_freq": 1.0
+            },
+            {
+              "bin": 8,
+              "range": [
+                0.8,
+                0.9
+              ],
+              "count": 0,
+              "mean_pred_prob": null,
+              "empirical_freq": null
+            },
+            {
+              "bin": 9,
+              "range": [
+                0.9,
+                1.0
+              ],
+              "count": 9,
+              "mean_pred_prob": 1.0,
+              "empirical_freq": 1.0
+            }
+          ]
+        },
+        "heuristic_calibrated_pre_refit": {
+          "n": 130,
+          "mae": 0.0418,
+          "rmse": 0.06776,
+          "r2": 0.9187,
+          "cov_95": 0.98462,
+          "cov_80": 0.88462,
+          "mean_width_95": 0.23254,
+          "winkler_95": 0.32996,
+          "gaussian_nll": -1.55736,
+          "overload_base_rate": 0.09231,
+          "overload_mean_pred": 0.09716,
+          "overload_brier": 0.01675,
+          "overload_ece": 0.02682,
+          "reliability_bins": [
+            {
+              "bin": 0,
+              "range": [
+                0.0,
+                0.1
+              ],
+              "count": 112,
+              "mean_pred_prob": 0.0038,
+              "empirical_freq": 0.0089
+            },
+            {
+              "bin": 1,
+              "range": [
+                0.1,
+                0.2
+              ],
+              "count": 3,
+              "mean_pred_prob": 0.1135,
+              "empirical_freq": 0.0
+            },
+            {
+              "bin": 2,
+              "range": [
+                0.2,
+                0.3
+              ],
+              "count": 1,
+              "mean_pred_prob": 0.2551,
+              "empirical_freq": 0.0
+            },
+            {
+              "bin": 3,
+              "range": [
+                0.3,
+                0.4
+              ],
+              "count": 1,
+              "mean_pred_prob": 0.3315,
+              "empirical_freq": 0.0
+            },
+            {
+              "bin": 4,
+              "range": [
+                0.4,
+                0.5
+              ],
+              "count": 1,
+              "mean_pred_prob": 0.4725,
+              "empirical_freq": 1.0
+            },
+            {
+              "bin": 5,
+              "range": [
+                0.5,
+                0.6
+              ],
+              "count": 2,
+              "mean_pred_prob": 0.5658,
+              "empirical_freq": 0.0
+            },
+            {
+              "bin": 6,
+              "range": [
+                0.6,
+                0.7
+              ],
+              "count": 1,
+              "mean_pred_prob": 0.6765,
+              "empirical_freq": 1.0
+            },
+            {
+              "bin": 7,
+              "range": [
+                0.7,
+                0.8
+              ],
+              "count": 0,
+              "mean_pred_prob": null,
+              "empirical_freq": null
+            },
+            {
+              "bin": 8,
+              "range": [
+                0.8,
+                0.9
+              ],
+              "count": 0,
+              "mean_pred_prob": null,
+              "empirical_freq": null
+            },
+            {
+              "bin": 9,
+              "range": [
+                0.9,
+                1.0
+              ],
+              "count": 9,
+              "mean_pred_prob": 0.9999,
+              "empirical_freq": 1.0
+            }
+          ]
+        },
+        "heuristic_calibrated_post_refit": {
+          "n": 130,
+          "mae": 0.03599,
+          "rmse": 0.06634,
+          "r2": 0.92206,
+          "cov_95": 0.97692,
+          "cov_80": 0.91538,
+          "mean_width_95": 0.22412,
+          "winkler_95": 0.34835,
+          "gaussian_nll": -1.54637,
+          "overload_base_rate": 0.09231,
+          "overload_mean_pred": 0.09015,
+          "overload_brier": 0.01774,
+          "overload_ece": 0.01842,
+          "reliability_bins": [
+            {
+              "bin": 0,
+              "range": [
+                0.0,
+                0.1
+              ],
+              "count": 116,
+              "mean_pred_prob": 0.0029,
+              "empirical_freq": 0.0086
+            },
+            {
+              "bin": 1,
+              "range": [
+                0.1,
+                0.2
+              ],
+              "count": 0,
+              "mean_pred_prob": null,
+              "empirical_freq": null
+            },
+            {
+              "bin": 2,
+              "range": [
+                0.2,
+                0.3
+              ],
+              "count": 0,
+              "mean_pred_prob": null,
+              "empirical_freq": null
+            },
+            {
+              "bin": 3,
+              "range": [
+                0.3,
+                0.4
+              ],
+              "count": 2,
+              "mean_pred_prob": 0.3384,
+              "empirical_freq": 0.5
+            },
+            {
+              "bin": 4,
+              "range": [
+                0.4,
+                0.5
+              ],
+              "count": 1,
+              "mean_pred_prob": 0.4786,
+              "empirical_freq": 0.0
+            },
+            {
+              "bin": 5,
+              "range": [
+                0.5,
+                0.6
+              ],
+              "count": 1,
+              "mean_pred_prob": 0.5785,
+              "empirical_freq": 0.0
+            },
+            {
+              "bin": 6,
+              "range": [
+                0.6,
+                0.7
+              ],
+              "count": 1,
+              "mean_pred_prob": 0.65,
+              "empirical_freq": 1.0
+            },
+            {
+              "bin": 7,
+              "range": [
+                0.7,
+                0.8
+              ],
+              "count": 0,
+              "mean_pred_prob": null,
+              "empirical_freq": null
+            },
+            {
+              "bin": 8,
+              "range": [
+                0.8,
+                0.9
+              ],
+              "count": 0,
+              "mean_pred_prob": null,
+              "empirical_freq": null
+            },
+            {
+              "bin": 9,
+              "range": [
+                0.9,
+                1.0
+              ],
+              "count": 9,
+              "mean_pred_prob": 0.9993,
+              "empirical_freq": 1.0
+            }
+          ]
+        },
+        "exact_split_conformal_pre_refit": {
+          "n": 130,
+          "mae": 0.0418,
+          "rmse": 0.06776,
+          "r2": 0.9187,
+          "cov_95": 0.98462,
+          "cov_80": 0.89231,
+          "mean_width_95": 0.23967,
+          "winkler_95": 0.33567,
+          "gaussian_nll": -1.52834,
+          "overload_base_rate": 0.09231,
+          "overload_mean_pred": 0.09687,
+          "overload_brier": 0.01667,
+          "overload_ece": 0.02674,
+          "reliability_bins": [
+            {
+              "bin": 0,
+              "range": [
+                0.0,
+                0.1
+              ],
+              "count": 112,
+              "mean_pred_prob": 0.0036,
+              "empirical_freq": 0.0089
+            },
+            {
+              "bin": 1,
+              "range": [
+                0.1,
+                0.2
+              ],
+              "count": 3,
+              "mean_pred_prob": 0.1083,
+              "empirical_freq": 0.0
+            },
+            {
+              "bin": 2,
+              "range": [
+                0.2,
+                0.3
+              ],
+              "count": 1,
+              "mean_pred_prob": 0.2475,
+              "empirical_freq": 0.0
+            },
+            {
+              "bin": 3,
+              "range": [
+                0.3,
+                0.4
+              ],
+              "count": 1,
+              "mean_pred_prob": 0.3261,
+              "empirical_freq": 0.0
+            },
+            {
+              "bin": 4,
+              "range": [
+                0.4,
+                0.5
+              ],
+              "count": 1,
+              "mean_pred_prob": 0.4715,
+              "empirical_freq": 1.0
+            },
+            {
+              "bin": 5,
+              "range": [
+                0.5,
+                0.6
+              ],
+              "count": 2,
+              "mean_pred_prob": 0.568,
+              "empirical_freq": 0.0
+            },
+            {
+              "bin": 6,
+              "range": [
+                0.6,
+                0.7
+              ],
+              "count": 1,
+              "mean_pred_prob": 0.6817,
+              "empirical_freq": 1.0
+            },
+            {
+              "bin": 7,
+              "range": [
+                0.7,
+                0.8
+              ],
+              "count": 0,
+              "mean_pred_prob": null,
+              "empirical_freq": null
+            },
+            {
+              "bin": 8,
+              "range": [
+                0.8,
+                0.9
+              ],
+              "count": 0,
+              "mean_pred_prob": null,
+              "empirical_freq": null
+            },
+            {
+              "bin": 9,
+              "range": [
+                0.9,
+                1.0
+              ],
+              "count": 9,
+              "mean_pred_prob": 0.9999,
+              "empirical_freq": 1.0
+            }
+          ]
+        }
+      }
+    },
+    {
+      "seed": 523,
+      "n_players": 44,
+      "split_counts": {
+        "train_players": 25,
+        "val_players": 9,
+        "test_players": 10,
+        "val_eval_n": 117,
+        "test_eval_n": 130
+      },
+      "init_mode": "strain_rank",
+      "anchor_mode": "rank_uniform",
+      "em_trace": [
+        {
+          "iteration": 1,
+          "mean_theta_delta": 0.103,
+          "audit_pearson_r": 0.9388,
+          "audit_spearman_rho": 0.9246,
+          "audit_theta_mae": 0.087
+        },
+        {
+          "iteration": 2,
+          "mean_theta_delta": 0.037,
+          "audit_pearson_r": 0.9253,
+          "audit_spearman_rho": 0.91,
+          "audit_theta_mae": 0.0919
+        },
+        {
+          "iteration": 3,
+          "mean_theta_delta": 0.02467,
+          "audit_pearson_r": 0.9506,
+          "audit_spearman_rho": 0.9408,
+          "audit_theta_mae": 0.0845
+        },
+        {
+          "iteration": 4,
+          "mean_theta_delta": 0.0148,
+          "audit_pearson_r": 0.9349,
+          "audit_spearman_rho": 0.92,
+          "audit_theta_mae": 0.0869
+        },
+        {
+          "iteration": 5,
+          "mean_theta_delta": 0.0074,
+          "audit_pearson_r": 0.9319,
+          "audit_spearman_rho": 0.9162,
+          "audit_theta_mae": 0.0845
+        },
+        {
+          "iteration": 6,
+          "mean_theta_delta": 0.01233,
+          "audit_pearson_r": 0.9356,
+          "audit_spearman_rho": 0.92,
+          "audit_theta_mae": 0.0869
+        },
+        {
+          "iteration": 7,
+          "mean_theta_delta": 0.0148,
+          "audit_pearson_r": 0.9329,
+          "audit_spearman_rho": 0.9169,
+          "audit_theta_mae": 0.0894
+        },
+        {
+          "iteration": 8,
+          "mean_theta_delta": 0.0148,
+          "audit_pearson_r": 0.9372,
+          "audit_spearman_rho": 0.9215,
+          "audit_theta_mae": 0.0845
+        },
+        {
+          "iteration": 9,
+          "mean_theta_delta": 0.01233,
+          "audit_pearson_r": 0.9395,
+          "audit_spearman_rho": 0.9254,
+          "audit_theta_mae": 0.0845
+        },
+        {
+          "iteration": 10,
+          "mean_theta_delta": 0.01727,
+          "audit_pearson_r": 0.9312,
+          "audit_spearman_rho": 0.9115,
+          "audit_theta_mae": 0.0845
+        },
+        {
+          "iteration": 11,
+          "mean_theta_delta": 0.0148,
+          "audit_pearson_r": 0.9371,
+          "audit_spearman_rho": 0.92,
+          "audit_theta_mae": 0.0845
+        },
+        {
+          "iteration": 12,
+          "mean_theta_delta": 0.0148,
+          "audit_pearson_r": 0.9348,
+          "audit_spearman_rho": 0.9154,
+          "audit_theta_mae": 0.0869
+        }
+      ],
+      "cal_stats": {
+        "rf_scale": 0.72,
+        "obs_noise_sigma": 0.035,
+        "raw_rf_val_cov": 0.8718,
+        "heuristic_val_cov": 0.9658,
+        "exact_split_conformal_q95_factor": 1.71713
+      },
+      "test_skill_recovery": {
+        "pearson_r": 0.7809,
+        "spearman_rho": 0.8424,
+        "theta_mae": 0.0904
+      },
+      "test_uncertainty": {
+        "raw_rf_uncalibrated": {
+          "n": 130,
+          "mae": 0.06097,
+          "rmse": 0.10067,
+          "r2": 0.87235,
+          "cov_95": 0.82308,
+          "cov_80": 0.64615,
+          "mean_width_95": 0.20193,
+          "winkler_95": 0.68677,
+          "gaussian_nll": -0.1885,
+          "overload_base_rate": 0.18462,
+          "overload_mean_pred": 0.16255,
+          "overload_brier": 0.05276,
+          "overload_ece": 0.069,
+          "reliability_bins": [
+            {
+              "bin": 0,
+              "range": [
+                0.0,
+                0.1
+              ],
+              "count": 102,
+              "mean_pred_prob": 0.0006,
+              "empirical_freq": 0.0392
+            },
+            {
+              "bin": 1,
+              "range": [
+                0.1,
+                0.2
+              ],
+              "count": 0,
+              "mean_pred_prob": null,
+              "empirical_freq": null
+            },
+            {
+              "bin": 2,
+              "range": [
+                0.2,
+                0.3
+              ],
+              "count": 2,
+              "mean_pred_prob": 0.2347,
+              "empirical_freq": 0.5
+            },
+            {
+              "bin": 3,
+              "range": [
+                0.3,
+                0.4
+              ],
+              "count": 3,
+              "mean_pred_prob": 0.3466,
+              "empirical_freq": 0.0
+            },
+            {
+              "bin": 4,
+              "range": [
+                0.4,
+                0.5
+              ],
+              "count": 1,
+              "mean_pred_prob": 0.4479,
+              "empirical_freq": 0.0
+            },
+            {
+              "bin": 5,
+              "range": [
+                0.5,
+                0.6
+              ],
+              "count": 1,
+              "mean_pred_prob": 0.5013,
+              "empirical_freq": 1.0
+            },
+            {
+              "bin": 6,
+              "range": [
+                0.6,
+                0.7
+              ],
+              "count": 4,
+              "mean_pred_prob": 0.6409,
+              "empirical_freq": 0.25
+            },
+            {
+              "bin": 7,
+              "range": [
+                0.7,
+                0.8
+              ],
+              "count": 1,
+              "mean_pred_prob": 0.7155,
+              "empirical_freq": 1.0
+            },
+            {
+              "bin": 8,
+              "range": [
+                0.8,
+                0.9
+              ],
+              "count": 4,
+              "mean_pred_prob": 0.8405,
+              "empirical_freq": 1.0
+            },
+            {
+              "bin": 9,
+              "range": [
+                0.9,
+                1.0
+              ],
+              "count": 12,
+              "mean_pred_prob": 0.9972,
+              "empirical_freq": 1.0
+            }
+          ]
+        },
+        "heuristic_calibrated_pre_refit": {
+          "n": 130,
+          "mae": 0.06097,
+          "rmse": 0.10067,
+          "r2": 0.87235,
+          "cov_95": 0.88462,
+          "cov_80": 0.74615,
+          "mean_width_95": 0.21259,
+          "winkler_95": 0.65177,
+          "gaussian_nll": -0.58848,
+          "overload_base_rate": 0.18462,
+          "overload_mean_pred": 0.16395,
+          "overload_brier": 0.05327,
+          "overload_ece": 0.06447,
+          "reliability_bins": [
+            {
+              "bin": 0,
+              "range": [
+                0.0,
+                0.1
+              ],
+              "count": 102,
+              "mean_pred_prob": 0.0002,
+              "empirical_freq": 0.0392
+            },
+            {
+              "bin": 1,
+              "range": [
+                0.1,
+                0.2
+              ],
+              "count": 2,
+              "mean_pred_prob": 0.1684,
+              "empirical_freq": 0.5
+            },
+            {
+              "bin": 2,
+              "range": [
+                0.2,
+                0.3
+              ],
+              "count": 1,
+              "mean_pred_prob": 0.2621,
+              "empirical_freq": 0.0
+            },
+            {
+              "bin": 3,
+              "range": [
+                0.3,
+                0.4
+              ],
+              "count": 2,
+              "mean_pred_prob": 0.3193,
+              "empirical_freq": 0.0
+            },
+            {
+              "bin": 4,
+              "range": [
+                0.4,
+                0.5
+              ],
+              "count": 1,
+              "mean_pred_prob": 0.4306,
+              "empirical_freq": 0.0
+            },
+            {
+              "bin": 5,
+              "range": [
+                0.5,
+                0.6
+              ],
+              "count": 1,
+              "mean_pred_prob": 0.5017,
+              "empirical_freq": 1.0
+            },
+            {
+              "bin": 6,
+              "range": [
+                0.6,
+                0.7
+              ],
+              "count": 3,
+              "mean_pred_prob": 0.6683,
+              "empirical_freq": 0.3333
+            },
+            {
+              "bin": 7,
+              "range": [
+                0.7,
+                0.8
+              ],
+              "count": 2,
+              "mean_pred_prob": 0.7556,
+              "empirical_freq": 0.5
+            },
+            {
+              "bin": 8,
+              "range": [
+                0.8,
+                0.9
+              ],
+              "count": 2,
+              "mean_pred_prob": 0.8817,
+              "empirical_freq": 1.0
+            },
+            {
+              "bin": 9,
+              "range": [
+                0.9,
+                1.0
+              ],
+              "count": 14,
+              "mean_pred_prob": 0.9886,
+              "empirical_freq": 1.0
+            }
+          ]
+        },
+        "heuristic_calibrated_post_refit": {
+          "n": 130,
+          "mae": 0.05898,
+          "rmse": 0.09994,
+          "r2": 0.87421,
+          "cov_95": 0.86923,
+          "cov_80": 0.77692,
+          "mean_width_95": 0.19933,
+          "winkler_95": 0.70981,
+          "gaussian_nll": -0.57174,
+          "overload_base_rate": 0.18462,
+          "overload_mean_pred": 0.16782,
+          "overload_brier": 0.05575,
+          "overload_ece": 0.06288,
+          "reliability_bins": [
+            {
+              "bin": 0,
+              "range": [
+                0.0,
+                0.1
+              ],
+              "count": 105,
+              "mean_pred_prob": 0.0021,
+              "empirical_freq": 0.0476
+            },
+            {
+              "bin": 1,
+              "range": [
+                0.1,
+                0.2
+              ],
+              "count": 0,
+              "mean_pred_prob": null,
+              "empirical_freq": null
+            },
+            {
+              "bin": 2,
+              "range": [
+                0.2,
+                0.3
+              ],
+              "count": 1,
+              "mean_pred_prob": 0.2282,
+              "empirical_freq": 0.0
+            },
+            {
+              "bin": 3,
+              "range": [
+                0.3,
+                0.4
+              ],
+              "count": 0,
+              "mean_pred_prob": null,
+              "empirical_freq": null
+            },
+            {
+              "bin": 4,
+              "range": [
+                0.4,
+                0.5
+              ],
+              "count": 1,
+              "mean_pred_prob": 0.4226,
+              "empirical_freq": 0.0
+            },
+            {
+              "bin": 5,
+              "range": [
+                0.5,
+                0.6
+              ],
+              "count": 1,
+              "mean_pred_prob": 0.5541,
+              "empirical_freq": 0.0
+            },
+            {
+              "bin": 6,
+              "range": [
+                0.6,
+                0.7
+              ],
+              "count": 1,
+              "mean_pred_prob": 0.6952,
+              "empirical_freq": 1.0
+            },
+            {
+              "bin": 7,
+              "range": [
+                0.7,
+                0.8
+              ],
+              "count": 3,
+              "mean_pred_prob": 0.7463,
+              "empirical_freq": 0.3333
+            },
+            {
+              "bin": 8,
+              "range": [
+                0.8,
+                0.9
+              ],
+              "count": 3,
+              "mean_pred_prob": 0.8506,
+              "empirical_freq": 0.6667
+            },
+            {
+              "bin": 9,
+              "range": [
+                0.9,
+                1.0
+              ],
+              "count": 15,
+              "mean_pred_prob": 0.9939,
+              "empirical_freq": 1.0
+            }
+          ]
+        },
+        "exact_split_conformal_pre_refit": {
+          "n": 130,
+          "mae": 0.06097,
+          "rmse": 0.10067,
+          "r2": 0.87235,
+          "cov_95": 0.9,
+          "cov_80": 0.77692,
+          "mean_width_95": 0.22651,
+          "winkler_95": 0.6418,
+          "gaussian_nll": -0.67196,
+          "overload_base_rate": 0.18462,
+          "overload_mean_pred": 0.16309,
+          "overload_brier": 0.05283,
+          "overload_ece": 0.06689,
+          "reliability_bins": [
+            {
+              "bin": 0,
+              "range": [
+                0.0,
+                0.1
+              ],
+              "count": 102,
+              "mean_pred_prob": 0.0005,
+              "empirical_freq": 0.0392
+            },
+            {
+              "bin": 1,
+              "range": [
+                0.1,
+                0.2
+              ],
+              "count": 1,
+              "mean_pred_prob": 0.1878,
+              "empirical_freq": 0.0
+            },
+            {
+              "bin": 2,
+              "range": [
+                0.2,
+                0.3
+              ],
+              "count": 2,
+              "mean_pred_prob": 0.2644,
+              "empirical_freq": 0.5
+            },
+            {
+              "bin": 3,
+              "range": [
+                0.3,
+                0.4
+              ],
+              "count": 2,
+              "mean_pred_prob": 0.3468,
+              "empirical_freq": 0.0
+            },
+            {
+              "bin": 4,
+              "range": [
+                0.4,
+                0.5
+              ],
+              "count": 1,
+              "mean_pred_prob": 0.4418,
+              "empirical_freq": 0.0
+            },
+            {
+              "bin": 5,
+              "range": [
+                0.5,
+                0.6
+              ],
+              "count": 1,
+              "mean_pred_prob": 0.5014,
+              "empirical_freq": 1.0
+            },
+            {
+              "bin": 6,
+              "range": [
+                0.6,
+                0.7
+              ],
+              "count": 4,
+              "mean_pred_prob": 0.6565,
+              "empirical_freq": 0.25
+            },
+            {
+              "bin": 7,
+              "range": [
+                0.7,
+                0.8
+              ],
+              "count": 1,
+              "mean_pred_prob": 0.7384,
+              "empirical_freq": 1.0
+            },
+            {
+              "bin": 8,
+              "range": [
+                0.8,
+                0.9
+              ],
+              "count": 3,
+              "mean_pred_prob": 0.8511,
+              "empirical_freq": 1.0
+            },
+            {
+              "bin": 9,
+              "range": [
+                0.9,
+                1.0
+              ],
+              "count": 13,
+              "mean_pred_prob": 0.9909,
+              "empirical_freq": 1.0
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "init_sensitivity_seed123": [
+    {
+      "seed": 123,
+      "n_players": 44,
+      "split_counts": {
+        "train_players": 25,
+        "val_players": 9,
+        "test_players": 10,
+        "val_eval_n": 117,
+        "test_eval_n": 130
+      },
+      "init_mode": "strain_rank",
+      "anchor_mode": "rank_uniform",
+      "em_trace": [
+        {
+          "iteration": 1,
+          "mean_theta_delta": 0.04193,
+          "audit_pearson_r": 0.9344,
+          "audit_spearman_rho": 0.9469,
+          "audit_theta_mae": 0.0612
+        },
+        {
+          "iteration": 2,
+          "mean_theta_delta": 0.01973,
+          "audit_pearson_r": 0.9449,
+          "audit_spearman_rho": 0.9538,
+          "audit_theta_mae": 0.0551
+        },
+        {
+          "iteration": 3,
+          "mean_theta_delta": 0.01233,
+          "audit_pearson_r": 0.9381,
+          "audit_spearman_rho": 0.9492,
+          "audit_theta_mae": 0.06
+        },
+        {
+          "iteration": 4,
+          "mean_theta_delta": 0.0148,
+          "audit_pearson_r": 0.9411,
+          "audit_spearman_rho": 0.9492,
+          "audit_theta_mae": 0.059
+        },
+        {
+          "iteration": 5,
+          "mean_theta_delta": 0.0222,
+          "audit_pearson_r": 0.9349,
+          "audit_spearman_rho": 0.9454,
+          "audit_theta_mae": 0.06
+        },
+        {
+          "iteration": 6,
+          "mean_theta_delta": 0.01973,
+          "audit_pearson_r": 0.9512,
+          "audit_spearman_rho": 0.9615,
+          "audit_theta_mae": 0.0515
+        },
+        {
+          "iteration": 7,
+          "mean_theta_delta": 0.0148,
+          "audit_pearson_r": 0.9437,
+          "audit_spearman_rho": 0.9562,
+          "audit_theta_mae": 0.0575
+        },
+        {
+          "iteration": 8,
+          "mean_theta_delta": 0.01727,
+          "audit_pearson_r": 0.9434,
+          "audit_spearman_rho": 0.9492,
+          "audit_theta_mae": 0.0559
+        },
+        {
+          "iteration": 9,
+          "mean_theta_delta": 0.01727,
+          "audit_pearson_r": 0.94,
+          "audit_spearman_rho": 0.9515,
+          "audit_theta_mae": 0.0604
+        },
+        {
+          "iteration": 10,
+          "mean_theta_delta": 0.02467,
+          "audit_pearson_r": 0.9507,
+          "audit_spearman_rho": 0.9577,
+          "audit_theta_mae": 0.0511
+        },
+        {
+          "iteration": 11,
+          "mean_theta_delta": 0.02467,
+          "audit_pearson_r": 0.9551,
+          "audit_spearman_rho": 0.9631,
+          "audit_theta_mae": 0.0506
+        },
+        {
+          "iteration": 12,
+          "mean_theta_delta": 0.02467,
+          "audit_pearson_r": 0.947,
+          "audit_spearman_rho": 0.9585,
+          "audit_theta_mae": 0.0551
+        }
+      ],
+      "cal_stats": {
+        "rf_scale": 1.64,
+        "obs_noise_sigma": 0.035,
+        "raw_rf_val_cov": 0.8547,
+        "heuristic_val_cov": 0.9658,
+        "exact_split_conformal_q95_factor": 2.50468
+      },
+      "test_skill_recovery": {
+        "pearson_r": 0.9116,
+        "spearman_rho": 0.8303,
+        "theta_mae": 0.0775
+      },
+      "test_uncertainty": {
+        "raw_rf_uncalibrated": {
+          "n": 130,
+          "mae": 0.04606,
+          "rmse": 0.07469,
+          "r2": 0.92076,
+          "cov_95": 0.94615,
+          "cov_80": 0.80769,
+          "mean_width_95": 0.1985,
+          "winkler_95": 0.31237,
+          "gaussian_nll": -1.62182,
+          "overload_base_rate": 0.12308,
+          "overload_mean_pred": 0.11943,
+          "overload_brier": 0.02534,
+          "overload_ece": 0.03644,
+          "reliability_bins": [
+            {
+              "bin": 0,
+              "range": [
+                0.0,
+                0.1
+              ],
+              "count": 109,
+              "mean_pred_prob": 0.0031,
+              "empirical_freq": 0.0
+            },
+            {
+              "bin": 1,
+              "range": [
+                0.1,
+                0.2
+              ],
+              "count": 1,
+              "mean_pred_prob": 0.1886,
+              "empirical_freq": 0.0
+            },
+            {
+              "bin": 2,
+              "range": [
+                0.2,
+                0.3
+              ],
+              "count": 2,
+              "mean_pred_prob": 0.2453,
+              "empirical_freq": 0.5
+            },
+            {
+              "bin": 3,
+              "range": [
+                0.3,
+                0.4
+              ],
+              "count": 1,
+              "mean_pred_prob": 0.3775,
+              "empirical_freq": 0.0
+            },
+            {
+              "bin": 4,
+              "range": [
+                0.4,
+                0.5
+              ],
+              "count": 3,
+              "mean_pred_prob": 0.4484,
+              "empirical_freq": 1.0
+            },
+            {
+              "bin": 5,
+              "range": [
+                0.5,
+                0.6
+              ],
+              "count": 0,
+              "mean_pred_prob": null,
+              "empirical_freq": null
+            },
+            {
+              "bin": 6,
+              "range": [
+                0.6,
+                0.7
+              ],
+              "count": 2,
+              "mean_pred_prob": 0.6705,
+              "empirical_freq": 0.5
+            },
+            {
+              "bin": 7,
+              "range": [
+                0.7,
+                0.8
+              ],
+              "count": 1,
+              "mean_pred_prob": 0.7379,
+              "empirical_freq": 1.0
+            },
+            {
+              "bin": 8,
+              "range": [
+                0.8,
+                0.9
+              ],
+              "count": 1,
+              "mean_pred_prob": 0.8205,
+              "empirical_freq": 1.0
+            },
+            {
+              "bin": 9,
+              "range": [
+                0.9,
+                1.0
+              ],
+              "count": 10,
+              "mean_pred_prob": 0.9891,
+              "empirical_freq": 0.9
+            }
+          ]
+        },
+        "heuristic_calibrated_pre_refit": {
+          "n": 130,
+          "mae": 0.04606,
+          "rmse": 0.07469,
+          "r2": 0.92076,
+          "cov_95": 0.99231,
+          "cov_80": 0.96154,
+          "mean_width_95": 0.36539,
+          "winkler_95": 0.41002,
+          "gaussian_nll": -1.42917,
+          "overload_base_rate": 0.12308,
+          "overload_mean_pred": 0.12696,
+          "overload_brier": 0.0274,
+          "overload_ece": 0.0459,
+          "reliability_bins": [
+            {
+              "bin": 0,
+              "range": [
+                0.0,
+                0.1
+              ],
+              "count": 103,
+              "mean_pred_prob": 0.0046,
+              "empirical_freq": 0.0
+            },
+            {
+              "bin": 1,
+              "range": [
+                0.1,
+                0.2
+              ],
+              "count": 6,
+              "mean_pred_prob": 0.1625,
+              "empirical_freq": 0.0
+            },
+            {
+              "bin": 2,
+              "range": [
+                0.2,
+                0.3
+              ],
+              "count": 1,
+              "mean_pred_prob": 0.2982,
+              "empirical_freq": 0.0
+            },
+            {
+              "bin": 3,
+              "range": [
+                0.3,
+                0.4
+              ],
+              "count": 2,
+              "mean_pred_prob": 0.3382,
+              "empirical_freq": 0.5
+            },
+            {
+              "bin": 4,
+              "range": [
+                0.4,
+                0.5
+              ],
+              "count": 4,
+              "mean_pred_prob": 0.4578,
+              "empirical_freq": 0.75
+            },
+            {
+              "bin": 5,
+              "range": [
+                0.5,
+                0.6
+              ],
+              "count": 1,
+              "mean_pred_prob": 0.589,
+              "empirical_freq": 0.0
+            },
+            {
+              "bin": 6,
+              "range": [
+                0.6,
+                0.7
+              ],
+              "count": 2,
+              "mean_pred_prob": 0.6354,
+              "empirical_freq": 1.0
+            },
+            {
+              "bin": 7,
+              "range": [
+                0.7,
+                0.8
+              ],
+              "count": 2,
+              "mean_pred_prob": 0.7454,
+              "empirical_freq": 1.0
+            },
+            {
+              "bin": 8,
+              "range": [
+                0.8,
+                0.9
+              ],
+              "count": 0,
+              "mean_pred_prob": null,
+              "empirical_freq": null
+            },
+            {
+              "bin": 9,
+              "range": [
+                0.9,
+                1.0
+              ],
+              "count": 9,
+              "mean_pred_prob": 0.9885,
+              "empirical_freq": 0.8889
+            }
+          ]
+        },
+        "heuristic_calibrated_post_refit": {
+          "n": 130,
+          "mae": 0.04851,
+          "rmse": 0.0728,
+          "r2": 0.92473,
+          "cov_95": 0.99231,
+          "cov_80": 0.97692,
+          "mean_width_95": 0.35927,
+          "winkler_95": 0.41425,
+          "gaussian_nll": -1.3853,
+          "overload_base_rate": 0.12308,
+          "overload_mean_pred": 0.13706,
+          "overload_brier": 0.02237,
+          "overload_ece": 0.0493,
+          "reliability_bins": [
+            {
+              "bin": 0,
+              "range": [
+                0.0,
+                0.1
+              ],
+              "count": 103,
+              "mean_pred_prob": 0.0073,
+              "empirical_freq": 0.0
+            },
+            {
+              "bin": 1,
+              "range": [
+                0.1,
+                0.2
+              ],
+              "count": 2,
+              "mean_pred_prob": 0.1502,
+              "empirical_freq": 0.0
+            },
+            {
+              "bin": 2,
+              "range": [
+                0.2,
+                0.3
+              ],
+              "count": 5,
+              "mean_pred_prob": 0.2427,
+              "empirical_freq": 0.0
+            },
+            {
+              "bin": 3,
+              "range": [
+                0.3,
+                0.4
+              ],
+              "count": 1,
+              "mean_pred_prob": 0.3042,
+              "empirical_freq": 0.0
+            },
+            {
+              "bin": 4,
+              "range": [
+                0.4,
+                0.5
+              ],
+              "count": 1,
+              "mean_pred_prob": 0.4606,
+              "empirical_freq": 0.0
+            },
+            {
+              "bin": 5,
+              "range": [
+                0.5,
+                0.6
+              ],
+              "count": 2,
+              "mean_pred_prob": 0.5617,
+              "empirical_freq": 0.5
+            },
+            {
+              "bin": 6,
+              "range": [
+                0.6,
+                0.7
+              ],
+              "count": 4,
+              "mean_pred_prob": 0.6504,
+              "empirical_freq": 1.0
+            },
+            {
+              "bin": 7,
+              "range": [
+                0.7,
+                0.8
+              ],
+              "count": 2,
+              "mean_pred_prob": 0.7276,
+              "empirical_freq": 1.0
+            },
+            {
+              "bin": 8,
+              "range": [
+                0.8,
+                0.9
+              ],
+              "count": 2,
+              "mean_pred_prob": 0.824,
+              "empirical_freq": 1.0
+            },
+            {
+              "bin": 9,
+              "range": [
+                0.9,
+                1.0
+              ],
+              "count": 8,
+              "mean_pred_prob": 0.9951,
+              "empirical_freq": 0.875
+            }
+          ]
+        },
+        "exact_split_conformal_pre_refit": {
+          "n": 130,
+          "mae": 0.04606,
+          "rmse": 0.07469,
+          "r2": 0.92076,
+          "cov_95": 0.99231,
+          "cov_80": 0.93846,
+          "mean_width_95": 0.32688,
+          "winkler_95": 0.37626,
+          "gaussian_nll": -1.42749,
+          "overload_base_rate": 0.12308,
+          "overload_mean_pred": 0.12303,
+          "overload_brier": 0.02613,
+          "overload_ece": 0.03615,
+          "reliability_bins": [
+            {
+              "bin": 0,
+              "range": [
+                0.0,
+                0.1
+              ],
+              "count": 105,
+              "mean_pred_prob": 0.0039,
+              "empirical_freq": 0.0
+            },
+            {
+              "bin": 1,
+              "range": [
+                0.1,
+                0.2
+              ],
+              "count": 4,
+              "mean_pred_prob": 0.1179,
+              "empirical_freq": 0.0
+            },
+            {
+              "bin": 2,
+              "range": [
+                0.2,
+                0.3
+              ],
+              "count": 2,
+              "mean_pred_prob": 0.2633,
+              "empirical_freq": 0.0
+            },
+            {
+              "bin": 3,
+              "range": [
+                0.3,
+                0.4
+              ],
+              "count": 1,
+              "mean_pred_prob": 0.3272,
+              "empirical_freq": 1.0
+            },
+            {
+              "bin": 4,
+              "range": [
+                0.4,
+                0.5
+              ],
+              "count": 4,
+              "mean_pred_prob": 0.4465,
+              "empirical_freq": 0.75
+            },
+            {
+              "bin": 5,
+              "range": [
+                0.5,
+                0.6
+              ],
+              "count": 0,
+              "mean_pred_prob": null,
+              "empirical_freq": null
+            },
+            {
+              "bin": 6,
+              "range": [
+                0.6,
+                0.7
+              ],
+              "count": 3,
+              "mean_pred_prob": 0.6497,
+              "empirical_freq": 0.6667
+            },
+            {
+              "bin": 7,
+              "range": [
+                0.7,
+                0.8
+              ],
+              "count": 1,
+              "mean_pred_prob": 0.757,
+              "empirical_freq": 1.0
+            },
+            {
+              "bin": 8,
+              "range": [
+                0.8,
+                0.9
+              ],
+              "count": 1,
+              "mean_pred_prob": 0.8282,
+              "empirical_freq": 1.0
+            },
+            {
+              "bin": 9,
+              "range": [
+                0.9,
+                1.0
+              ],
+              "count": 9,
+              "mean_pred_prob": 0.9935,
+              "empirical_freq": 0.8889
+            }
+          ]
+        }
+      }
+    },
+    {
+      "seed": 123,
+      "n_players": 44,
+      "split_counts": {
+        "train_players": 25,
+        "val_players": 9,
+        "test_players": 10,
+        "val_eval_n": 117,
+        "test_eval_n": 130
+      },
+      "init_mode": "random_uniform",
+      "anchor_mode": "rank_uniform",
+      "em_trace": [
+        {
+          "iteration": 1,
+          "mean_theta_delta": 0.29172,
+          "audit_pearson_r": -0.1412,
+          "audit_spearman_rho": -0.1462,
+          "audit_theta_mae": 0.2428
+        },
+        {
+          "iteration": 2,
+          "mean_theta_delta": 0.25407,
+          "audit_pearson_r": 0.1275,
+          "audit_spearman_rho": 0.0469,
+          "audit_theta_mae": 0.2157
+        },
+        {
+          "iteration": 3,
+          "mean_theta_delta": 0.26147,
+          "audit_pearson_r": -0.0149,
+          "audit_spearman_rho": -0.0462,
+          "audit_theta_mae": 0.2189
+        },
+        {
+          "iteration": 4,
+          "mean_theta_delta": 0.23927,
+          "audit_pearson_r": 0.239,
+          "audit_spearman_rho": 0.1538,
+          "audit_theta_mae": 0.1957
+        },
+        {
+          "iteration": 5,
+          "mean_theta_delta": 0.24913,
+          "audit_pearson_r": 0.2127,
+          "audit_spearman_rho": 0.1985,
+          "audit_theta_mae": 0.1786
+        },
+        {
+          "iteration": 6,
+          "mean_theta_delta": 0.2442,
+          "audit_pearson_r": 0.5028,
+          "audit_spearman_rho": 0.42,
+          "audit_theta_mae": 0.1616
+        },
+        {
+          "iteration": 7,
+          "mean_theta_delta": 0.19487,
+          "audit_pearson_r": 0.7813,
+          "audit_spearman_rho": 0.7592,
+          "audit_theta_mae": 0.1097
+        },
+        {
+          "iteration": 8,
+          "mean_theta_delta": 0.12333,
+          "audit_pearson_r": 0.9009,
+          "audit_spearman_rho": 0.8892,
+          "audit_theta_mae": 0.0813
+        },
+        {
+          "iteration": 9,
+          "mean_theta_delta": 0.0592,
+          "audit_pearson_r": 0.9168,
+          "audit_spearman_rho": 0.9254,
+          "audit_theta_mae": 0.0698
+        },
+        {
+          "iteration": 10,
+          "mean_theta_delta": 0.0222,
+          "audit_pearson_r": 0.93,
+          "audit_spearman_rho": 0.9377,
+          "audit_theta_mae": 0.065
+        },
+        {
+          "iteration": 11,
+          "mean_theta_delta": 0.02467,
+          "audit_pearson_r": 0.9364,
+          "audit_spearman_rho": 0.9431,
+          "audit_theta_mae": 0.0629
+        },
+        {
+          "iteration": 12,
+          "mean_theta_delta": 0.01973,
+          "audit_pearson_r": 0.9329,
+          "audit_spearman_rho": 0.9438,
+          "audit_theta_mae": 0.0649
+        }
+      ],
+      "cal_stats": {
+        "rf_scale": 1.58,
+        "obs_noise_sigma": 0.035,
+        "raw_rf_val_cov": 0.8547,
+        "heuristic_val_cov": 0.9744,
+        "exact_split_conformal_q95_factor": 2.38396
+      },
+      "test_skill_recovery": {
+        "pearson_r": 0.9026,
+        "spearman_rho": 0.8303,
+        "theta_mae": 0.0827
+      },
+      "test_uncertainty": {
+        "raw_rf_uncalibrated": {
+          "n": 130,
+          "mae": 0.04707,
+          "rmse": 0.07765,
+          "r2": 0.91437,
+          "cov_95": 0.93077,
+          "cov_80": 0.76154,
+          "mean_width_95": 0.1958,
+          "winkler_95": 0.33266,
+          "gaussian_nll": -0.93382,
+          "overload_base_rate": 0.12308,
+          "overload_mean_pred": 0.11355,
+          "overload_brier": 0.02675,
+          "overload_ece": 0.02779,
+          "reliability_bins": [
+            {
+              "bin": 0,
+              "range": [
+                0.0,
+                0.1
+              ],
+              "count": 109,
+              "mean_pred_prob": 0.0024,
+              "empirical_freq": 0.0
+            },
+            {
+              "bin": 1,
+              "range": [
+                0.1,
+                0.2
+              ],
+              "count": 3,
+              "mean_pred_prob": 0.1704,
+              "empirical_freq": 0.3333
+            },
+            {
+              "bin": 2,
+              "range": [
+                0.2,
+                0.3
+              ],
+              "count": 0,
+              "mean_pred_prob": null,
+              "empirical_freq": null
+            },
+            {
+              "bin": 3,
+              "range": [
+                0.3,
+                0.4
+              ],
+              "count": 2,
+              "mean_pred_prob": 0.3636,
+              "empirical_freq": 0.5
+            },
+            {
+              "bin": 4,
+              "range": [
+                0.4,
+                0.5
+              ],
+              "count": 3,
+              "mean_pred_prob": 0.4484,
+              "empirical_freq": 0.6667
+            },
+            {
+              "bin": 5,
+              "range": [
+                0.5,
+                0.6
+              ],
+              "count": 0,
+              "mean_pred_prob": null,
+              "empirical_freq": null
+            },
+            {
+              "bin": 6,
+              "range": [
+                0.6,
+                0.7
+              ],
+              "count": 1,
+              "mean_pred_prob": 0.6364,
+              "empirical_freq": 1.0
+            },
+            {
+              "bin": 7,
+              "range": [
+                0.7,
+                0.8
+              ],
+              "count": 2,
+              "mean_pred_prob": 0.7419,
+              "empirical_freq": 1.0
+            },
+            {
+              "bin": 8,
+              "range": [
+                0.8,
+                0.9
+              ],
+              "count": 1,
+              "mean_pred_prob": 0.8706,
+              "empirical_freq": 1.0
+            },
+            {
+              "bin": 9,
+              "range": [
+                0.9,
+                1.0
+              ],
+              "count": 9,
+              "mean_pred_prob": 0.9914,
+              "empirical_freq": 0.8889
+            }
+          ]
+        },
+        "heuristic_calibrated_pre_refit": {
+          "n": 130,
+          "mae": 0.04707,
+          "rmse": 0.07765,
+          "r2": 0.91437,
+          "cov_95": 0.99231,
+          "cov_80": 0.95385,
+          "mean_width_95": 0.35084,
+          "winkler_95": 0.41619,
+          "gaussian_nll": -1.34661,
+          "overload_base_rate": 0.12308,
+          "overload_mean_pred": 0.12086,
+          "overload_brier": 0.02814,
+          "overload_ece": 0.03575,
+          "reliability_bins": [
+            {
+              "bin": 0,
+              "range": [
+                0.0,
+                0.1
+              ],
+              "count": 103,
+              "mean_pred_prob": 0.0044,
+              "empirical_freq": 0.0
+            },
+            {
+              "bin": 1,
+              "range": [
+                0.1,
+                0.2
+              ],
+              "count": 6,
+              "mean_pred_prob": 0.1354,
+              "empirical_freq": 0.0
+            },
+            {
+              "bin": 2,
+              "range": [
+                0.2,
+                0.3
+              ],
+              "count": 3,
+              "mean_pred_prob": 0.2758,
+              "empirical_freq": 0.3333
+            },
+            {
+              "bin": 3,
+              "range": [
+                0.3,
+                0.4
+              ],
+              "count": 1,
+              "mean_pred_prob": 0.3965,
+              "empirical_freq": 1.0
+            },
+            {
+              "bin": 4,
+              "range": [
+                0.4,
+                0.5
+              ],
+              "count": 4,
+              "mean_pred_prob": 0.4581,
+              "empirical_freq": 0.5
+            },
+            {
+              "bin": 5,
+              "range": [
+                0.5,
+                0.6
+              ],
+              "count": 1,
+              "mean_pred_prob": 0.5866,
+              "empirical_freq": 1.0
+            },
+            {
+              "bin": 6,
+              "range": [
+                0.6,
+                0.7
+              ],
+              "count": 2,
+              "mean_pred_prob": 0.6582,
+              "empirical_freq": 1.0
+            },
+            {
+              "bin": 7,
+              "range": [
+                0.7,
+                0.8
+              ],
+              "count": 1,
+              "mean_pred_prob": 0.7569,
+              "empirical_freq": 1.0
+            },
+            {
+              "bin": 8,
+              "range": [
+                0.8,
+                0.9
+              ],
+              "count": 1,
+              "mean_pred_prob": 0.8157,
+              "empirical_freq": 1.0
+            },
+            {
+              "bin": 9,
+              "range": [
+                0.9,
+                1.0
+              ],
+              "count": 8,
+              "mean_pred_prob": 0.9886,
+              "empirical_freq": 0.875
+            }
+          ]
+        },
+        "heuristic_calibrated_post_refit": {
+          "n": 130,
+          "mae": 0.04784,
+          "rmse": 0.07238,
+          "r2": 0.92559,
+          "cov_95": 0.99231,
+          "cov_80": 0.96923,
+          "mean_width_95": 0.34141,
+          "winkler_95": 0.40289,
+          "gaussian_nll": -1.3764,
+          "overload_base_rate": 0.12308,
+          "overload_mean_pred": 0.13514,
+          "overload_brier": 0.02194,
+          "overload_ece": 0.04702,
+          "reliability_bins": [
+            {
+              "bin": 0,
+              "range": [
+                0.0,
+                0.1
+              ],
+              "count": 104,
+              "mean_pred_prob": 0.0062,
+              "empirical_freq": 0.0
+            },
+            {
+              "bin": 1,
+              "range": [
+                0.1,
+                0.2
+              ],
+              "count": 2,
+              "mean_pred_prob": 0.1805,
+              "empirical_freq": 0.0
+            },
+            {
+              "bin": 2,
+              "range": [
+                0.2,
+                0.3
+              ],
+              "count": 3,
+              "mean_pred_prob": 0.2151,
+              "empirical_freq": 0.0
+            },
+            {
+              "bin": 3,
+              "range": [
+                0.3,
+                0.4
+              ],
+              "count": 2,
+              "mean_pred_prob": 0.3058,
+              "empirical_freq": 0.0
+            },
+            {
+              "bin": 4,
+              "range": [
+                0.4,
+                0.5
+              ],
+              "count": 1,
+              "mean_pred_prob": 0.4632,
+              "empirical_freq": 0.0
+            },
+            {
+              "bin": 5,
+              "range": [
+                0.5,
+                0.6
+              ],
+              "count": 2,
+              "mean_pred_prob": 0.5766,
+              "empirical_freq": 0.5
+            },
+            {
+              "bin": 6,
+              "range": [
+                0.6,
+                0.7
+              ],
+              "count": 5,
+              "mean_pred_prob": 0.6596,
+              "empirical_freq": 1.0
+            },
+            {
+              "bin": 7,
+              "range": [
+                0.7,
+                0.8
+              ],
+              "count": 2,
+              "mean_pred_prob": 0.7677,
+              "empirical_freq": 1.0
+            },
+            {
+              "bin": 8,
+              "range": [
+                0.8,
+                0.9
+              ],
+              "count": 1,
+              "mean_pred_prob": 0.8939,
+              "empirical_freq": 1.0
+            },
+            {
+              "bin": 9,
+              "range": [
+                0.9,
+                1.0
+              ],
+              "count": 8,
+              "mean_pred_prob": 0.9952,
+              "empirical_freq": 0.875
+            }
+          ]
+        },
+        "exact_split_conformal_pre_refit": {
+          "n": 130,
+          "mae": 0.04707,
+          "rmse": 0.07765,
+          "r2": 0.91437,
+          "cov_95": 0.99231,
+          "cov_80": 0.92308,
+          "mean_width_95": 0.30843,
+          "winkler_95": 0.37278,
+          "gaussian_nll": -1.37734,
+          "overload_base_rate": 0.12308,
+          "overload_mean_pred": 0.11671,
+          "overload_brier": 0.02711,
+          "overload_ece": 0.03475,
+          "reliability_bins": [
+            {
+              "bin": 0,
+              "range": [
+                0.0,
+                0.1
+              ],
+              "count": 108,
+              "mean_pred_prob": 0.0052,
+              "empirical_freq": 0.0
+            },
+            {
+              "bin": 1,
+              "range": [
+                0.1,
+                0.2
+              ],
+              "count": 2,
+              "mean_pred_prob": 0.1614,
+              "empirical_freq": 0.0
+            },
+            {
+              "bin": 2,
+              "range": [
+                0.2,
+                0.3
+              ],
+              "count": 2,
+              "mean_pred_prob": 0.2429,
+              "empirical_freq": 0.5
+            },
+            {
+              "bin": 3,
+              "range": [
+                0.3,
+                0.4
+              ],
+              "count": 1,
+              "mean_pred_prob": 0.3685,
+              "empirical_freq": 1.0
+            },
+            {
+              "bin": 4,
+              "range": [
+                0.4,
+                0.5
+              ],
+              "count": 4,
+              "mean_pred_prob": 0.4463,
+              "empirical_freq": 0.5
+            },
+            {
+              "bin": 5,
+              "range": [
+                0.5,
+                0.6
+              ],
+              "count": 0,
+              "mean_pred_prob": null,
+              "empirical_freq": null
+            },
+            {
+              "bin": 6,
+              "range": [
+                0.6,
+                0.7
+              ],
+              "count": 2,
+              "mean_pred_prob": 0.6402,
+              "empirical_freq": 1.0
+            },
+            {
+              "bin": 7,
+              "range": [
+                0.7,
+                0.8
+              ],
+              "count": 1,
+              "mean_pred_prob": 0.727,
+              "empirical_freq": 1.0
+            },
+            {
+              "bin": 8,
+              "range": [
+                0.8,
+                0.9
+              ],
+              "count": 2,
+              "mean_pred_prob": 0.84,
+              "empirical_freq": 1.0
+            },
+            {
+              "bin": 9,
+              "range": [
+                0.9,
+                1.0
+              ],
+              "count": 8,
+              "mean_pred_prob": 0.9952,
+              "empirical_freq": 0.875
+            }
+          ]
+        }
+      }
+    },
+    {
+      "seed": 123,
+      "n_players": 44,
+      "split_counts": {
+        "train_players": 25,
+        "val_players": 9,
+        "test_players": 10,
+        "val_eval_n": 117,
+        "test_eval_n": 130
+      },
+      "init_mode": "constant",
+      "anchor_mode": "rank_uniform",
+      "em_trace": [
+        {
+          "iteration": 1,
+          "mean_theta_delta": 0.1936,
+          "audit_pearson_r": -0.1531,
+          "audit_spearman_rho": -0.1685,
+          "audit_theta_mae": 0.2476
+        },
+        {
+          "iteration": 2,
+          "mean_theta_delta": 0.18993,
+          "audit_pearson_r": -0.405,
+          "audit_spearman_rho": -0.4792,
+          "audit_theta_mae": 0.2948
+        },
+        {
+          "iteration": 3,
+          "mean_theta_delta": 0.13073,
+          "audit_pearson_r": -0.4728,
+          "audit_spearman_rho": -0.5523,
+          "audit_theta_mae": 0.2975
+        },
+        {
+          "iteration": 4,
+          "mean_theta_delta": 0.11347,
+          "audit_pearson_r": -0.5863,
+          "audit_spearman_rho": -0.6446,
+          "audit_theta_mae": 0.3235
+        },
+        {
+          "iteration": 5,
+          "mean_theta_delta": 0.12827,
+          "audit_pearson_r": -0.7611,
+          "audit_spearman_rho": -0.8154,
+          "audit_theta_mae": 0.3479
+        },
+        {
+          "iteration": 6,
+          "mean_theta_delta": 0.074,
+          "audit_pearson_r": -0.9263,
+          "audit_spearman_rho": -0.9323,
+          "audit_theta_mae": 0.3628
+        },
+        {
+          "iteration": 7,
+          "mean_theta_delta": 0.037,
+          "audit_pearson_r": -0.9423,
+          "audit_spearman_rho": -0.95,
+          "audit_theta_mae": 0.3628
+        },
+        {
+          "iteration": 8,
+          "mean_theta_delta": 0.03207,
+          "audit_pearson_r": -0.9452,
+          "audit_spearman_rho": -0.9531,
+          "audit_theta_mae": 0.3652
+        },
+        {
+          "iteration": 9,
+          "mean_theta_delta": 0.03207,
+          "audit_pearson_r": -0.9357,
+          "audit_spearman_rho": -0.9462,
+          "audit_theta_mae": 0.3628
+        },
+        {
+          "iteration": 10,
+          "mean_theta_delta": 0.03207,
+          "audit_pearson_r": -0.948,
+          "audit_spearman_rho": -0.9538,
+          "audit_theta_mae": 0.3652
+        },
+        {
+          "iteration": 11,
+          "mean_theta_delta": 0.02467,
+          "audit_pearson_r": -0.9519,
+          "audit_spearman_rho": -0.9577,
+          "audit_theta_mae": 0.3628
+        },
+        {
+          "iteration": 12,
+          "mean_theta_delta": 0.03207,
+          "audit_pearson_r": -0.9491,
+          "audit_spearman_rho": -0.9585,
+          "audit_theta_mae": 0.3652
+        }
+      ],
+      "cal_stats": {
+        "rf_scale": 1.38,
+        "obs_noise_sigma": 0.035,
+        "raw_rf_val_cov": 0.8462,
+        "heuristic_val_cov": 0.9658,
+        "exact_split_conformal_q95_factor": 2.43881
+      },
+      "test_skill_recovery": {
+        "pearson_r": -0.9219,
+        "spearman_rho": -0.8182,
+        "theta_mae": 0.3627
+      },
+      "test_uncertainty": {
+        "raw_rf_uncalibrated": {
+          "n": 130,
+          "mae": 0.04613,
+          "rmse": 0.07673,
+          "r2": 0.91639,
+          "cov_95": 0.93077,
+          "cov_80": 0.76923,
+          "mean_width_95": 0.19342,
+          "winkler_95": 0.34634,
+          "gaussian_nll": -0.92293,
+          "overload_base_rate": 0.12308,
+          "overload_mean_pred": 0.11615,
+          "overload_brier": 0.02766,
+          "overload_ece": 0.03035,
+          "reliability_bins": [
+            {
+              "bin": 0,
+              "range": [
+                0.0,
+                0.1
+              ],
+              "count": 109,
+              "mean_pred_prob": 0.0023,
+              "empirical_freq": 0.0
+            },
+            {
+              "bin": 1,
+              "range": [
+                0.1,
+                0.2
+              ],
+              "count": 2,
+              "mean_pred_prob": 0.1904,
+              "empirical_freq": 0.0
+            },
+            {
+              "bin": 2,
+              "range": [
+                0.2,
+                0.3
+              ],
+              "count": 1,
+              "mean_pred_prob": 0.2297,
+              "empirical_freq": 1.0
+            },
+            {
+              "bin": 3,
+              "range": [
+                0.3,
+                0.4
+              ],
+              "count": 2,
+              "mean_pred_prob": 0.3746,
+              "empirical_freq": 0.5
+            },
+            {
+              "bin": 4,
+              "range": [
+                0.4,
+                0.5
+              ],
+              "count": 2,
+              "mean_pred_prob": 0.4185,
+              "empirical_freq": 1.0
+            },
+            {
+              "bin": 5,
+              "range": [
+                0.5,
+                0.6
+              ],
+              "count": 0,
+              "mean_pred_prob": null,
+              "empirical_freq": null
+            },
+            {
+              "bin": 6,
+              "range": [
+                0.6,
+                0.7
+              ],
+              "count": 3,
+              "mean_pred_prob": 0.6541,
+              "empirical_freq": 0.6667
+            },
+            {
+              "bin": 7,
+              "range": [
+                0.7,
+                0.8
+              ],
+              "count": 1,
+              "mean_pred_prob": 0.7987,
+              "empirical_freq": 1.0
+            },
+            {
+              "bin": 8,
+              "range": [
+                0.8,
+                0.9
+              ],
+              "count": 0,
+              "mean_pred_prob": null,
+              "empirical_freq": null
+            },
+            {
+              "bin": 9,
+              "range": [
+                0.9,
+                1.0
+              ],
+              "count": 10,
+              "mean_pred_prob": 0.9889,
+              "empirical_freq": 0.9
+            }
+          ]
+        },
+        "heuristic_calibrated_pre_refit": {
+          "n": 130,
+          "mae": 0.04613,
+          "rmse": 0.07673,
+          "r2": 0.91639,
+          "cov_95": 0.99231,
+          "cov_80": 0.93077,
+          "mean_width_95": 0.3126,
+          "winkler_95": 0.37955,
+          "gaussian_nll": -1.38391,
+          "overload_base_rate": 0.12308,
+          "overload_mean_pred": 0.12029,
+          "overload_brier": 0.02795,
+          "overload_ece": 0.0343,
+          "reliability_bins": [
+            {
+              "bin": 0,
+              "range": [
+                0.0,
+                0.1
+              ],
+              "count": 107,
+              "mean_pred_prob": 0.005,
+              "empirical_freq": 0.0
+            },
+            {
+              "bin": 1,
+              "range": [
+                0.1,
+                0.2
+              ],
+              "count": 2,
+              "mean_pred_prob": 0.1368,
+              "empirical_freq": 0.0
+            },
+            {
+              "bin": 2,
+              "range": [
+                0.2,
+                0.3
+              ],
+              "count": 3,
+              "mean_pred_prob": 0.2774,
+              "empirical_freq": 0.3333
+            },
+            {
+              "bin": 3,
+              "range": [
+                0.3,
+                0.4
+              ],
+              "count": 0,
+              "mean_pred_prob": null,
+              "empirical_freq": null
+            },
+            {
+              "bin": 4,
+              "range": [
+                0.4,
+                0.5
+              ],
+              "count": 4,
+              "mean_pred_prob": 0.4253,
+              "empirical_freq": 0.75
+            },
+            {
+              "bin": 5,
+              "range": [
+                0.5,
+                0.6
+              ],
+              "count": 1,
+              "mean_pred_prob": 0.5942,
+              "empirical_freq": 1.0
+            },
+            {
+              "bin": 6,
+              "range": [
+                0.6,
+                0.7
+              ],
+              "count": 2,
+              "mean_pred_prob": 0.6202,
+              "empirical_freq": 0.5
+            },
+            {
+              "bin": 7,
+              "range": [
+                0.7,
+                0.8
+              ],
+              "count": 1,
+              "mean_pred_prob": 0.7249,
+              "empirical_freq": 1.0
+            },
+            {
+              "bin": 8,
+              "range": [
+                0.8,
+                0.9
+              ],
+              "count": 2,
+              "mean_pred_prob": 0.8684,
+              "empirical_freq": 1.0
+            },
+            {
+              "bin": 9,
+              "range": [
+                0.9,
+                1.0
+              ],
+              "count": 8,
+              "mean_pred_prob": 0.9996,
+              "empirical_freq": 0.875
+            }
+          ]
+        },
+        "heuristic_calibrated_post_refit": {
+          "n": 130,
+          "mae": 0.04629,
+          "rmse": 0.07059,
+          "r2": 0.92924,
+          "cov_95": 0.99231,
+          "cov_80": 0.96923,
+          "mean_width_95": 0.31583,
+          "winkler_95": 0.37803,
+          "gaussian_nll": -1.43071,
+          "overload_base_rate": 0.12308,
+          "overload_mean_pred": 0.13416,
+          "overload_brier": 0.02049,
+          "overload_ece": 0.04248,
+          "reliability_bins": [
+            {
+              "bin": 0,
+              "range": [
+                0.0,
+                0.1
+              ],
+              "count": 103,
+              "mean_pred_prob": 0.0042,
+              "empirical_freq": 0.0
+            },
+            {
+              "bin": 1,
+              "range": [
+                0.1,
+                0.2
+              ],
+              "count": 4,
+              "mean_pred_prob": 0.1364,
+              "empirical_freq": 0.0
+            },
+            {
+              "bin": 2,
+              "range": [
+                0.2,
+                0.3
+              ],
+              "count": 4,
+              "mean_pred_prob": 0.2456,
+              "empirical_freq": 0.0
+            },
+            {
+              "bin": 3,
+              "range": [
+                0.3,
+                0.4
+              ],
+              "count": 0,
+              "mean_pred_prob": null,
+              "empirical_freq": null
+            },
+            {
+              "bin": 4,
+              "range": [
+                0.4,
+                0.5
+              ],
+              "count": 1,
+              "mean_pred_prob": 0.4899,
+              "empirical_freq": 0.0
+            },
+            {
+              "bin": 5,
+              "range": [
+                0.5,
+                0.6
+              ],
+              "count": 2,
+              "mean_pred_prob": 0.5516,
+              "empirical_freq": 0.5
+            },
+            {
+              "bin": 6,
+              "range": [
+                0.6,
+                0.7
+              ],
+              "count": 5,
+              "mean_pred_prob": 0.6609,
+              "empirical_freq": 1.0
+            },
+            {
+              "bin": 7,
+              "range": [
+                0.7,
+                0.8
+              ],
+              "count": 0,
+              "mean_pred_prob": null,
+              "empirical_freq": null
+            },
+            {
+              "bin": 8,
+              "range": [
+                0.8,
+                0.9
+              ],
+              "count": 2,
+              "mean_pred_prob": 0.8271,
+              "empirical_freq": 1.0
+            },
+            {
+              "bin": 9,
+              "range": [
+                0.9,
+                1.0
+              ],
+              "count": 9,
+              "mean_pred_prob": 0.9923,
+              "empirical_freq": 0.8889
+            }
+          ]
+        },
+        "exact_split_conformal_pre_refit": {
+          "n": 130,
+          "mae": 0.04613,
+          "rmse": 0.07673,
+          "r2": 0.91639,
+          "cov_95": 0.99231,
+          "cov_80": 0.92308,
+          "mean_width_95": 0.31255,
+          "winkler_95": 0.37618,
+          "gaussian_nll": -1.37696,
+          "overload_base_rate": 0.12308,
+          "overload_mean_pred": 0.11918,
+          "overload_brier": 0.02778,
+          "overload_ece": 0.03422,
+          "reliability_bins": [
+            {
+              "bin": 0,
+              "range": [
+                0.0,
+                0.1
+              ],
+              "count": 107,
+              "mean_pred_prob": 0.004,
+              "empirical_freq": 0.0
+            },
+            {
+              "bin": 1,
+              "range": [
+                0.1,
+                0.2
+              ],
+              "count": 2,
+              "mean_pred_prob": 0.1174,
+              "empirical_freq": 0.0
+            },
+            {
+              "bin": 2,
+              "range": [
+                0.2,
+                0.3
+              ],
+              "count": 3,
+              "mean_pred_prob": 0.2597,
+              "empirical_freq": 0.3333
+            },
+            {
+              "bin": 3,
+              "range": [
+                0.3,
+                0.4
+              ],
+              "count": 1,
+              "mean_pred_prob": 0.3998,
+              "empirical_freq": 0.0
+            },
+            {
+              "bin": 4,
+              "range": [
+                0.4,
+                0.5
+              ],
+              "count": 3,
+              "mean_pred_prob": 0.4241,
+              "empirical_freq": 1.0
+            },
+            {
+              "bin": 5,
+              "range": [
+                0.5,
+                0.6
+              ],
+              "count": 0,
+              "mean_pred_prob": null,
+              "empirical_freq": null
+            },
+            {
+              "bin": 6,
+              "range": [
+                0.6,
+                0.7
+              ],
+              "count": 3,
+              "mean_pred_prob": 0.6218,
+              "empirical_freq": 0.6667
+            },
+            {
+              "bin": 7,
+              "range": [
+                0.7,
+                0.8
+              ],
+              "count": 1,
+              "mean_pred_prob": 0.7434,
+              "empirical_freq": 1.0
+            },
+            {
+              "bin": 8,
+              "range": [
+                0.8,
+                0.9
+              ],
+              "count": 1,
+              "mean_pred_prob": 0.862,
+              "empirical_freq": 1.0
+            },
+            {
+              "bin": 9,
+              "range": [
+                0.9,
+                1.0
+              ],
+              "count": 9,
+              "mean_pred_prob": 0.9895,
+              "empirical_freq": 0.8889
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "large_cohort_120_players": {
+    "seed": 901,
+    "n_players": 120,
+    "split_counts": {
+      "train_players": 68,
+      "val_players": 25,
+      "test_players": 27,
+      "val_eval_n": 325,
+      "test_eval_n": 351
+    },
+    "init_mode": "strain_rank",
+    "anchor_mode": "rank_uniform",
+    "em_trace": [
+      {
+        "iteration": 1,
+        "mean_theta_delta": 0.05228,
+        "audit_pearson_r": 0.9286,
+        "audit_spearman_rho": 0.9315,
+        "audit_theta_mae": 0.081
+      },
+      {
+        "iteration": 2,
+        "mean_theta_delta": 0.01949,
+        "audit_pearson_r": 0.928,
+        "audit_spearman_rho": 0.9317,
+        "audit_theta_mae": 0.079
+      },
+      {
+        "iteration": 3,
+        "mean_theta_delta": 0.01787,
+        "audit_pearson_r": 0.9179,
+        "audit_spearman_rho": 0.9197,
+        "audit_theta_mae": 0.0847
+      },
+      {
+        "iteration": 4,
+        "mean_theta_delta": 0.01332,
+        "audit_pearson_r": 0.9193,
+        "audit_spearman_rho": 0.9203,
+        "audit_theta_mae": 0.0851
+      },
+      {
+        "iteration": 5,
+        "mean_theta_delta": 0.01332,
+        "audit_pearson_r": 0.9109,
+        "audit_spearman_rho": 0.9083,
+        "audit_theta_mae": 0.0907
+      },
+      {
+        "iteration": 6,
+        "mean_theta_delta": 0.01007,
+        "audit_pearson_r": 0.9074,
+        "audit_spearman_rho": 0.9037,
+        "audit_theta_mae": 0.092
+      },
+      {
+        "iteration": 7,
+        "mean_theta_delta": 0.01104,
+        "audit_pearson_r": 0.9091,
+        "audit_spearman_rho": 0.9047,
+        "audit_theta_mae": 0.0919
+      },
+      {
+        "iteration": 8,
+        "mean_theta_delta": 0.00877,
+        "audit_pearson_r": 0.9093,
+        "audit_spearman_rho": 0.9052,
+        "audit_theta_mae": 0.0911
+      }
+    ],
+    "cal_stats": {
+      "rf_scale": 0.88,
+      "obs_noise_sigma": 0.035,
+      "raw_rf_val_cov": 0.8923,
+      "heuristic_val_cov": 0.9538,
+      "exact_split_conformal_q95_factor": 1.87076
+    },
+    "test_skill_recovery": {
+      "pearson_r": 0.9372,
+      "spearman_rho": 0.9255,
+      "theta_mae": 0.0861
+    },
+    "test_uncertainty": {
+      "raw_rf_uncalibrated": {
+        "n": 351,
+        "mae": 0.03377,
+        "rmse": 0.0607,
+        "r2": 0.94003,
+        "cov_95": 0.90028,
+        "cov_80": 0.73789,
+        "mean_width_95": 0.13793,
+        "winkler_95": 0.33309,
+        "gaussian_nll": -1.30366,
+        "overload_base_rate": 0.09972,
+        "overload_mean_pred": 0.09994,
+        "overload_brier": 0.02537,
+        "overload_ece": 0.02868,
+        "reliability_bins": [
+          {
+            "bin": 0,
+            "range": [
+              0.0,
+              0.1
+            ],
+            "count": 307,
+            "mean_pred_prob": 0.001,
+            "empirical_freq": 0.013
+          },
+          {
+            "bin": 1,
+            "range": [
+              0.1,
+              0.2
+            ],
+            "count": 2,
+            "mean_pred_prob": 0.1307,
+            "empirical_freq": 0.5
+          },
+          {
+            "bin": 2,
+            "range": [
+              0.2,
+              0.3
+            ],
+            "count": 3,
+            "mean_pred_prob": 0.2111,
+            "empirical_freq": 0.0
+          },
+          {
+            "bin": 3,
+            "range": [
+              0.3,
+              0.4
+            ],
+            "count": 4,
+            "mean_pred_prob": 0.3346,
+            "empirical_freq": 0.0
+          },
+          {
+            "bin": 4,
+            "range": [
+              0.4,
+              0.5
+            ],
+            "count": 0,
+            "mean_pred_prob": null,
+            "empirical_freq": null
+          },
+          {
+            "bin": 5,
+            "range": [
+              0.5,
+              0.6
+            ],
+            "count": 1,
+            "mean_pred_prob": 0.5589,
+            "empirical_freq": 1.0
+          },
+          {
+            "bin": 6,
+            "range": [
+              0.6,
+              0.7
+            ],
+            "count": 2,
+            "mean_pred_prob": 0.6459,
+            "empirical_freq": 0.0
+          },
+          {
+            "bin": 7,
+            "range": [
+              0.7,
+              0.8
+            ],
+            "count": 4,
+            "mean_pred_prob": 0.772,
+            "empirical_freq": 0.75
+          },
+          {
+            "bin": 8,
+            "range": [
+              0.8,
+              0.9
+            ],
+            "count": 1,
+            "mean_pred_prob": 0.8908,
+            "empirical_freq": 1.0
+          },
+          {
+            "bin": 9,
+            "range": [
+              0.9,
+              1.0
+            ],
+            "count": 27,
+            "mean_pred_prob": 0.9897,
+            "empirical_freq": 0.9259
+          }
+        ]
+      },
+      "heuristic_calibrated_pre_refit": {
+        "n": 351,
+        "mae": 0.03377,
+        "rmse": 0.0607,
+        "r2": 0.94003,
+        "cov_95": 0.96866,
+        "cov_80": 0.89744,
+        "mean_width_95": 0.19241,
+        "winkler_95": 0.34316,
+        "gaussian_nll": -1.63255,
+        "overload_base_rate": 0.09972,
+        "overload_mean_pred": 0.09998,
+        "overload_brier": 0.02545,
+        "overload_ece": 0.03003,
+        "reliability_bins": [
+          {
+            "bin": 0,
+            "range": [
+              0.0,
+              0.1
+            ],
+            "count": 308,
+            "mean_pred_prob": 0.0012,
+            "empirical_freq": 0.013
+          },
+          {
+            "bin": 1,
+            "range": [
+              0.1,
+              0.2
+            ],
+            "count": 3,
+            "mean_pred_prob": 0.1698,
+            "empirical_freq": 0.3333
+          },
+          {
+            "bin": 2,
+            "range": [
+              0.2,
+              0.3
+            ],
+            "count": 3,
+            "mean_pred_prob": 0.2636,
+            "empirical_freq": 0.0
+          },
+          {
+            "bin": 3,
+            "range": [
+              0.3,
+              0.4
+            ],
+            "count": 2,
+            "mean_pred_prob": 0.3551,
+            "empirical_freq": 0.0
+          },
+          {
+            "bin": 4,
+            "range": [
+              0.4,
+              0.5
+            ],
+            "count": 0,
+            "mean_pred_prob": null,
+            "empirical_freq": null
+          },
+          {
+            "bin": 5,
+            "range": [
+              0.5,
+              0.6
+            ],
+            "count": 1,
+            "mean_pred_prob": 0.5651,
+            "empirical_freq": 1.0
+          },
+          {
+            "bin": 6,
+            "range": [
+              0.6,
+              0.7
+            ],
+            "count": 2,
+            "mean_pred_prob": 0.6578,
+            "empirical_freq": 0.0
+          },
+          {
+            "bin": 7,
+            "range": [
+              0.7,
+              0.8
+            ],
+            "count": 3,
+            "mean_pred_prob": 0.7771,
+            "empirical_freq": 1.0
+          },
+          {
+            "bin": 8,
+            "range": [
+              0.8,
+              0.9
+            ],
+            "count": 1,
+            "mean_pred_prob": 0.8198,
+            "empirical_freq": 0.0
+          },
+          {
+            "bin": 9,
+            "range": [
+              0.9,
+              1.0
+            ],
+            "count": 28,
+            "mean_pred_prob": 0.9886,
+            "empirical_freq": 0.9286
+          }
+        ]
+      },
+      "heuristic_calibrated_post_refit": {
+        "n": 351,
+        "mae": 0.0337,
+        "rmse": 0.0603,
+        "r2": 0.94082,
+        "cov_95": 0.95442,
+        "cov_80": 0.87464,
+        "mean_width_95": 0.183,
+        "winkler_95": 0.31889,
+        "gaussian_nll": -1.68636,
+        "overload_base_rate": 0.09972,
+        "overload_mean_pred": 0.09241,
+        "overload_brier": 0.02462,
+        "overload_ece": 0.02499,
+        "reliability_bins": [
+          {
+            "bin": 0,
+            "range": [
+              0.0,
+              0.1
+            ],
+            "count": 315,
+            "mean_pred_prob": 0.0019,
+            "empirical_freq": 0.0159
+          },
+          {
+            "bin": 1,
+            "range": [
+              0.1,
+              0.2
+            ],
+            "count": 1,
+            "mean_pred_prob": 0.1886,
+            "empirical_freq": 1.0
+          },
+          {
+            "bin": 2,
+            "range": [
+              0.2,
+              0.3
+            ],
+            "count": 1,
+            "mean_pred_prob": 0.2559,
+            "empirical_freq": 0.0
+          },
+          {
+            "bin": 3,
+            "range": [
+              0.3,
+              0.4
+            ],
+            "count": 0,
+            "mean_pred_prob": null,
+            "empirical_freq": null
+          },
+          {
+            "bin": 4,
+            "range": [
+              0.4,
+              0.5
+            ],
+            "count": 0,
+            "mean_pred_prob": null,
+            "empirical_freq": null
+          },
+          {
+            "bin": 5,
+            "range": [
+              0.5,
+              0.6
+            ],
+            "count": 1,
+            "mean_pred_prob": 0.5372,
+            "empirical_freq": 1.0
+          },
+          {
+            "bin": 6,
+            "range": [
+              0.6,
+              0.7
+            ],
+            "count": 3,
+            "mean_pred_prob": 0.6359,
+            "empirical_freq": 0.0
+          },
+          {
+            "bin": 7,
+            "range": [
+              0.7,
+              0.8
+            ],
+            "count": 3,
+            "mean_pred_prob": 0.779,
+            "empirical_freq": 0.6667
+          },
+          {
+            "bin": 8,
+            "range": [
+              0.8,
+              0.9
+            ],
+            "count": 0,
+            "mean_pred_prob": null,
+            "empirical_freq": null
+          },
+          {
+            "bin": 9,
+            "range": [
+              0.9,
+              1.0
+            ],
+            "count": 27,
+            "mean_pred_prob": 0.9853,
+            "empirical_freq": 0.963
+          }
+        ]
+      },
+      "exact_split_conformal_pre_refit": {
+        "n": 351,
+        "mae": 0.03377,
+        "rmse": 0.0607,
+        "r2": 0.94003,
+        "cov_95": 0.96866,
+        "cov_80": 0.90313,
+        "mean_width_95": 0.19716,
+        "winkler_95": 0.34113,
+        "gaussian_nll": -1.64021,
+        "overload_base_rate": 0.09972,
+        "overload_mean_pred": 0.10008,
+        "overload_brier": 0.02531,
+        "overload_ece": 0.03078,
+        "reliability_bins": [
+          {
+            "bin": 0,
+            "range": [
+              0.0,
+              0.1
+            ],
+            "count": 307,
+            "mean_pred_prob": 0.0012,
+            "empirical_freq": 0.013
+          },
+          {
+            "bin": 1,
+            "range": [
+              0.1,
+              0.2
+            ],
+            "count": 3,
+            "mean_pred_prob": 0.1531,
+            "empirical_freq": 0.3333
+          },
+          {
+            "bin": 2,
+            "range": [
+              0.2,
+              0.3
+            ],
+            "count": 2,
+            "mean_pred_prob": 0.2147,
+            "empirical_freq": 0.0
+          },
+          {
+            "bin": 3,
+            "range": [
+              0.3,
+              0.4
+            ],
+            "count": 4,
+            "mean_pred_prob": 0.3337,
+            "empirical_freq": 0.0
+          },
+          {
+            "bin": 4,
+            "range": [
+              0.4,
+              0.5
+            ],
+            "count": 0,
+            "mean_pred_prob": null,
+            "empirical_freq": null
+          },
+          {
+            "bin": 5,
+            "range": [
+              0.5,
+              0.6
+            ],
+            "count": 1,
+            "mean_pred_prob": 0.5604,
+            "empirical_freq": 1.0
+          },
+          {
+            "bin": 6,
+            "range": [
+              0.6,
+              0.7
+            ],
+            "count": 2,
+            "mean_pred_prob": 0.6475,
+            "empirical_freq": 0.0
+          },
+          {
+            "bin": 7,
+            "range": [
+              0.7,
+              0.8
+            ],
+            "count": 3,
+            "mean_pred_prob": 0.7619,
+            "empirical_freq": 1.0
+          },
+          {
+            "bin": 8,
+            "range": [
+              0.8,
+              0.9
+            ],
+            "count": 2,
+            "mean_pred_prob": 0.8476,
+            "empirical_freq": 0.5
+          },
+          {
+            "bin": 9,
+            "range": [
+              0.9,
+              1.0
+            ],
+            "count": 27,
+            "mean_pred_prob": 0.9893,
+            "empirical_freq": 0.9259
+          }
+        ]
+      }
+    }
+  },
+  "saved_v3_under_distribution_shifts": {
+    "uniform_fresh": {
+      "n_players": 30,
+      "n_eval": 390,
+      "skill_pearson_r": 0.9229,
+      "skill_spearman_rho": 0.9301,
+      "uncertainty_saved_v3": {
+        "n": 390,
+        "mae": 0.04429,
+        "rmse": 0.07675,
+        "r2": 0.91758,
+        "cov_95": 0.97949,
+        "cov_80": 0.95128,
+        "mean_width_95": 0.29617,
+        "winkler_95": 0.36097,
+        "gaussian_nll": -1.55216,
+        "overload_base_rate": 0.13077,
+        "overload_mean_pred": 0.12429,
+        "overload_brier": 0.04047,
+        "overload_ece": 0.02806,
+        "reliability_bins": [
+          {
+            "bin": 0,
+            "range": [
+              0.0,
+              0.1
+            ],
+            "count": 315,
+            "mean_pred_prob": 0.0039,
+            "empirical_freq": 0.0032
+          },
+          {
+            "bin": 1,
+            "range": [
+              0.1,
+              0.2
+            ],
+            "count": 8,
+            "mean_pred_prob": 0.1376,
+            "empirical_freq": 0.25
+          },
+          {
+            "bin": 2,
+            "range": [
+              0.2,
+              0.3
+            ],
+            "count": 11,
+            "mean_pred_prob": 0.2488,
+            "empirical_freq": 0.2727
+          },
+          {
+            "bin": 3,
+            "range": [
+              0.3,
+              0.4
+            ],
+            "count": 6,
+            "mean_pred_prob": 0.3358,
+            "empirical_freq": 0.8333
+          },
+          {
+            "bin": 4,
+            "range": [
+              0.4,
+              0.5
+            ],
+            "count": 6,
+            "mean_pred_prob": 0.458,
+            "empirical_freq": 0.5
+          },
+          {
+            "bin": 5,
+            "range": [
+              0.5,
+              0.6
+            ],
+            "count": 4,
+            "mean_pred_prob": 0.5816,
+            "empirical_freq": 1.0
+          },
+          {
+            "bin": 6,
+            "range": [
+              0.6,
+              0.7
+            ],
+            "count": 2,
+            "mean_pred_prob": 0.6694,
+            "empirical_freq": 1.0
+          },
+          {
+            "bin": 7,
+            "range": [
+              0.7,
+              0.8
+            ],
+            "count": 7,
+            "mean_pred_prob": 0.7449,
+            "empirical_freq": 0.7143
+          },
+          {
+            "bin": 8,
+            "range": [
+              0.8,
+              0.9
+            ],
+            "count": 6,
+            "mean_pred_prob": 0.8354,
+            "empirical_freq": 0.8333
+          },
+          {
+            "bin": 9,
+            "range": [
+              0.9,
+              1.0
+            ],
+            "count": 25,
+            "mean_pred_prob": 0.9904,
+            "empirical_freq": 0.84
+          }
+        ]
+      }
+    },
+    "skewed_low": {
+      "n_players": 30,
+      "n_eval": 390,
+      "skill_pearson_r": 0.5074,
+      "skill_spearman_rho": 0.5155,
+      "uncertainty_saved_v3": {
+        "n": 390,
+        "mae": 0.04292,
+        "rmse": 0.07271,
+        "r2": 0.93979,
+        "cov_95": 0.98205,
+        "cov_80": 0.93846,
+        "mean_width_95": 0.31368,
+        "winkler_95": 0.35903,
+        "gaussian_nll": -1.51929,
+        "overload_base_rate": 0.20256,
+        "overload_mean_pred": 0.21668,
+        "overload_brier": 0.03933,
+        "overload_ece": 0.023,
+        "reliability_bins": [
+          {
+            "bin": 0,
+            "range": [
+              0.0,
+              0.1
+            ],
+            "count": 275,
+            "mean_pred_prob": 0.003,
+            "empirical_freq": 0.0
+          },
+          {
+            "bin": 1,
+            "range": [
+              0.1,
+              0.2
+            ],
+            "count": 12,
+            "mean_pred_prob": 0.1613,
+            "empirical_freq": 0.1667
+          },
+          {
+            "bin": 2,
+            "range": [
+              0.2,
+              0.3
+            ],
+            "count": 9,
+            "mean_pred_prob": 0.2507,
+            "empirical_freq": 0.3333
+          },
+          {
+            "bin": 3,
+            "range": [
+              0.3,
+              0.4
+            ],
+            "count": 5,
+            "mean_pred_prob": 0.3495,
+            "empirical_freq": 0.2
+          },
+          {
+            "bin": 4,
+            "range": [
+              0.4,
+              0.5
+            ],
+            "count": 5,
+            "mean_pred_prob": 0.4586,
+            "empirical_freq": 0.4
+          },
+          {
+            "bin": 5,
+            "range": [
+              0.5,
+              0.6
+            ],
+            "count": 5,
+            "mean_pred_prob": 0.5582,
+            "empirical_freq": 0.4
+          },
+          {
+            "bin": 6,
+            "range": [
+              0.6,
+              0.7
+            ],
+            "count": 8,
+            "mean_pred_prob": 0.6547,
+            "empirical_freq": 0.625
+          },
+          {
+            "bin": 7,
+            "range": [
+              0.7,
+              0.8
+            ],
+            "count": 8,
+            "mean_pred_prob": 0.7532,
+            "empirical_freq": 0.75
+          },
+          {
+            "bin": 8,
+            "range": [
+              0.8,
+              0.9
+            ],
+            "count": 7,
+            "mean_pred_prob": 0.8681,
+            "empirical_freq": 1.0
+          },
+          {
+            "bin": 9,
+            "range": [
+              0.9,
+              1.0
+            ],
+            "count": 56,
+            "mean_pred_prob": 0.9878,
+            "empirical_freq": 0.9107
+          }
+        ]
+      }
+    },
+    "bimodal": {
+      "n_players": 30,
+      "n_eval": 390,
+      "skill_pearson_r": 0.9554,
+      "skill_spearman_rho": 0.9284,
+      "uncertainty_saved_v3": {
+        "n": 390,
+        "mae": 0.03616,
+        "rmse": 0.06271,
+        "r2": 0.94706,
+        "cov_95": 0.98974,
+        "cov_80": 0.95128,
+        "mean_width_95": 0.2774,
+        "winkler_95": 0.33177,
+        "gaussian_nll": -1.59736,
+        "overload_base_rate": 0.1359,
+        "overload_mean_pred": 0.13767,
+        "overload_brier": 0.02303,
+        "overload_ece": 0.01127,
+        "reliability_bins": [
+          {
+            "bin": 0,
+            "range": [
+              0.0,
+              0.1
+            ],
+            "count": 318,
+            "mean_pred_prob": 0.003,
+            "empirical_freq": 0.0063
+          },
+          {
+            "bin": 1,
+            "range": [
+              0.1,
+              0.2
+            ],
+            "count": 5,
+            "mean_pred_prob": 0.1553,
+            "empirical_freq": 0.0
+          },
+          {
+            "bin": 2,
+            "range": [
+              0.2,
+              0.3
+            ],
+            "count": 5,
+            "mean_pred_prob": 0.2526,
+            "empirical_freq": 0.2
+          },
+          {
+            "bin": 3,
+            "range": [
+              0.3,
+              0.4
+            ],
+            "count": 6,
+            "mean_pred_prob": 0.3386,
+            "empirical_freq": 0.3333
+          },
+          {
+            "bin": 4,
+            "range": [
+              0.4,
+              0.5
+            ],
+            "count": 5,
+            "mean_pred_prob": 0.4615,
+            "empirical_freq": 0.4
+          },
+          {
+            "bin": 5,
+            "range": [
+              0.5,
+              0.6
+            ],
+            "count": 2,
+            "mean_pred_prob": 0.5161,
+            "empirical_freq": 0.5
+          },
+          {
+            "bin": 6,
+            "range": [
+              0.6,
+              0.7
+            ],
+            "count": 4,
+            "mean_pred_prob": 0.618,
+            "empirical_freq": 0.5
+          },
+          {
+            "bin": 7,
+            "range": [
+              0.7,
+              0.8
+            ],
+            "count": 4,
+            "mean_pred_prob": 0.7208,
+            "empirical_freq": 0.75
+          },
+          {
+            "bin": 8,
+            "range": [
+              0.8,
+              0.9
+            ],
+            "count": 5,
+            "mean_pred_prob": 0.8642,
+            "empirical_freq": 1.0
+          },
+          {
+            "bin": 9,
+            "range": [
+              0.9,
+              1.0
+            ],
+            "count": 36,
+            "mean_pred_prob": 0.9906,
+            "empirical_freq": 0.9722
+          }
+        ]
+      }
+    },
+    "high_noise_shift": {
+      "n_players": 30,
+      "n_eval": 390,
+      "skill_pearson_r": 0.9016,
+      "skill_spearman_rho": 0.9253,
+      "uncertainty_saved_v3": {
+        "n": 390,
+        "mae": 0.04921,
+        "rmse": 0.08762,
+        "r2": 0.89387,
+        "cov_95": 0.96923,
+        "cov_80": 0.92051,
+        "mean_width_95": 0.28408,
+        "winkler_95": 0.44643,
+        "gaussian_nll": -1.39659,
+        "overload_base_rate": 0.12821,
+        "overload_mean_pred": 0.10943,
+        "overload_brier": 0.03564,
+        "overload_ece": 0.02983,
+        "reliability_bins": [
+          {
+            "bin": 0,
+            "range": [
+              0.0,
+              0.1
+            ],
+            "count": 324,
+            "mean_pred_prob": 0.0028,
+            "empirical_freq": 0.0154
+          },
+          {
+            "bin": 1,
+            "range": [
+              0.1,
+              0.2
+            ],
+            "count": 9,
+            "mean_pred_prob": 0.1374,
+            "empirical_freq": 0.1111
+          },
+          {
+            "bin": 2,
+            "range": [
+              0.2,
+              0.3
+            ],
+            "count": 5,
+            "mean_pred_prob": 0.2405,
+            "empirical_freq": 0.2
+          },
+          {
+            "bin": 3,
+            "range": [
+              0.3,
+              0.4
+            ],
+            "count": 4,
+            "mean_pred_prob": 0.3494,
+            "empirical_freq": 0.5
+          },
+          {
+            "bin": 4,
+            "range": [
+              0.4,
+              0.5
+            ],
+            "count": 6,
+            "mean_pred_prob": 0.4603,
+            "empirical_freq": 0.6667
+          },
+          {
+            "bin": 5,
+            "range": [
+              0.5,
+              0.6
+            ],
+            "count": 7,
+            "mean_pred_prob": 0.5406,
+            "empirical_freq": 0.8571
+          },
+          {
+            "bin": 6,
+            "range": [
+              0.6,
+              0.7
+            ],
+            "count": 4,
+            "mean_pred_prob": 0.6439,
+            "empirical_freq": 0.75
+          },
+          {
+            "bin": 7,
+            "range": [
+              0.7,
+              0.8
+            ],
+            "count": 5,
+            "mean_pred_prob": 0.7402,
+            "empirical_freq": 0.8
+          },
+          {
+            "bin": 8,
+            "range": [
+              0.8,
+              0.9
+            ],
+            "count": 4,
+            "mean_pred_prob": 0.8501,
+            "empirical_freq": 1.0
+          },
+          {
+            "bin": 9,
+            "range": [
+              0.9,
+              1.0
+            ],
+            "count": 22,
+            "mean_pred_prob": 0.9871,
+            "empirical_freq": 0.9091
+          }
+        ]
+      }
+    }
+  },
+  "anchor_mode_under_skewed_cohort": {
+    "rank_uniform": {
+      "seed": 990,
+      "n_players": 60,
+      "split_counts": {
+        "train_players": 34,
+        "val_players": 12,
+        "test_players": 14,
+        "val_eval_n": 156,
+        "test_eval_n": 182
+      },
+      "init_mode": "strain_rank",
+      "anchor_mode": "rank_uniform",
+      "em_trace": [
+        {
+          "iteration": 1,
+          "mean_theta_delta": 0.05257,
+          "audit_pearson_r": 0.8681,
+          "audit_spearman_rho": 0.8652,
+          "audit_theta_mae": 0.1982
+        },
+        {
+          "iteration": 2,
+          "mean_theta_delta": 0.01319,
+          "audit_pearson_r": 0.8451,
+          "audit_spearman_rho": 0.8383,
+          "audit_theta_mae": 0.1982
+        },
+        {
+          "iteration": 3,
+          "mean_theta_delta": 0.01451,
+          "audit_pearson_r": 0.8719,
+          "audit_spearman_rho": 0.8686,
+          "audit_theta_mae": 0.1982
+        },
+        {
+          "iteration": 4,
+          "mean_theta_delta": 0.01715,
+          "audit_pearson_r": 0.8666,
+          "audit_spearman_rho": 0.8668,
+          "audit_theta_mae": 0.197
+        },
+        {
+          "iteration": 5,
+          "mean_theta_delta": 0.01451,
+          "audit_pearson_r": 0.864,
+          "audit_spearman_rho": 0.86,
+          "audit_theta_mae": 0.1976
+        },
+        {
+          "iteration": 6,
+          "mean_theta_delta": 0.00923,
+          "audit_pearson_r": 0.8601,
+          "audit_spearman_rho": 0.8533,
+          "audit_theta_mae": 0.197
+        },
+        {
+          "iteration": 7,
+          "mean_theta_delta": 0.01583,
+          "audit_pearson_r": 0.8623,
+          "audit_spearman_rho": 0.86,
+          "audit_theta_mae": 0.1988
+        },
+        {
+          "iteration": 8,
+          "mean_theta_delta": 0.01187,
+          "audit_pearson_r": 0.8729,
+          "audit_spearman_rho": 0.8744,
+          "audit_theta_mae": 0.197
+        }
+      ],
+      "cal_stats": {
+        "rf_scale": 0.66,
+        "obs_noise_sigma": 0.035,
+        "raw_rf_val_cov": 0.9295,
+        "heuristic_val_cov": 0.9615,
+        "exact_split_conformal_q95_factor": 1.64255
+      },
+      "test_skill_recovery": {
+        "pearson_r": 0.8752,
+        "spearman_rho": 0.9165,
+        "theta_mae": 0.1628
+      },
+      "test_uncertainty": {
+        "raw_rf_uncalibrated": {
+          "n": 182,
+          "mae": 0.03411,
+          "rmse": 0.05787,
+          "r2": 0.96161,
+          "cov_95": 0.92857,
+          "cov_80": 0.76374,
+          "mean_width_95": 0.15519,
+          "winkler_95": 0.24422,
+          "gaussian_nll": -1.92235,
+          "overload_base_rate": 0.20879,
+          "overload_mean_pred": 0.21345,
+          "overload_brier": 0.02071,
+          "overload_ece": 0.01993,
+          "reliability_bins": [
+            {
+              "bin": 0,
+              "range": [
+                0.0,
+                0.1
+              ],
+              "count": 137,
+              "mean_pred_prob": 0.003,
+              "empirical_freq": 0.0073
+            },
+            {
+              "bin": 1,
+              "range": [
+                0.1,
+                0.2
+              ],
+              "count": 2,
+              "mean_pred_prob": 0.1057,
+              "empirical_freq": 0.0
+            },
+            {
+              "bin": 2,
+              "range": [
+                0.2,
+                0.3
+              ],
+              "count": 0,
+              "mean_pred_prob": null,
+              "empirical_freq": null
+            },
+            {
+              "bin": 3,
+              "range": [
+                0.3,
+                0.4
+              ],
+              "count": 0,
+              "mean_pred_prob": null,
+              "empirical_freq": null
+            },
+            {
+              "bin": 4,
+              "range": [
+                0.4,
+                0.5
+              ],
+              "count": 3,
+              "mean_pred_prob": 0.4052,
+              "empirical_freq": 0.0
+            },
+            {
+              "bin": 5,
+              "range": [
+                0.5,
+                0.6
+              ],
+              "count": 2,
+              "mean_pred_prob": 0.5703,
+              "empirical_freq": 0.5
+            },
+            {
+              "bin": 6,
+              "range": [
+                0.6,
+                0.7
+              ],
+              "count": 5,
+              "mean_pred_prob": 0.6385,
+              "empirical_freq": 0.8
+            },
+            {
+              "bin": 7,
+              "range": [
+                0.7,
+                0.8
+              ],
+              "count": 0,
+              "mean_pred_prob": null,
+              "empirical_freq": null
+            },
+            {
+              "bin": 8,
+              "range": [
+                0.8,
+                0.9
+              ],
+              "count": 0,
+              "mean_pred_prob": null,
+              "empirical_freq": null
+            },
+            {
+              "bin": 9,
+              "range": [
+                0.9,
+                1.0
+              ],
+              "count": 33,
+              "mean_pred_prob": 0.99,
+              "empirical_freq": 0.9697
+            }
+          ]
+        },
+        "heuristic_calibrated_pre_refit": {
+          "n": 182,
+          "mae": 0.03411,
+          "rmse": 0.05787,
+          "r2": 0.96161,
+          "cov_95": 0.96703,
+          "cov_80": 0.83516,
+          "mean_width_95": 0.18072,
+          "winkler_95": 0.2613,
+          "gaussian_nll": -1.75517,
+          "overload_base_rate": 0.20879,
+          "overload_mean_pred": 0.21374,
+          "overload_brier": 0.02025,
+          "overload_ece": 0.02354,
+          "reliability_bins": [
+            {
+              "bin": 0,
+              "range": [
+                0.0,
+                0.1
+              ],
+              "count": 139,
+              "mean_pred_prob": 0.0017,
+              "empirical_freq": 0.0072
+            },
+            {
+              "bin": 1,
+              "range": [
+                0.1,
+                0.2
+              ],
+              "count": 0,
+              "mean_pred_prob": null,
+              "empirical_freq": null
+            },
+            {
+              "bin": 2,
+              "range": [
+                0.2,
+                0.3
+              ],
+              "count": 0,
+              "mean_pred_prob": null,
+              "empirical_freq": null
+            },
+            {
+              "bin": 3,
+              "range": [
+                0.3,
+                0.4
+              ],
+              "count": 3,
+              "mean_pred_prob": 0.3697,
+              "empirical_freq": 0.0
+            },
+            {
+              "bin": 4,
+              "range": [
+                0.4,
+                0.5
+              ],
+              "count": 0,
+              "mean_pred_prob": null,
+              "empirical_freq": null
+            },
+            {
+              "bin": 5,
+              "range": [
+                0.5,
+                0.6
+              ],
+              "count": 1,
+              "mean_pred_prob": 0.5858,
+              "empirical_freq": 1.0
+            },
+            {
+              "bin": 6,
+              "range": [
+                0.6,
+                0.7
+              ],
+              "count": 4,
+              "mean_pred_prob": 0.6468,
+              "empirical_freq": 0.5
+            },
+            {
+              "bin": 7,
+              "range": [
+                0.7,
+                0.8
+              ],
+              "count": 2,
+              "mean_pred_prob": 0.7395,
+              "empirical_freq": 1.0
+            },
+            {
+              "bin": 8,
+              "range": [
+                0.8,
+                0.9
+              ],
+              "count": 0,
+              "mean_pred_prob": null,
+              "empirical_freq": null
+            },
+            {
+              "bin": 9,
+              "range": [
+                0.9,
+                1.0
+              ],
+              "count": 33,
+              "mean_pred_prob": 0.9968,
+              "empirical_freq": 0.9697
+            }
+          ]
+        },
+        "heuristic_calibrated_post_refit": {
+          "n": 182,
+          "mae": 0.03164,
+          "rmse": 0.05113,
+          "r2": 0.97003,
+          "cov_95": 0.96703,
+          "cov_80": 0.87363,
+          "mean_width_95": 0.17844,
+          "winkler_95": 0.2302,
+          "gaussian_nll": -1.85443,
+          "overload_base_rate": 0.20879,
+          "overload_mean_pred": 0.21718,
+          "overload_brier": 0.01783,
+          "overload_ece": 0.01971,
+          "reliability_bins": [
+            {
+              "bin": 0,
+              "range": [
+                0.0,
+                0.1
+              ],
+              "count": 138,
+              "mean_pred_prob": 0.0007,
+              "empirical_freq": 0.0
+            },
+            {
+              "bin": 1,
+              "range": [
+                0.1,
+                0.2
+              ],
+              "count": 1,
+              "mean_pred_prob": 0.1079,
+              "empirical_freq": 1.0
+            },
+            {
+              "bin": 2,
+              "range": [
+                0.2,
+                0.3
+              ],
+              "count": 1,
+              "mean_pred_prob": 0.2106,
+              "empirical_freq": 0.0
+            },
+            {
+              "bin": 3,
+              "range": [
+                0.3,
+                0.4
+              ],
+              "count": 0,
+              "mean_pred_prob": null,
+              "empirical_freq": null
+            },
+            {
+              "bin": 4,
+              "range": [
+                0.4,
+                0.5
+              ],
+              "count": 2,
+              "mean_pred_prob": 0.4506,
+              "empirical_freq": 0.0
+            },
+            {
+              "bin": 5,
+              "range": [
+                0.5,
+                0.6
+              ],
+              "count": 0,
+              "mean_pred_prob": null,
+              "empirical_freq": null
+            },
+            {
+              "bin": 6,
+              "range": [
+                0.6,
+                0.7
+              ],
+              "count": 2,
+              "mean_pred_prob": 0.653,
+              "empirical_freq": 0.5
+            },
+            {
+              "bin": 7,
+              "range": [
+                0.7,
+                0.8
+              ],
+              "count": 2,
+              "mean_pred_prob": 0.7953,
+              "empirical_freq": 0.5
+            },
+            {
+              "bin": 8,
+              "range": [
+                0.8,
+                0.9
+              ],
+              "count": 4,
+              "mean_pred_prob": 0.8625,
+              "empirical_freq": 0.75
+            },
+            {
+              "bin": 9,
+              "range": [
+                0.9,
+                1.0
+              ],
+              "count": 32,
+              "mean_pred_prob": 0.9957,
+              "empirical_freq": 1.0
+            }
+          ]
+        },
+        "exact_split_conformal_pre_refit": {
+          "n": 182,
+          "mae": 0.03411,
+          "rmse": 0.05787,
+          "r2": 0.96161,
+          "cov_95": 0.96703,
+          "cov_80": 0.85165,
+          "mean_width_95": 0.18515,
+          "winkler_95": 0.25075,
+          "gaussian_nll": -1.81017,
+          "overload_base_rate": 0.20879,
+          "overload_mean_pred": 0.21352,
+          "overload_brier": 0.02051,
+          "overload_ece": 0.01853,
+          "reliability_bins": [
+            {
+              "bin": 0,
+              "range": [
+                0.0,
+                0.1
+              ],
+              "count": 139,
+              "mean_pred_prob": 0.0032,
+              "empirical_freq": 0.0072
+            },
+            {
+              "bin": 1,
+              "range": [
+                0.1,
+                0.2
+              ],
+              "count": 0,
+              "mean_pred_prob": null,
+              "empirical_freq": null
+            },
+            {
+              "bin": 2,
+              "range": [
+                0.2,
+                0.3
+              ],
+              "count": 0,
+              "mean_pred_prob": null,
+              "empirical_freq": null
+            },
+            {
+              "bin": 3,
+              "range": [
+                0.3,
+                0.4
+              ],
+              "count": 3,
+              "mean_pred_prob": 0.3917,
+              "empirical_freq": 0.0
+            },
+            {
+              "bin": 4,
+              "range": [
+                0.4,
+                0.5
+              ],
+              "count": 0,
+              "mean_pred_prob": null,
+              "empirical_freq": null
+            },
+            {
+              "bin": 5,
+              "range": [
+                0.5,
+                0.6
+              ],
+              "count": 2,
+              "mean_pred_prob": 0.581,
+              "empirical_freq": 0.5
+            },
+            {
+              "bin": 6,
+              "range": [
+                0.6,
+                0.7
+              ],
+              "count": 3,
+              "mean_pred_prob": 0.6307,
+              "empirical_freq": 0.6667
+            },
+            {
+              "bin": 7,
+              "range": [
+                0.7,
+                0.8
+              ],
+              "count": 2,
+              "mean_pred_prob": 0.7009,
+              "empirical_freq": 1.0
+            },
+            {
+              "bin": 8,
+              "range": [
+                0.8,
+                0.9
+              ],
+              "count": 0,
+              "mean_pred_prob": null,
+              "empirical_freq": null
+            },
+            {
+              "bin": 9,
+              "range": [
+                0.9,
+                1.0
+              ],
+              "count": 33,
+              "mean_pred_prob": 0.9933,
+              "empirical_freq": 0.9697
+            }
+          ]
+        }
+      }
+    },
+    "mean_var_affine": {
+      "seed": 990,
+      "n_players": 60,
+      "split_counts": {
+        "train_players": 34,
+        "val_players": 12,
+        "test_players": 14,
+        "val_eval_n": 156,
+        "test_eval_n": 182
+      },
+      "init_mode": "strain_rank",
+      "anchor_mode": "mean_var_affine",
+      "em_trace": [
+        {
+          "iteration": 1,
+          "mean_theta_delta": 0.05605,
+          "audit_pearson_r": 0.8843,
+          "audit_spearman_rho": 0.8652,
+          "audit_theta_mae": 0.1966
+        },
+        {
+          "iteration": 2,
+          "mean_theta_delta": 0.01421,
+          "audit_pearson_r": 0.8748,
+          "audit_spearman_rho": 0.8399,
+          "audit_theta_mae": 0.1966
+        },
+        {
+          "iteration": 3,
+          "mean_theta_delta": 0.01063,
+          "audit_pearson_r": 0.8862,
+          "audit_spearman_rho": 0.86,
+          "audit_theta_mae": 0.197
+        },
+        {
+          "iteration": 4,
+          "mean_theta_delta": 0.00933,
+          "audit_pearson_r": 0.8881,
+          "audit_spearman_rho": 0.8689,
+          "audit_theta_mae": 0.197
+        },
+        {
+          "iteration": 5,
+          "mean_theta_delta": 0.00861,
+          "audit_pearson_r": 0.8864,
+          "audit_spearman_rho": 0.8677,
+          "audit_theta_mae": 0.1969
+        },
+        {
+          "iteration": 6,
+          "mean_theta_delta": 0.01074,
+          "audit_pearson_r": 0.8796,
+          "audit_spearman_rho": 0.8494,
+          "audit_theta_mae": 0.1966
+        },
+        {
+          "iteration": 7,
+          "mean_theta_delta": 0.0139,
+          "audit_pearson_r": 0.8825,
+          "audit_spearman_rho": 0.86,
+          "audit_theta_mae": 0.1969
+        },
+        {
+          "iteration": 8,
+          "mean_theta_delta": 0.01482,
+          "audit_pearson_r": 0.8916,
+          "audit_spearman_rho": 0.8747,
+          "audit_theta_mae": 0.1966
+        }
+      ],
+      "cal_stats": {
+        "rf_scale": 0.72,
+        "obs_noise_sigma": 0.035,
+        "raw_rf_val_cov": 0.9295,
+        "heuristic_val_cov": 0.9679,
+        "exact_split_conformal_q95_factor": 1.50718
+      },
+      "test_skill_recovery": {
+        "pearson_r": 0.8772,
+        "spearman_rho": 0.9165,
+        "theta_mae": 0.1522
+      },
+      "test_uncertainty": {
+        "raw_rf_uncalibrated": {
+          "n": 182,
+          "mae": 0.03483,
+          "rmse": 0.05729,
+          "r2": 0.96238,
+          "cov_95": 0.93407,
+          "cov_80": 0.76374,
+          "mean_width_95": 0.15745,
+          "winkler_95": 0.22048,
+          "gaussian_nll": -1.96561,
+          "overload_base_rate": 0.20879,
+          "overload_mean_pred": 0.217,
+          "overload_brier": 0.0197,
+          "overload_ece": 0.01783,
+          "reliability_bins": [
+            {
+              "bin": 0,
+              "range": [
+                0.0,
+                0.1
+              ],
+              "count": 134,
+              "mean_pred_prob": 0.003,
+              "empirical_freq": 0.0
+            },
+            {
+              "bin": 1,
+              "range": [
+                0.1,
+                0.2
+              ],
+              "count": 5,
+              "mean_pred_prob": 0.1199,
+              "empirical_freq": 0.2
+            },
+            {
+              "bin": 2,
+              "range": [
+                0.2,
+                0.3
+              ],
+              "count": 0,
+              "mean_pred_prob": null,
+              "empirical_freq": null
+            },
+            {
+              "bin": 3,
+              "range": [
+                0.3,
+                0.4
+              ],
+              "count": 2,
+              "mean_pred_prob": 0.3874,
+              "empirical_freq": 0.0
+            },
+            {
+              "bin": 4,
+              "range": [
+                0.4,
+                0.5
+              ],
+              "count": 1,
+              "mean_pred_prob": 0.4083,
+              "empirical_freq": 0.0
+            },
+            {
+              "bin": 5,
+              "range": [
+                0.5,
+                0.6
+              ],
+              "count": 0,
+              "mean_pred_prob": null,
+              "empirical_freq": null
+            },
+            {
+              "bin": 6,
+              "range": [
+                0.6,
+                0.7
+              ],
+              "count": 7,
+              "mean_pred_prob": 0.6465,
+              "empirical_freq": 0.7143
+            },
+            {
+              "bin": 7,
+              "range": [
+                0.7,
+                0.8
+              ],
+              "count": 0,
+              "mean_pred_prob": null,
+              "empirical_freq": null
+            },
+            {
+              "bin": 8,
+              "range": [
+                0.8,
+                0.9
+              ],
+              "count": 0,
+              "mean_pred_prob": null,
+              "empirical_freq": null
+            },
+            {
+              "bin": 9,
+              "range": [
+                0.9,
+                1.0
+              ],
+              "count": 33,
+              "mean_pred_prob": 0.9933,
+              "empirical_freq": 0.9697
+            }
+          ]
+        },
+        "heuristic_calibrated_pre_refit": {
+          "n": 182,
+          "mae": 0.03483,
+          "rmse": 0.05729,
+          "r2": 0.96238,
+          "cov_95": 0.97802,
+          "cov_80": 0.84615,
+          "mean_width_95": 0.18834,
+          "winkler_95": 0.24469,
+          "gaussian_nll": -1.79707,
+          "overload_base_rate": 0.20879,
+          "overload_mean_pred": 0.21632,
+          "overload_brier": 0.01962,
+          "overload_ece": 0.02163,
+          "reliability_bins": [
+            {
+              "bin": 0,
+              "range": [
+                0.0,
+                0.1
+              ],
+              "count": 139,
+              "mean_pred_prob": 0.004,
+              "empirical_freq": 0.0072
+            },
+            {
+              "bin": 1,
+              "range": [
+                0.1,
+                0.2
+              ],
+              "count": 0,
+              "mean_pred_prob": null,
+              "empirical_freq": null
+            },
+            {
+              "bin": 2,
+              "range": [
+                0.2,
+                0.3
+              ],
+              "count": 0,
+              "mean_pred_prob": null,
+              "empirical_freq": null
+            },
+            {
+              "bin": 3,
+              "range": [
+                0.3,
+                0.4
+              ],
+              "count": 3,
+              "mean_pred_prob": 0.3647,
+              "empirical_freq": 0.0
+            },
+            {
+              "bin": 4,
+              "range": [
+                0.4,
+                0.5
+              ],
+              "count": 0,
+              "mean_pred_prob": null,
+              "empirical_freq": null
+            },
+            {
+              "bin": 5,
+              "range": [
+                0.5,
+                0.6
+              ],
+              "count": 0,
+              "mean_pred_prob": null,
+              "empirical_freq": null
+            },
+            {
+              "bin": 6,
+              "range": [
+                0.6,
+                0.7
+              ],
+              "count": 4,
+              "mean_pred_prob": 0.6627,
+              "empirical_freq": 0.5
+            },
+            {
+              "bin": 7,
+              "range": [
+                0.7,
+                0.8
+              ],
+              "count": 3,
+              "mean_pred_prob": 0.7212,
+              "empirical_freq": 1.0
+            },
+            {
+              "bin": 8,
+              "range": [
+                0.8,
+                0.9
+              ],
+              "count": 0,
+              "mean_pred_prob": null,
+              "empirical_freq": null
+            },
+            {
+              "bin": 9,
+              "range": [
+                0.9,
+                1.0
+              ],
+              "count": 33,
+              "mean_pred_prob": 0.9972,
+              "empirical_freq": 0.9697
+            }
+          ]
+        },
+        "heuristic_calibrated_post_refit": {
+          "n": 182,
+          "mae": 0.03219,
+          "rmse": 0.05221,
+          "r2": 0.96875,
+          "cov_95": 0.96703,
+          "cov_80": 0.88462,
+          "mean_width_95": 0.18437,
+          "winkler_95": 0.22684,
+          "gaussian_nll": -1.84557,
+          "overload_base_rate": 0.20879,
+          "overload_mean_pred": 0.22007,
+          "overload_brier": 0.01914,
+          "overload_ece": 0.02248,
+          "reliability_bins": [
+            {
+              "bin": 0,
+              "range": [
+                0.0,
+                0.1
+              ],
+              "count": 138,
+              "mean_pred_prob": 0.0013,
+              "empirical_freq": 0.0
+            },
+            {
+              "bin": 1,
+              "range": [
+                0.1,
+                0.2
+              ],
+              "count": 1,
+              "mean_pred_prob": 0.1485,
+              "empirical_freq": 1.0
+            },
+            {
+              "bin": 2,
+              "range": [
+                0.2,
+                0.3
+              ],
+              "count": 0,
+              "mean_pred_prob": null,
+              "empirical_freq": null
+            },
+            {
+              "bin": 3,
+              "range": [
+                0.3,
+                0.4
+              ],
+              "count": 0,
+              "mean_pred_prob": null,
+              "empirical_freq": null
+            },
+            {
+              "bin": 4,
+              "range": [
+                0.4,
+                0.5
+              ],
+              "count": 2,
+              "mean_pred_prob": 0.4479,
+              "empirical_freq": 0.0
+            },
+            {
+              "bin": 5,
+              "range": [
+                0.5,
+                0.6
+              ],
+              "count": 1,
+              "mean_pred_prob": 0.5555,
+              "empirical_freq": 0.0
+            },
+            {
+              "bin": 6,
+              "range": [
+                0.6,
+                0.7
+              ],
+              "count": 2,
+              "mean_pred_prob": 0.6667,
+              "empirical_freq": 0.5
+            },
+            {
+              "bin": 7,
+              "range": [
+                0.7,
+                0.8
+              ],
+              "count": 2,
+              "mean_pred_prob": 0.7905,
+              "empirical_freq": 0.5
+            },
+            {
+              "bin": 8,
+              "range": [
+                0.8,
+                0.9
+              ],
+              "count": 3,
+              "mean_pred_prob": 0.8437,
+              "empirical_freq": 0.6667
+            },
+            {
+              "bin": 9,
+              "range": [
+                0.9,
+                1.0
+              ],
+              "count": 33,
+              "mean_pred_prob": 0.9949,
+              "empirical_freq": 1.0
+            }
+          ]
+        },
+        "exact_split_conformal_pre_refit": {
+          "n": 182,
+          "mae": 0.03483,
+          "rmse": 0.05729,
+          "r2": 0.96238,
+          "cov_95": 0.95604,
+          "cov_80": 0.81868,
+          "mean_width_95": 0.17148,
+          "winkler_95": 0.23122,
+          "gaussian_nll": -1.85737,
+          "overload_base_rate": 0.20879,
+          "overload_mean_pred": 0.21627,
+          "overload_brier": 0.01965,
+          "overload_ece": 0.0182,
+          "reliability_bins": [
+            {
+              "bin": 0,
+              "range": [
+                0.0,
+                0.1
+              ],
+              "count": 139,
+              "mean_pred_prob": 0.0042,
+              "empirical_freq": 0.0072
+            },
+            {
+              "bin": 1,
+              "range": [
+                0.1,
+                0.2
+              ],
+              "count": 0,
+              "mean_pred_prob": null,
+              "empirical_freq": null
+            },
+            {
+              "bin": 2,
+              "range": [
+                0.2,
+                0.3
+              ],
+              "count": 0,
+              "mean_pred_prob": null,
+              "empirical_freq": null
+            },
+            {
+              "bin": 3,
+              "range": [
+                0.3,
+                0.4
+              ],
+              "count": 3,
+              "mean_pred_prob": 0.3688,
+              "empirical_freq": 0.0
+            },
+            {
+              "bin": 4,
+              "range": [
+                0.4,
+                0.5
+              ],
+              "count": 0,
+              "mean_pred_prob": null,
+              "empirical_freq": null
+            },
+            {
+              "bin": 5,
+              "range": [
+                0.5,
+                0.6
+              ],
+              "count": 0,
+              "mean_pred_prob": null,
+              "empirical_freq": null
+            },
+            {
+              "bin": 6,
+              "range": [
+                0.6,
+                0.7
+              ],
+              "count": 5,
+              "mean_pred_prob": 0.6653,
+              "empirical_freq": 0.6
+            },
+            {
+              "bin": 7,
+              "range": [
+                0.7,
+                0.8
+              ],
+              "count": 2,
+              "mean_pred_prob": 0.722,
+              "empirical_freq": 1.0
+            },
+            {
+              "bin": 8,
+              "range": [
+                0.8,
+                0.9
+              ],
+              "count": 0,
+              "mean_pred_prob": null,
+              "empirical_freq": null
+            },
+            {
+              "bin": 9,
+              "range": [
+                0.9,
+                1.0
+              ],
+              "count": 33,
+              "mean_pred_prob": 0.9971,
+              "empirical_freq": 0.9697
+            }
+          ]
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,1789 @@
+{
+  "seeds": [
+    2000,
+    2049
+  ],
+  "n_seeds": 50,
+  "ablations": {
+    "full_adaptive_v04": {
+      "diff_mismatch": {
+        "mean": 0.20037,
+        "std": 0.01196,
+        "ci95": [
+          0.197,
+          0.2036
+        ],
+        "delta_vs_full": 0.0,
+        "delta_ci95": [
+          0.0,
+          0.0
+        ],
+        "wilcoxon_p_vs_full": null,
+        "hedges_g_vs_full": 0.0,
+        "cliffs_delta_vs_full": 0.0
+      },
+      "cold_mismatch": {
+        "mean": 0.22626,
+        "std": 0.01929,
+        "ci95": [
+          0.2212,
+          0.2316
+        ],
+        "delta_vs_full": 0.0,
+        "delta_ci95": [
+          0.0,
+          0.0
+        ],
+        "wilcoxon_p_vs_full": null,
+        "hedges_g_vs_full": 0.0,
+        "cliffs_delta_vs_full": 0.0
+      },
+      "steady_mismatch": {
+        "mean": 0.19639,
+        "std": 0.01386,
+        "ci95": [
+          0.1926,
+          0.2001
+        ],
+        "delta_vs_full": 0.0,
+        "delta_ci95": [
+          0.0,
+          0.0
+        ],
+        "wilcoxon_p_vs_full": null,
+        "hedges_g_vs_full": 0.0,
+        "cliffs_delta_vs_full": 0.0
+      },
+      "overload_violation": {
+        "mean": 0.03958,
+        "std": 0.01235,
+        "ci95": [
+          0.0362,
+          0.0429
+        ],
+        "delta_vs_full": 0.0,
+        "delta_ci95": [
+          0.0,
+          0.0
+        ],
+        "wilcoxon_p_vs_full": null,
+        "hedges_g_vs_full": 0.0,
+        "cliffs_delta_vs_full": 0.0
+      },
+      "flow_hit": {
+        "mean": 0.43125,
+        "std": 0.03451,
+        "ci95": [
+          0.4219,
+          0.4408
+        ],
+        "delta_vs_full": 0.0,
+        "delta_ci95": [
+          0.0,
+          0.0
+        ],
+        "wilcoxon_p_vs_full": null,
+        "hedges_g_vs_full": 0.0,
+        "cliffs_delta_vs_full": 0.0
+      },
+      "catastrophic": {
+        "mean": 0.33033,
+        "std": 0.03609,
+        "ci95": [
+          0.3207,
+          0.3401
+        ],
+        "delta_vs_full": 0.0,
+        "delta_ci95": [
+          0.0,
+          0.0
+        ],
+        "wilcoxon_p_vs_full": null,
+        "hedges_g_vs_full": 0.0,
+        "cliffs_delta_vs_full": 0.0
+      },
+      "unique_per_player": {
+        "mean": 10.57,
+        "std": 0.67676,
+        "ci95": [
+          10.385,
+          10.7625
+        ],
+        "delta_vs_full": 0.0,
+        "delta_ci95": [
+          0.0,
+          0.0
+        ],
+        "wilcoxon_p_vs_full": null,
+        "hedges_g_vs_full": 0.0,
+        "cliffs_delta_vs_full": 0.0
+      },
+      "fallback_rate": {
+        "mean": 0.0065,
+        "std": 0.00462,
+        "ci95": [
+          0.0052,
+          0.0078
+        ],
+        "delta_vs_full": 0.0,
+        "delta_ci95": [
+          0.0,
+          0.0
+        ],
+        "wilcoxon_p_vs_full": null,
+        "hedges_g_vs_full": 0.0,
+        "cliffs_delta_vs_full": 0.0
+      },
+      "h2_rate": {
+        "mean": 0.138,
+        "std": 0.00382,
+        "ci95": [
+          0.1369,
+          0.1391
+        ],
+        "delta_vs_full": 0.0,
+        "delta_ci95": [
+          0.0,
+          0.0
+        ],
+        "wilcoxon_p_vs_full": null,
+        "hedges_g_vs_full": 0.0,
+        "cliffs_delta_vs_full": 0.0
+      },
+      "skill_mae": {
+        "mean": 0.07109,
+        "std": 0.00418,
+        "ci95": [
+          0.0699,
+          0.0722
+        ],
+        "delta_vs_full": 0.0,
+        "delta_ci95": [
+          0.0,
+          0.0
+        ],
+        "wilcoxon_p_vs_full": null,
+        "hedges_g_vs_full": 0.0,
+        "cliffs_delta_vs_full": 0.0
+      },
+      "sat_proxy": {
+        "mean": 0.58705,
+        "std": 0.01572,
+        "ci95": [
+          0.5827,
+          0.5914
+        ],
+        "delta_vs_full": 0.0,
+        "delta_ci95": [
+          0.0,
+          0.0
+        ],
+        "wilcoxon_p_vs_full": null,
+        "hedges_g_vs_full": 0.0,
+        "cliffs_delta_vs_full": 0.0
+      }
+    },
+    "ablate_h2_lookahead_h1": {
+      "diff_mismatch": {
+        "mean": 0.20195,
+        "std": 0.01164,
+        "ci95": [
+          0.1987,
+          0.2051
+        ],
+        "delta_vs_full": 0.00157,
+        "delta_ci95": [
+          0.00082,
+          0.00236
+        ],
+        "wilcoxon_p_vs_full": 0.000469,
+        "hedges_g_vs_full": 0.5467,
+        "cliffs_delta_vs_full": 0.064
+      },
+      "cold_mismatch": {
+        "mean": 0.23953,
+        "std": 0.02279,
+        "ci95": [
+          0.2333,
+          0.2458
+        ],
+        "delta_vs_full": 0.01327,
+        "delta_ci95": [
+          0.01084,
+          0.01583
+        ],
+        "wilcoxon_p_vs_full": 0.0,
+        "hedges_g_vs_full": 1.4046,
+        "cliffs_delta_vs_full": 0.4104
+      },
+      "steady_mismatch": {
+        "mean": 0.19616,
+        "std": 0.0132,
+        "ci95": [
+          0.1925,
+          0.1997
+        ],
+        "delta_vs_full": -0.00023,
+        "delta_ci95": [
+          -0.00101,
+          0.00055
+        ],
+        "wilcoxon_p_vs_full": 0.694746,
+        "hedges_g_vs_full": -0.0798,
+        "cliffs_delta_vs_full": -0.0192
+      },
+      "overload_violation": {
+        "mean": 0.03933,
+        "std": 0.01283,
+        "ci95": [
+          0.0358,
+          0.0429
+        ],
+        "delta_vs_full": -0.00025,
+        "delta_ci95": [
+          -0.002,
+          0.0015
+        ],
+        "wilcoxon_p_vs_full": 0.819148,
+        "hedges_g_vs_full": -0.037,
+        "cliffs_delta_vs_full": -0.0236
+      },
+      "flow_hit": {
+        "mean": 0.42483,
+        "std": 0.03218,
+        "ci95": [
+          0.4162,
+          0.4337
+        ],
+        "delta_vs_full": -0.00642,
+        "delta_ci95": [
+          -0.00992,
+          -0.00292
+        ],
+        "wilcoxon_p_vs_full": 0.001856,
+        "hedges_g_vs_full": -0.4934,
+        "cliffs_delta_vs_full": -0.1056
+      },
+      "catastrophic": {
+        "mean": 0.33133,
+        "std": 0.03531,
+        "ci95": [
+          0.3217,
+          0.3411
+        ],
+        "delta_vs_full": 0.001,
+        "delta_ci95": [
+          -0.00125,
+          0.00342
+        ],
+        "wilcoxon_p_vs_full": 0.436107,
+        "hedges_g_vs_full": 0.1122,
+        "cliffs_delta_vs_full": 0.0056
+      },
+      "unique_per_player": {
+        "mean": 10.6075,
+        "std": 0.62424,
+        "ci95": [
+          10.4375,
+          10.79
+        ],
+        "delta_vs_full": 0.0375,
+        "delta_ci95": [
+          -0.0525,
+          0.125
+        ],
+        "wilcoxon_p_vs_full": 0.361338,
+        "hedges_g_vs_full": 0.112,
+        "cliffs_delta_vs_full": 0.036
+      },
+      "fallback_rate": {
+        "mean": 0.00783,
+        "std": 0.00639,
+        "ci95": [
+          0.0061,
+          0.0097
+        ],
+        "delta_vs_full": 0.00133,
+        "delta_ci95": [
+          0.00017,
+          0.00258
+        ],
+        "wilcoxon_p_vs_full": 0.047803,
+        "hedges_g_vs_full": 0.2976,
+        "cliffs_delta_vs_full": 0.0792
+      },
+      "h2_rate": {
+        "mean": 0.0,
+        "std": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta_vs_full": -0.138,
+        "delta_ci95": [
+          -0.13908,
+          -0.13692
+        ],
+        "wilcoxon_p_vs_full": 0.0,
+        "hedges_g_vs_full": -35.5176,
+        "cliffs_delta_vs_full": -1.0
+      },
+      "skill_mae": {
+        "mean": 0.07277,
+        "std": 0.00453,
+        "ci95": [
+          0.0715,
+          0.074
+        ],
+        "delta_vs_full": 0.00168,
+        "delta_ci95": [
+          0.00075,
+          0.0026
+        ],
+        "wilcoxon_p_vs_full": 0.001105,
+        "hedges_g_vs_full": 0.4896,
+        "cliffs_delta_vs_full": 0.196
+      },
+      "sat_proxy": {
+        "mean": 0.58525,
+        "std": 0.01457,
+        "ci95": [
+          0.5813,
+          0.5893
+        ],
+        "delta_vs_full": -0.0018,
+        "delta_ci95": [
+          -0.00312,
+          -0.00054
+        ],
+        "wilcoxon_p_vs_full": 0.014891,
+        "hedges_g_vs_full": -0.3771,
+        "cliffs_delta_vs_full": -0.064
+      }
+    },
+    "ablate_adaptive_gating_always_h2": {
+      "diff_mismatch": {
+        "mean": 0.20045,
+        "std": 0.01194,
+        "ci95": [
+          0.197,
+          0.2037
+        ],
+        "delta_vs_full": 7e-05,
+        "delta_ci95": [
+          -0.00053,
+          0.00068
+        ],
+        "wilcoxon_p_vs_full": 0.752153,
+        "hedges_g_vs_full": 0.0326,
+        "cliffs_delta_vs_full": 0.0016
+      },
+      "cold_mismatch": {
+        "mean": 0.22626,
+        "std": 0.01929,
+        "ci95": [
+          0.2212,
+          0.2316
+        ],
+        "delta_vs_full": 0.0,
+        "delta_ci95": [
+          0.0,
+          0.0
+        ],
+        "wilcoxon_p_vs_full": 1.0,
+        "hedges_g_vs_full": 0.0,
+        "cliffs_delta_vs_full": 0.0
+      },
+      "steady_mismatch": {
+        "mean": 0.19648,
+        "std": 0.01374,
+        "ci95": [
+          0.1927,
+          0.2001
+        ],
+        "delta_vs_full": 8e-05,
+        "delta_ci95": [
+          -0.00062,
+          0.00079
+        ],
+        "wilcoxon_p_vs_full": 0.752153,
+        "hedges_g_vs_full": 0.0326,
+        "cliffs_delta_vs_full": 0.0
+      },
+      "overload_violation": {
+        "mean": 0.03933,
+        "std": 0.012,
+        "ci95": [
+          0.036,
+          0.0427
+        ],
+        "delta_vs_full": -0.00025,
+        "delta_ci95": [
+          -0.00217,
+          0.00167
+        ],
+        "wilcoxon_p_vs_full": 0.904845,
+        "hedges_g_vs_full": -0.0353,
+        "cliffs_delta_vs_full": -0.0108
+      },
+      "flow_hit": {
+        "mean": 0.43075,
+        "std": 0.03289,
+        "ci95": [
+          0.422,
+          0.44
+        ],
+        "delta_vs_full": -0.0005,
+        "delta_ci95": [
+          -0.00358,
+          0.00267
+        ],
+        "wilcoxon_p_vs_full": 0.431292,
+        "hedges_g_vs_full": -0.0431,
+        "cliffs_delta_vs_full": -0.006
+      },
+      "catastrophic": {
+        "mean": 0.33117,
+        "std": 0.03534,
+        "ci95": [
+          0.3215,
+          0.3406
+        ],
+        "delta_vs_full": 0.00083,
+        "delta_ci95": [
+          -0.00125,
+          0.00283
+        ],
+        "wilcoxon_p_vs_full": 0.306152,
+        "hedges_g_vs_full": 0.1089,
+        "cliffs_delta_vs_full": 0.004
+      },
+      "unique_per_player": {
+        "mean": 10.525,
+        "std": 0.66768,
+        "ci95": [
+          10.33,
+          10.7175
+        ],
+        "delta_vs_full": -0.045,
+        "delta_ci95": [
+          -0.12006,
+          0.025
+        ],
+        "wilcoxon_p_vs_full": 0.226323,
+        "hedges_g_vs_full": -0.1616,
+        "cliffs_delta_vs_full": -0.0296
+      },
+      "fallback_rate": {
+        "mean": 0.00683,
+        "std": 0.00489,
+        "ci95": [
+          0.0054,
+          0.0082
+        ],
+        "delta_vs_full": 0.00033,
+        "delta_ci95": [
+          8e-05,
+          0.00067
+        ],
+        "wilcoxon_p_vs_full": 0.0455,
+        "hedges_g_vs_full": 0.2873,
+        "cliffs_delta_vs_full": 0.032
+      },
+      "h2_rate": {
+        "mean": 0.99992,
+        "std": 0.00059,
+        "ci95": [
+          0.9997,
+          1.0
+        ],
+        "delta_vs_full": 0.86192,
+        "delta_ci95": [
+          0.86083,
+          0.863
+        ],
+        "wilcoxon_p_vs_full": 0.0,
+        "hedges_g_vs_full": 214.8197,
+        "cliffs_delta_vs_full": 1.0
+      },
+      "skill_mae": {
+        "mean": 0.06996,
+        "std": 0.0047,
+        "ci95": [
+          0.0687,
+          0.0712
+        ],
+        "delta_vs_full": -0.00113,
+        "delta_ci95": [
+          -0.00193,
+          -0.00029
+        ],
+        "wilcoxon_p_vs_full": 0.006325,
+        "hedges_g_vs_full": -0.3783,
+        "cliffs_delta_vs_full": -0.1456
+      },
+      "sat_proxy": {
+        "mean": 0.58678,
+        "std": 0.01516,
+        "ci95": [
+          0.5826,
+          0.5911
+        ],
+        "delta_vs_full": -0.00027,
+        "delta_ci95": [
+          -0.00144,
+          0.00094
+        ],
+        "wilcoxon_p_vs_full": 0.490326,
+        "hedges_g_vs_full": -0.0613,
+        "cliffs_delta_vs_full": 0.0072
+      }
+    },
+    "ablate_em_irt_heuristic": {
+      "diff_mismatch": {
+        "mean": 0.21422,
+        "std": 0.0111,
+        "ci95": [
+          0.2112,
+          0.2171
+        ],
+        "delta_vs_full": 0.01385,
+        "delta_ci95": [
+          0.01211,
+          0.01563
+        ],
+        "wilcoxon_p_vs_full": 0.0,
+        "hedges_g_vs_full": 2.0754,
+        "cliffs_delta_vs_full": 0.604
+      },
+      "cold_mismatch": {
+        "mean": 0.22803,
+        "std": 0.01866,
+        "ci95": [
+          0.2231,
+          0.2333
+        ],
+        "delta_vs_full": 0.00178,
+        "delta_ci95": [
+          -0.00224,
+          0.00587
+        ],
+        "wilcoxon_p_vs_full": 0.496389,
+        "hedges_g_vs_full": 0.1197,
+        "cliffs_delta_vs_full": 0.0672
+      },
+      "steady_mismatch": {
+        "mean": 0.2121,
+        "std": 0.01295,
+        "ci95": [
+          0.2085,
+          0.2155
+        ],
+        "delta_vs_full": 0.0157,
+        "delta_ci95": [
+          0.01367,
+          0.01773
+        ],
+        "wilcoxon_p_vs_full": 0.0,
+        "hedges_g_vs_full": 2.077,
+        "cliffs_delta_vs_full": 0.5872
+      },
+      "overload_violation": {
+        "mean": 0.08383,
+        "std": 0.01549,
+        "ci95": [
+          0.0796,
+          0.0878
+        ],
+        "delta_vs_full": 0.04425,
+        "delta_ci95": [
+          0.04066,
+          0.04775
+        ],
+        "wilcoxon_p_vs_full": 0.0,
+        "hedges_g_vs_full": 3.3546,
+        "cliffs_delta_vs_full": 0.9812
+      },
+      "flow_hit": {
+        "mean": 0.38358,
+        "std": 0.03266,
+        "ci95": [
+          0.3749,
+          0.3926
+        ],
+        "delta_vs_full": -0.04767,
+        "delta_ci95": [
+          -0.05308,
+          -0.04217
+        ],
+        "wilcoxon_p_vs_full": 0.0,
+        "hedges_g_vs_full": -2.3655,
+        "cliffs_delta_vs_full": -0.6804
+      },
+      "catastrophic": {
+        "mean": 0.33642,
+        "std": 0.03719,
+        "ci95": [
+          0.3262,
+          0.3462
+        ],
+        "delta_vs_full": 0.00608,
+        "delta_ci95": [
+          -0.00033,
+          0.012
+        ],
+        "wilcoxon_p_vs_full": 0.068957,
+        "hedges_g_vs_full": 0.262,
+        "cliffs_delta_vs_full": 0.11
+      },
+      "unique_per_player": {
+        "mean": 8.785,
+        "std": 0.84177,
+        "ci95": [
+          8.54,
+          9.0175
+        ],
+        "delta_vs_full": -1.785,
+        "delta_ci95": [
+          -1.9625,
+          -1.61
+        ],
+        "wilcoxon_p_vs_full": 0.0,
+        "hedges_g_vs_full": -2.7309,
+        "cliffs_delta_vs_full": -0.9148
+      },
+      "fallback_rate": {
+        "mean": 0.0,
+        "std": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta_vs_full": -0.0065,
+        "delta_ci95": [
+          -0.00775,
+          -0.00517
+        ],
+        "wilcoxon_p_vs_full": 0.0,
+        "hedges_g_vs_full": -1.3839,
+        "cliffs_delta_vs_full": -0.84
+      },
+      "h2_rate": {
+        "mean": 0.13925,
+        "std": 0.00413,
+        "ci95": [
+          0.1381,
+          0.1404
+        ],
+        "delta_vs_full": 0.00125,
+        "delta_ci95": [
+          -0.00033,
+          0.00283
+        ],
+        "wilcoxon_p_vs_full": 0.160657,
+        "hedges_g_vs_full": 0.2126,
+        "cliffs_delta_vs_full": 0.1712
+      },
+      "skill_mae": {
+        "mean": 0.16651,
+        "std": 0.01007,
+        "ci95": [
+          0.1638,
+          0.1694
+        ],
+        "delta_vs_full": 0.09542,
+        "delta_ci95": [
+          0.09246,
+          0.09847
+        ],
+        "wilcoxon_p_vs_full": 0.0,
+        "hedges_g_vs_full": 8.6005,
+        "cliffs_delta_vs_full": 1.0
+      },
+      "sat_proxy": {
+        "mean": 0.55441,
+        "std": 0.01375,
+        "ci95": [
+          0.5507,
+          0.5582
+        ],
+        "delta_vs_full": -0.03263,
+        "delta_ci95": [
+          -0.03575,
+          -0.02944
+        ],
+        "wilcoxon_p_vs_full": 0.0,
+        "hedges_g_vs_full": -2.8001,
+        "cliffs_delta_vs_full": -0.8872
+      }
+    },
+    "ablate_regime_switching": {
+      "diff_mismatch": {
+        "mean": 0.19913,
+        "std": 0.01224,
+        "ci95": [
+          0.1957,
+          0.2025
+        ],
+        "delta_vs_full": -0.00124,
+        "delta_ci95": [
+          -0.00228,
+          -0.00024
+        ],
+        "wilcoxon_p_vs_full": 0.051786,
+        "hedges_g_vs_full": -0.334,
+        "cliffs_delta_vs_full": -0.064
+      },
+      "cold_mismatch": {
+        "mean": 0.22678,
+        "std": 0.01959,
+        "ci95": [
+          0.2215,
+          0.2321
+        ],
+        "delta_vs_full": 0.00052,
+        "delta_ci95": [
+          -9e-05,
+          0.00108
+        ],
+        "wilcoxon_p_vs_full": 0.040901,
+        "hedges_g_vs_full": 0.2376,
+        "cliffs_delta_vs_full": 0.0232
+      },
+      "steady_mismatch": {
+        "mean": 0.19488,
+        "std": 0.01413,
+        "ci95": [
+          0.191,
+          0.1987
+        ],
+        "delta_vs_full": -0.00151,
+        "delta_ci95": [
+          -0.00272,
+          -0.00036
+        ],
+        "wilcoxon_p_vs_full": 0.037167,
+        "hedges_g_vs_full": -0.351,
+        "cliffs_delta_vs_full": -0.0512
+      },
+      "overload_violation": {
+        "mean": 0.03908,
+        "std": 0.01282,
+        "ci95": [
+          0.0356,
+          0.0427
+        ],
+        "delta_vs_full": -0.0005,
+        "delta_ci95": [
+          -0.00267,
+          0.0015
+        ],
+        "wilcoxon_p_vs_full": 0.804362,
+        "hedges_g_vs_full": -0.0668,
+        "cliffs_delta_vs_full": -0.0452
+      },
+      "flow_hit": {
+        "mean": 0.43708,
+        "std": 0.03472,
+        "ci95": [
+          0.4273,
+          0.4465
+        ],
+        "delta_vs_full": 0.00583,
+        "delta_ci95": [
+          0.00208,
+          0.00942
+        ],
+        "wilcoxon_p_vs_full": 0.002341,
+        "hedges_g_vs_full": 0.4394,
+        "cliffs_delta_vs_full": 0.1108
+      },
+      "catastrophic": {
+        "mean": 0.32783,
+        "std": 0.03649,
+        "ci95": [
+          0.3177,
+          0.3376
+        ],
+        "delta_vs_full": -0.0025,
+        "delta_ci95": [
+          -0.00533,
+          0.00025
+        ],
+        "wilcoxon_p_vs_full": 0.176401,
+        "hedges_g_vs_full": -0.2497,
+        "cliffs_delta_vs_full": -0.0212
+      },
+      "unique_per_player": {
+        "mean": 10.34,
+        "std": 0.65662,
+        "ci95": [
+          10.1625,
+          10.5325
+        ],
+        "delta_vs_full": -0.23,
+        "delta_ci95": [
+          -0.32,
+          -0.14
+        ],
+        "wilcoxon_p_vs_full": 2.9e-05,
+        "hedges_g_vs_full": -0.7035,
+        "cliffs_delta_vs_full": -0.218
+      },
+      "fallback_rate": {
+        "mean": 0.00725,
+        "std": 0.00588,
+        "ci95": [
+          0.0056,
+          0.0089
+        ],
+        "delta_vs_full": 0.00075,
+        "delta_ci95": [
+          8e-05,
+          0.00158
+        ],
+        "wilcoxon_p_vs_full": 0.111017,
+        "hedges_g_vs_full": 0.2682,
+        "cliffs_delta_vs_full": 0.0412
+      },
+      "h2_rate": {
+        "mean": 0.13325,
+        "std": 0.00059,
+        "ci95": [
+          0.1331,
+          0.1333
+        ],
+        "delta_vs_full": -0.00475,
+        "delta_ci95": [
+          -0.00583,
+          -0.00367
+        ],
+        "wilcoxon_p_vs_full": 0.0,
+        "hedges_g_vs_full": -1.1839,
+        "cliffs_delta_vs_full": -0.7452
+      },
+      "skill_mae": {
+        "mean": 0.06701,
+        "std": 0.00398,
+        "ci95": [
+          0.0659,
+          0.0681
+        ],
+        "delta_vs_full": -0.00407,
+        "delta_ci95": [
+          -0.00482,
+          -0.00335
+        ],
+        "wilcoxon_p_vs_full": 0.0,
+        "hedges_g_vs_full": -1.4801,
+        "cliffs_delta_vs_full": -0.52
+      },
+      "sat_proxy": {
+        "mean": 0.58901,
+        "std": 0.0155,
+        "ci95": [
+          0.5848,
+          0.5934
+        ],
+        "delta_vs_full": 0.00196,
+        "delta_ci95": [
+          0.00022,
+          0.00381
+        ],
+        "wilcoxon_p_vs_full": 0.082268,
+        "hedges_g_vs_full": 0.297,
+        "cliffs_delta_vs_full": 0.0736
+      }
+    },
+    "ablate_chance_constraint": {
+      "diff_mismatch": {
+        "mean": 0.20046,
+        "std": 0.01091,
+        "ci95": [
+          0.1975,
+          0.2035
+        ],
+        "delta_vs_full": 9e-05,
+        "delta_ci95": [
+          -0.0009,
+          0.00124
+        ],
+        "wilcoxon_p_vs_full": 0.409704,
+        "hedges_g_vs_full": 0.0229,
+        "cliffs_delta_vs_full": 0.0056
+      },
+      "cold_mismatch": {
+        "mean": 0.22483,
+        "std": 0.02435,
+        "ci95": [
+          0.2185,
+          0.2314
+        ],
+        "delta_vs_full": -0.00143,
+        "delta_ci95": [
+          -0.00491,
+          0.0022
+        ],
+        "wilcoxon_p_vs_full": 0.388178,
+        "hedges_g_vs_full": -0.1084,
+        "cliffs_delta_vs_full": -0.0576
+      },
+      "steady_mismatch": {
+        "mean": 0.19672,
+        "std": 0.01257,
+        "ci95": [
+          0.1931,
+          0.2002
+        ],
+        "delta_vs_full": 0.00032,
+        "delta_ci95": [
+          -0.00089,
+          0.00164
+        ],
+        "wilcoxon_p_vs_full": 0.766733,
+        "hedges_g_vs_full": 0.0699,
+        "cliffs_delta_vs_full": 0.0256
+      },
+      "overload_violation": {
+        "mean": 0.04875,
+        "std": 0.01609,
+        "ci95": [
+          0.0444,
+          0.0537
+        ],
+        "delta_vs_full": 0.00917,
+        "delta_ci95": [
+          0.00642,
+          0.01267
+        ],
+        "wilcoxon_p_vs_full": 0.0,
+        "hedges_g_vs_full": 0.7989,
+        "cliffs_delta_vs_full": 0.3268
+      },
+      "flow_hit": {
+        "mean": 0.432,
+        "std": 0.03141,
+        "ci95": [
+          0.4233,
+          0.4407
+        ],
+        "delta_vs_full": 0.00075,
+        "delta_ci95": [
+          -0.00225,
+          0.00367
+        ],
+        "wilcoxon_p_vs_full": 0.379962,
+        "hedges_g_vs_full": 0.0662,
+        "cliffs_delta_vs_full": 0.0124
+      },
+      "catastrophic": {
+        "mean": 0.32842,
+        "std": 0.03497,
+        "ci95": [
+          0.3183,
+          0.3378
+        ],
+        "delta_vs_full": -0.00192,
+        "delta_ci95": [
+          -0.00533,
+          0.00175
+        ],
+        "wilcoxon_p_vs_full": 0.156297,
+        "hedges_g_vs_full": -0.1446,
+        "cliffs_delta_vs_full": -0.0432
+      },
+      "unique_per_player": {
+        "mean": 10.01,
+        "std": 0.67567,
+        "ci95": [
+          9.83,
+          10.2101
+        ],
+        "delta_vs_full": -0.56,
+        "delta_ci95": [
+          -0.68,
+          -0.44
+        ],
+        "wilcoxon_p_vs_full": 0.0,
+        "hedges_g_vs_full": -1.2618,
+        "cliffs_delta_vs_full": -0.4416
+      },
+      "fallback_rate": {
+        "mean": 0.0,
+        "std": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta_vs_full": -0.0065,
+        "delta_ci95": [
+          -0.00775,
+          -0.00517
+        ],
+        "wilcoxon_p_vs_full": 0.0,
+        "hedges_g_vs_full": -1.3839,
+        "cliffs_delta_vs_full": -0.84
+      },
+      "h2_rate": {
+        "mean": 0.13992,
+        "std": 0.00526,
+        "ci95": [
+          0.1385,
+          0.1414
+        ],
+        "delta_vs_full": 0.00192,
+        "delta_ci95": [
+          0.00067,
+          0.00317
+        ],
+        "wilcoxon_p_vs_full": 0.018701,
+        "hedges_g_vs_full": 0.4147,
+        "cliffs_delta_vs_full": 0.2084
+      },
+      "skill_mae": {
+        "mean": 0.07131,
+        "std": 0.00554,
+        "ci95": [
+          0.0698,
+          0.0728
+        ],
+        "delta_vs_full": 0.00022,
+        "delta_ci95": [
+          -0.0009,
+          0.00133
+        ],
+        "wilcoxon_p_vs_full": 0.730448,
+        "hedges_g_vs_full": 0.0527,
+        "cliffs_delta_vs_full": 0.0184
+      },
+      "sat_proxy": {
+        "mean": 0.5859,
+        "std": 0.01366,
+        "ci95": [
+          0.5821,
+          0.5898
+        ],
+        "delta_vs_full": -0.00115,
+        "delta_ci95": [
+          -0.0032,
+          0.00074
+        ],
+        "wilcoxon_p_vs_full": 0.472376,
+        "hedges_g_vs_full": -0.161,
+        "cliffs_delta_vs_full": -0.052
+      }
+    },
+    "ablate_diversity_w0": {
+      "diff_mismatch": {
+        "mean": 0.20359,
+        "std": 0.01272,
+        "ci95": [
+          0.2,
+          0.2071
+        ],
+        "delta_vs_full": 0.00322,
+        "delta_ci95": [
+          0.00205,
+          0.00444
+        ],
+        "wilcoxon_p_vs_full": 4e-06,
+        "hedges_g_vs_full": 0.7267,
+        "cliffs_delta_vs_full": 0.1312
+      },
+      "cold_mismatch": {
+        "mean": 0.23054,
+        "std": 0.02228,
+        "ci95": [
+          0.2245,
+          0.2368
+        ],
+        "delta_vs_full": 0.00428,
+        "delta_ci95": [
+          0.00133,
+          0.00719
+        ],
+        "wilcoxon_p_vs_full": 0.01088,
+        "hedges_g_vs_full": 0.3983,
+        "cliffs_delta_vs_full": 0.1248
+      },
+      "steady_mismatch": {
+        "mean": 0.19945,
+        "std": 0.01455,
+        "ci95": [
+          0.1954,
+          0.2034
+        ],
+        "delta_vs_full": 0.00306,
+        "delta_ci95": [
+          0.00174,
+          0.00435
+        ],
+        "wilcoxon_p_vs_full": 2.1e-05,
+        "hedges_g_vs_full": 0.6297,
+        "cliffs_delta_vs_full": 0.1232
+      },
+      "overload_violation": {
+        "mean": 0.0405,
+        "std": 0.01182,
+        "ci95": [
+          0.0372,
+          0.0438
+        ],
+        "delta_vs_full": 0.00092,
+        "delta_ci95": [
+          -0.00175,
+          0.00367
+        ],
+        "wilcoxon_p_vs_full": 0.497952,
+        "hedges_g_vs_full": 0.0915,
+        "cliffs_delta_vs_full": 0.032
+      },
+      "flow_hit": {
+        "mean": 0.429,
+        "std": 0.03745,
+        "ci95": [
+          0.4185,
+          0.4395
+        ],
+        "delta_vs_full": -0.00225,
+        "delta_ci95": [
+          -0.00858,
+          0.00433
+        ],
+        "wilcoxon_p_vs_full": 0.547488,
+        "hedges_g_vs_full": -0.0953,
+        "cliffs_delta_vs_full": -0.0312
+      },
+      "catastrophic": {
+        "mean": 0.327,
+        "std": 0.0379,
+        "ci95": [
+          0.3166,
+          0.3371
+        ],
+        "delta_vs_full": -0.00333,
+        "delta_ci95": [
+          -0.00708,
+          0.00042
+        ],
+        "wilcoxon_p_vs_full": 0.120884,
+        "hedges_g_vs_full": -0.2325,
+        "cliffs_delta_vs_full": -0.0652
+      },
+      "unique_per_player": {
+        "mean": 7.8825,
+        "std": 0.5407,
+        "ci95": [
+          7.7374,
+          8.03
+        ],
+        "delta_vs_full": -2.6875,
+        "delta_ci95": [
+          -2.85,
+          -2.515
+        ],
+        "wilcoxon_p_vs_full": 0.0,
+        "hedges_g_vs_full": -4.3299,
+        "cliffs_delta_vs_full": -1.0
+      },
+      "fallback_rate": {
+        "mean": 0.00458,
+        "std": 0.00431,
+        "ci95": [
+          0.0034,
+          0.0058
+        ],
+        "delta_vs_full": -0.00192,
+        "delta_ci95": [
+          -0.0035,
+          -0.00033
+        ],
+        "wilcoxon_p_vs_full": 0.038655,
+        "hedges_g_vs_full": -0.3297,
+        "cliffs_delta_vs_full": -0.2348
+      },
+      "h2_rate": {
+        "mean": 0.13967,
+        "std": 0.0035,
+        "ci95": [
+          0.1387,
+          0.1406
+        ],
+        "delta_vs_full": 0.00167,
+        "delta_ci95": [
+          0.00042,
+          0.00292
+        ],
+        "wilcoxon_p_vs_full": 0.043928,
+        "hedges_g_vs_full": 0.3619,
+        "cliffs_delta_vs_full": 0.2672
+      },
+      "skill_mae": {
+        "mean": 0.07269,
+        "std": 0.00483,
+        "ci95": [
+          0.0713,
+          0.074
+        ],
+        "delta_vs_full": 0.0016,
+        "delta_ci95": [
+          0.00026,
+          0.00294
+        ],
+        "wilcoxon_p_vs_full": 0.035391,
+        "hedges_g_vs_full": 0.3256,
+        "cliffs_delta_vs_full": 0.192
+      },
+      "sat_proxy": {
+        "mean": 0.58567,
+        "std": 0.01594,
+        "ci95": [
+          0.5813,
+          0.5902
+        ],
+        "delta_vs_full": -0.00137,
+        "delta_ci95": [
+          -0.00334,
+          0.00046
+        ],
+        "wilcoxon_p_vs_full": 0.277988,
+        "hedges_g_vs_full": -0.1903,
+        "cliffs_delta_vs_full": -0.0216
+      }
+    },
+    "ablate_submodular_vs_std_nov": {
+      "diff_mismatch": {
+        "mean": 0.20263,
+        "std": 0.0126,
+        "ci95": [
+          0.1992,
+          0.2061
+        ],
+        "delta_vs_full": 0.00225,
+        "delta_ci95": [
+          0.00103,
+          0.00351
+        ],
+        "wilcoxon_p_vs_full": 0.000621,
+        "hedges_g_vs_full": 0.49,
+        "cliffs_delta_vs_full": 0.0888
+      },
+      "cold_mismatch": {
+        "mean": 0.23054,
+        "std": 0.02228,
+        "ci95": [
+          0.2245,
+          0.2368
+        ],
+        "delta_vs_full": 0.00428,
+        "delta_ci95": [
+          0.00133,
+          0.00719
+        ],
+        "wilcoxon_p_vs_full": 0.01088,
+        "hedges_g_vs_full": 0.3983,
+        "cliffs_delta_vs_full": 0.1248
+      },
+      "steady_mismatch": {
+        "mean": 0.19833,
+        "std": 0.01442,
+        "ci95": [
+          0.1943,
+          0.2023
+        ],
+        "delta_vs_full": 0.00194,
+        "delta_ci95": [
+          0.00058,
+          0.0033
+        ],
+        "wilcoxon_p_vs_full": 0.004757,
+        "hedges_g_vs_full": 0.3802,
+        "cliffs_delta_vs_full": 0.0736
+      },
+      "overload_violation": {
+        "mean": 0.04075,
+        "std": 0.0131,
+        "ci95": [
+          0.0372,
+          0.0444
+        ],
+        "delta_vs_full": 0.00117,
+        "delta_ci95": [
+          -0.00167,
+          0.004
+        ],
+        "wilcoxon_p_vs_full": 0.431452,
+        "hedges_g_vs_full": 0.1096,
+        "cliffs_delta_vs_full": 0.0388
+      },
+      "flow_hit": {
+        "mean": 0.43317,
+        "std": 0.03603,
+        "ci95": [
+          0.4232,
+          0.4433
+        ],
+        "delta_vs_full": 0.00192,
+        "delta_ci95": [
+          -0.00392,
+          0.00825
+        ],
+        "wilcoxon_p_vs_full": 0.642057,
+        "hedges_g_vs_full": 0.0875,
+        "cliffs_delta_vs_full": 0.0284
+      },
+      "catastrophic": {
+        "mean": 0.32708,
+        "std": 0.03855,
+        "ci95": [
+          0.3163,
+          0.3375
+        ],
+        "delta_vs_full": -0.00325,
+        "delta_ci95": [
+          -0.00725,
+          0.00083
+        ],
+        "wilcoxon_p_vs_full": 0.119044,
+        "hedges_g_vs_full": -0.2075,
+        "cliffs_delta_vs_full": -0.0616
+      },
+      "unique_per_player": {
+        "mean": 7.925,
+        "std": 0.50948,
+        "ci95": [
+          7.7899,
+          8.06
+        ],
+        "delta_vs_full": -2.645,
+        "delta_ci95": [
+          -2.8025,
+          -2.475
+        ],
+        "wilcoxon_p_vs_full": 0.0,
+        "hedges_g_vs_full": -4.4145,
+        "cliffs_delta_vs_full": -1.0
+      },
+      "fallback_rate": {
+        "mean": 0.00483,
+        "std": 0.00432,
+        "ci95": [
+          0.0037,
+          0.0061
+        ],
+        "delta_vs_full": -0.00167,
+        "delta_ci95": [
+          -0.00325,
+          -8e-05
+        ],
+        "wilcoxon_p_vs_full": 0.069376,
+        "hedges_g_vs_full": -0.2873,
+        "cliffs_delta_vs_full": -0.2052
+      },
+      "h2_rate": {
+        "mean": 0.0,
+        "std": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "delta_vs_full": -0.138,
+        "delta_ci95": [
+          -0.13908,
+          -0.13692
+        ],
+        "wilcoxon_p_vs_full": 0.0,
+        "hedges_g_vs_full": -35.5176,
+        "cliffs_delta_vs_full": -1.0
+      },
+      "skill_mae": {
+        "mean": 0.07225,
+        "std": 0.00464,
+        "ci95": [
+          0.071,
+          0.0735
+        ],
+        "delta_vs_full": 0.00116,
+        "delta_ci95": [
+          -5e-05,
+          0.00237
+        ],
+        "wilcoxon_p_vs_full": 0.064886,
+        "hedges_g_vs_full": 0.2611,
+        "cliffs_delta_vs_full": 0.1608
+      },
+      "sat_proxy": {
+        "mean": 0.58732,
+        "std": 0.01574,
+        "ci95": [
+          0.583,
+          0.5917
+        ],
+        "delta_vs_full": 0.00027,
+        "delta_ci95": [
+          -0.00181,
+          0.00223
+        ],
+        "wilcoxon_p_vs_full": 0.496389,
+        "hedges_g_vs_full": 0.0356,
+        "cliffs_delta_vs_full": 0.02
+      }
+    },
+    "ablate_ood_wrapper": {
+      "diff_mismatch": {
+        "mean": 0.20037,
+        "std": 0.01196,
+        "ci95": [
+          0.197,
+          0.2036
+        ],
+        "delta_vs_full": 0.0,
+        "delta_ci95": [
+          0.0,
+          0.0
+        ],
+        "wilcoxon_p_vs_full": 1.0,
+        "hedges_g_vs_full": 0.0,
+        "cliffs_delta_vs_full": 0.0
+      },
+      "cold_mismatch": {
+        "mean": 0.22626,
+        "std": 0.01929,
+        "ci95": [
+          0.2212,
+          0.2316
+        ],
+        "delta_vs_full": 0.0,
+        "delta_ci95": [
+          0.0,
+          0.0
+        ],
+        "wilcoxon_p_vs_full": 1.0,
+        "hedges_g_vs_full": 0.0,
+        "cliffs_delta_vs_full": 0.0
+      },
+      "steady_mismatch": {
+        "mean": 0.19639,
+        "std": 0.01386,
+        "ci95": [
+          0.1926,
+          0.2001
+        ],
+        "delta_vs_full": 0.0,
+        "delta_ci95": [
+          0.0,
+          0.0
+        ],
+        "wilcoxon_p_vs_full": 1.0,
+        "hedges_g_vs_full": 0.0,
+        "cliffs_delta_vs_full": 0.0
+      },
+      "overload_violation": {
+        "mean": 0.03958,
+        "std": 0.01235,
+        "ci95": [
+          0.0362,
+          0.0429
+        ],
+        "delta_vs_full": 0.0,
+        "delta_ci95": [
+          0.0,
+          0.0
+        ],
+        "wilcoxon_p_vs_full": 1.0,
+        "hedges_g_vs_full": 0.0,
+        "cliffs_delta_vs_full": 0.0
+      },
+      "flow_hit": {
+        "mean": 0.43125,
+        "std": 0.03451,
+        "ci95": [
+          0.4219,
+          0.4408
+        ],
+        "delta_vs_full": 0.0,
+        "delta_ci95": [
+          0.0,
+          0.0
+        ],
+        "wilcoxon_p_vs_full": 1.0,
+        "hedges_g_vs_full": 0.0,
+        "cliffs_delta_vs_full": 0.0
+      },
+      "catastrophic": {
+        "mean": 0.33033,
+        "std": 0.03609,
+        "ci95": [
+          0.3207,
+          0.3401
+        ],
+        "delta_vs_full": 0.0,
+        "delta_ci95": [
+          0.0,
+          0.0
+        ],
+        "wilcoxon_p_vs_full": 1.0,
+        "hedges_g_vs_full": 0.0,
+        "cliffs_delta_vs_full": 0.0
+      },
+      "unique_per_player": {
+        "mean": 10.57,
+        "std": 0.67676,
+        "ci95": [
+          10.385,
+          10.7625
+        ],
+        "delta_vs_full": 0.0,
+        "delta_ci95": [
+          0.0,
+          0.0
+        ],
+        "wilcoxon_p_vs_full": 1.0,
+        "hedges_g_vs_full": 0.0,
+        "cliffs_delta_vs_full": 0.0
+      },
+      "fallback_rate": {
+        "mean": 0.0065,
+        "std": 0.00462,
+        "ci95": [
+          0.0052,
+          0.0078
+        ],
+        "delta_vs_full": 0.0,
+        "delta_ci95": [
+          0.0,
+          0.0
+        ],
+        "wilcoxon_p_vs_full": 1.0,
+        "hedges_g_vs_full": 0.0,
+        "cliffs_delta_vs_full": 0.0
+      },
+      "h2_rate": {
+        "mean": 0.138,
+        "std": 0.00382,
+        "ci95": [
+          0.1369,
+          0.1391
+        ],
+        "delta_vs_full": 0.0,
+        "delta_ci95": [
+          0.0,
+          0.0
+        ],
+        "wilcoxon_p_vs_full": 1.0,
+        "hedges_g_vs_full": 0.0,
+        "cliffs_delta_vs_full": 0.0
+      },
+      "skill_mae": {
+        "mean": 0.07109,
+        "std": 0.00418,
+        "ci95": [
+          0.0699,
+          0.0722
+        ],
+        "delta_vs_full": 0.0,
+        "delta_ci95": [
+          0.0,
+          0.0
+        ],
+        "wilcoxon_p_vs_full": 1.0,
+        "hedges_g_vs_full": 0.0,
+        "cliffs_delta_vs_full": 0.0
+      },
+      "sat_proxy": {
+        "mean": 0.58705,
+        "std": 0.01572,
+        "ci95": [
+          0.5827,
+          0.5914
+        ],
+        "delta_vs_full": 0.0,
+        "delta_ci95": [
+          0.0,
+          0.0
+        ],
+        "wilcoxon_p_vs_full": 1.0,
+        "hedges_g_vs_full": 0.0,
+        "cliffs_delta_vs_full": 0.0
+      }
+    },
+    "ablate_anchor_preservation": {
+      "diff_mismatch": {
+        "mean": 0.20037,
+        "std": 0.01196,
+        "ci95": [
+          0.197,
+          0.2036
+        ],
+        "delta_vs_full": 0.0,
+        "delta_ci95": [
+          0.0,
+          0.0
+        ],
+        "wilcoxon_p_vs_full": 1.0,
+        "hedges_g_vs_full": 0.0,
+        "cliffs_delta_vs_full": 0.0
+      },
+      "cold_mismatch": {
+        "mean": 0.22626,
+        "std": 0.01929,
+        "ci95": [
+          0.2212,
+          0.2316
+        ],
+        "delta_vs_full": 0.0,
+        "delta_ci95": [
+          0.0,
+          0.0
+        ],
+        "wilcoxon_p_vs_full": 1.0,
+        "hedges_g_vs_full": 0.0,
+        "cliffs_delta_vs_full": 0.0
+      },
+      "steady_mismatch": {
+        "mean": 0.19639,
+        "std": 0.01386,
+        "ci95": [
+          0.1926,
+          0.2001
+        ],
+        "delta_vs_full": 0.0,
+        "delta_ci95": [
+          0.0,
+          0.0
+        ],
+        "wilcoxon_p_vs_full": 1.0,
+        "hedges_g_vs_full": 0.0,
+        "cliffs_delta_vs_full": 0.0
+      },
+      "overload_violation": {
+        "mean": 0.03958,
+        "std": 0.01235,
+        "ci95": [
+          0.0362,
+          0.0429
+        ],
+        "delta_vs_full": 0.0,
+        "delta_ci95": [
+          0.0,
+          0.0
+        ],
+        "wilcoxon_p_vs_full": 1.0,
+        "hedges_g_vs_full": 0.0,
+        "cliffs_delta_vs_full": 0.0
+      },
+      "flow_hit": {
+        "mean": 0.43125,
+        "std": 0.03451,
+        "ci95": [
+          0.4219,
+          0.4408
+        ],
+        "delta_vs_full": 0.0,
+        "delta_ci95": [
+          0.0,
+          0.0
+        ],
+        "wilcoxon_p_vs_full": 1.0,
+        "hedges_g_vs_full": 0.0,
+        "cliffs_delta_vs_full": 0.0
+      },
+      "catastrophic": {
+        "mean": 0.33033,
+        "std": 0.03609,
+        "ci95": [
+          0.3207,
+          0.3401
+        ],
+        "delta_vs_full": 0.0,
+        "delta_ci95": [
+          0.0,
+          0.0
+        ],
+        "wilcoxon_p_vs_full": 1.0,
+        "hedges_g_vs_full": 0.0,
+        "cliffs_delta_vs_full": 0.0
+      },
+      "unique_per_player": {
+        "mean": 10.57,
+        "std": 0.67676,
+        "ci95": [
+          10.385,
+          10.7625
+        ],
+        "delta_vs_full": 0.0,
+        "delta_ci95": [
+          0.0,
+          0.0
+        ],
+        "wilcoxon_p_vs_full": 1.0,
+        "hedges_g_vs_full": 0.0,
+        "cliffs_delta_vs_full": 0.0
+      },
+      "fallback_rate": {
+        "mean": 0.0065,
+        "std": 0.00462,
+        "ci95": [
+          0.0052,
+          0.0078
+        ],
+        "delta_vs_full": 0.0,
+        "delta_ci95": [
+          0.0,
+          0.0
+        ],
+        "wilcoxon_p_vs_full": 1.0,
+        "hedges_g_vs_full": 0.0,
+        "cliffs_delta_vs_full": 0.0
+      },
+      "h2_rate": {
+        "mean": 0.138,
+        "std": 0.00382,
+        "ci95": [
+          0.1369,
+          0.1391
+        ],
+        "delta_vs_full": 0.0,
+        "delta_ci95": [
+          0.0,
+          0.0
+        ],
+        "wilcoxon_p_vs_full": 1.0,
+        "hedges_g_vs_full": 0.0,
+        "cliffs_delta_vs_full": 0.0
+      },
+      "skill_mae": {
+        "mean": 0.07109,
+        "std": 0.00418,
+        "ci95": [
+          0.0699,
+          0.0722
+        ],
+        "delta_vs_full": 0.0,
+        "delta_ci95": [
+          0.0,
+          0.0
+        ],
+        "wilcoxon_p_vs_full": 1.0,
+        "hedges_g_vs_full": 0.0,
+        "cliffs_delta_vs_full": 0.0
+      },
+      "sat_proxy": {
+        "mean": 0.58705,
+        "std": 0.01572,
+        "ci95": [
+          0.5827,
+          0.5914
+        ],
+        "delta_vs_full": 0.0,
+        "delta_ci95": [
+          0.0,
+          0.0
+        ],
+        "wilcoxon_p_vs_full": 1.0,
+        "hedges_g_vs_full": 0.0,
+        "cliffs_delta_vs_full": 0.0
+      }
+    }
+  }
+}
