@@ -102,13 +102,17 @@ class PosteriorSelectorV3:
         comp_counts: np.ndarray,
         hist_vec: np.ndarray,
     ) -> float:
-        """Concave coverage gain sum(sqrt(c + n) - sqrt(c)), normalized into [0, 1]."""
+        """Normalized concave coverage marginal score in [0, 1] from Phi(h) = sum(sqrt(h_a)).
+
+        Note: Phi(h) is monotone and exhibits diminishing returns (concave in h), while
+        dividing by candidate-dependent max_gain = sum(sqrt(c_a)) plus exponential history
+        decay breaks correspondence to a single static set function, so offline (1 - 1/e)
+        cardinality-constrained approximation bounds do not apply.
+        """
         tot = float(np.sum(comp_counts))
         if tot <= 0.0:
             return 0.0
         gain = float(np.sum(np.sqrt(hist_vec + comp_counts) - np.sqrt(hist_vec)))
-        # Maximum possible gain for placing tot units on uncovered single archetypes = sum(sqrt(comp_counts))
-        # Using uniform upper bound sqrt(tot * num_nonzero_possible):
         max_gain = float(np.sum(np.sqrt(comp_counts)))
         return max(0.0, min(1.0, gain / max(max_gain, 1e-6)))
 
@@ -363,12 +367,13 @@ class PosteriorSelectorV3:
                         v1_branch = float(np.max(u_next[over_next <= min_next_r + 0.025]))
                     expected_v1 += w_quad * v1_branch
 
-                # Non-negative Bayesian Value of Information (Blackwell/Jensen gain from belief update)
+                # Non-negative Expected Value of Sample Information (EVSI) proxy on constrained V1
                 pure_voi = max(0.0, expected_v1 - v1_prior)
                 lookahead_bonus[i] = cfg.lookahead_gamma * pure_voi
                 voi_by_idx[i] = pure_voi
 
-            candidate_rank_indices = screen_order
+            # Rank across the full safe pool so H=2 differs from H=1 exclusively via lookahead_bonus
+            candidate_rank_indices = pool_indices
         else:
             candidate_rank_indices = pool_indices
 

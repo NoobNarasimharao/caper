@@ -225,6 +225,19 @@ class ContinuousDDABaseline(_BaseBaselineGenerator):
     def reset_player(self, player_id: str) -> None:
         self._player_target[player_id] = 0.50
 
+    def update_from_strain(self, player_id: str, observed_strain: float, completed: bool = True) -> float:
+        """Update per-player scalar target difficulty from observed gameplay strain."""
+        cur = self._player_target.get(player_id, 0.50)
+        updated = max(0.15, min(0.90, cur + self.gain_k * (self.target_strain - float(observed_strain))))
+        self._player_target[player_id] = updated
+        return updated
+
+    def sync_profile_after_update(self, profile: PlayerProfile) -> None:
+        """Project scalar DDA target back into profile capability estimate for consistent logging."""
+        tgt = self._player_target.get(profile.player_id, 0.50)
+        est_skill = max(0.05, min(0.95, (tgt - 0.22) / 0.63))
+        profile.capability_model._values[0] = est_skill
+
     def generate_encounter(
         self,
         player_profile: PlayerProfile,

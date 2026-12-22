@@ -432,23 +432,30 @@ def _reconstruct_block_context_and_engine(
         comp_dict = json.loads(ev.composition_json)
         comp = EncounterComposition(comp_dict)
         ctx_ev = WorldContext(region=services.regions.get(ev.region_id), history=list(history))
+        raw_t: dict[str, Any] = {}
+        if getattr(ev, "raw_telemetry_json", None):
+            try:
+                raw_t = json.loads(ev.raw_telemetry_json or "{}")
+            except Exception:
+                raw_t = {}
+        total_enemies = max(1, sum(int(v) for v in comp_dict.values()))
         tel = EncounterTelemetry(
             encounter_id=ev.encounter_id,
-            region_id=ev.region_id,
-            composition=comp_dict,
-            duration_sec=ev.duration_sec,
             completed=ev.completed,
-            player_survived=ev.player_survived,
             abandoned=ev.abandoned,
-            damage_taken=ev.health_loss_ratio * 100.0,
-            max_health=100.0,
-            damage_dealt=120.0 if ev.completed else 40.0,
-            attacks_landed=6,
-            attacks_attempted=8,
-            blocks_used=1,
-            dodges_used=1,
-            resource_spent=ev.resource_consumption * 100.0,
-            max_resource=100.0,
+            player_survived=ev.player_survived,
+            combat_duration_sec=float(raw_t.get("duration_sec", ev.duration_sec)),
+            damage_dealt=float(raw_t.get("damage_dealt", 120.0 if ev.completed else 40.0)),
+            damage_received=float(raw_t.get("damage_taken", ev.health_loss_ratio * 100.0)),
+            damage_mitigated=float(raw_t.get("damage_mitigated", 0.0)),
+            offensive_actions=int(raw_t.get("attacks_attempted", 6)),
+            defensive_actions=int(raw_t.get("blocks_used", 1)),
+            evasive_actions=int(raw_t.get("dodges_used", 1)),
+            resources_consumed=float(raw_t.get("resource_spent", ev.resource_consumption * 100.0)),
+            resources_available=float(raw_t.get("max_resource", 100.0)),
+            player_max_health=float(raw_t.get("max_health", 100.0)),
+            enemies_defeated=total_enemies if ev.completed else max(0, total_enemies // 2),
+            total_enemies=total_enemies,
         )
         if hasattr(engine, "update_from_telemetry"):
             engine.update_from_telemetry(slot_id, comp, ctx_ev, tel)
@@ -591,6 +598,7 @@ def generate_next_study_encounter(
             rejected_unsafe_count=int(getattr(gen, "rejected_unsafe_count", 0)),
             safety_fallback_triggered=bool(getattr(gen, "safety_fallback_triggered", False)),
             hard_constraint_violations=0,
+            composition_json=json.dumps(dict(gen.composition.counts)),
             selection_explanation=gen.selection_explanation,
         )
     )
@@ -673,9 +681,14 @@ def submit_study_telemetry(
     engine, profile, ctx = _reconstruct_block_context_and_engine(
         db, services, session_id, payload.block_index, assign, block, payload.region_id
     )
-    # Extract composition from explanation `[scoutx2, guardx1]` or candidate signature
+    # Extract exact composition stored on AlgorithmDecisionORM, with explanation fallback
     comp_counts: dict[str, int] = {}
-    if "[" in dec.selection_explanation and "]" in dec.selection_explanation:
+    if getattr(dec, "composition_json", None):
+        try:
+            comp_counts = {str(k): int(v) for k, v in json.loads(dec.composition_json or "{}").items() if int(v) > 0}
+        except Exception:
+            comp_counts = {}
+    if not comp_counts and "[" in dec.selection_explanation and "]" in dec.selection_explanation:
         bracket = dec.selection_explanation.split("[", 1)[1].split("]", 1)[0]
         for tok in bracket.split(","):
             tok = tok.strip()
@@ -686,24 +699,29 @@ def submit_study_telemetry(
     if not comp_counts:
         comp_counts = {"scout": 1}
     comp = EncounterComposition(comp_counts)
+    total_enemies = max(1, comp.total_enemies)
 
     tel = EncounterTelemetry(
         encounter_id=payload.encounter_id,
-        region_id=payload.region_id,
-        composition=comp_counts,
-        duration_sec=payload.duration_sec,
         completed=payload.completed,
-        player_survived=payload.player_survived,
         abandoned=payload.abandoned,
-        damage_taken=payload.damage_taken,
-        max_health=payload.max_health,
+        player_survived=payload.player_survived,
+        combat_duration_sec=payload.duration_sec,
         damage_dealt=payload.damage_dealt,
-        attacks_landed=payload.attacks_landed,
-        attacks_attempted=payload.attacks_attempted,
-        blocks_used=payload.blocks_used,
-        dodges_used=payload.dodges_used,
-        resource_spent=payload.resource_spent,
-        max_resource=payload.max_resource,
+        damage_received=payload.damage_taken,
+        damage_mitigated=0.0,
+        offensive_actions=max(payload.attacks_attempted, payload.attacks_landed),
+        defensive_actions=payload.blocks_used,
+        evasive_actions=payload.dodges_used,
+        resources_consumed=payload.resource_spent,
+        resources_available=payload.max_resource,
+        player_max_health=payload.max_health,
+        enemies_defeated=total_enemies if payload.completed else max(0, total_enemies // 2),
+        total_enemies=total_enemies,
+        encounter_difficulty_hint=float(dec.predicted_difficulty),
+        client_rtt_ms=payload.client_rtt_ms,
+        study_session_id=session_id,
+        condition_label=assign.condition_id,
     )
     obs_strain = float(extract_observed_difficulty(tel))
     overload_flag = bool((not payload.player_survived) or (obs_strain > dec.target_difficulty + 0.25))
@@ -789,6 +807,18 @@ def submit_study_telemetry(
         overload_flag=overload_flag,
         repetition_jaccard=rep_jac,
         repetition_cosine=rep_cos,
+        raw_telemetry_json=json.dumps({
+            "duration_sec": payload.duration_sec,
+            "damage_taken": payload.damage_taken,
+            "max_health": payload.max_health,
+            "damage_dealt": payload.damage_dealt,
+            "attacks_landed": payload.attacks_landed,
+            "attacks_attempted": payload.attacks_attempted,
+            "blocks_used": payload.blocks_used,
+            "dodges_used": payload.dodges_used,
+            "resource_spent": payload.resource_spent,
+            "max_resource": payload.max_resource,
+        }),
         is_automated_test=bool(sess.is_automated_test),
     )
     snap_row = PlayerStateSnapshotORM(

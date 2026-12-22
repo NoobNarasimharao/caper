@@ -46,6 +46,81 @@ class BeliefStateV4(BeliefStateV3):
         max_ent = math.log(max(len(p), 2))
         return max(0.0, min(1.0, ent / max_ent))
 
+    def simulate_hypothetical_skill_posterior(
+        self,
+        y_strain: float,
+        predicted_mu_grid: np.ndarray,
+        predicted_tot_sigma_grid: np.ndarray,
+        use_regime_switching: bool = True,
+    ) -> np.ndarray:
+        """Pure functional one-step lookahead posterior consistent with BeliefConfigV4."""
+        cfg = self.config_v4
+        if not cfg.preserve_anchor and abs(cfg.streak_hazard_temper - 1.0) < 1e-9:
+            return super().simulate_hypothetical_skill_posterior(
+                y_strain=y_strain,
+                predicted_mu_grid=predicted_mu_grid,
+                predicted_tot_sigma_grid=predicted_tot_sigma_grid,
+                use_regime_switching=use_regime_switching,
+            )
+
+        log_lik = self.compute_skill_log_likelihood(y_strain, predicted_mu_grid, predicted_tot_sigma_grid)
+        if not use_regime_switching or self.observation_count == 0:
+            p_cur = _apply_local_tridiagonal_drift(
+                self.p_skill, cfg.skill_local_drift if self.observation_count > 0 else 0.0
+            )
+            log_post = np.log(np.maximum(p_cur, 1e-15)) + log_lik
+            log_post -= _logsumexp_1d(log_post)
+            p_out = np.exp(log_post)
+            p_out /= float(np.sum(p_out))
+            return p_out
+
+        h0 = cfg.skill_hazard
+        log_new = math.log(max(h0, 1e-12))
+        log_keep = math.log(max(1.0 - h0, 1e-12))
+        tau = cfg.streak_hazard_temper
+
+        candidates: list[SkillHypothesis] = []
+        log_num0 = np.log(np.maximum(self.prior_p0, 1e-15)) + log_lik
+        log_z0 = _logsumexp_1d(log_num0)
+        p0_post = np.exp(log_num0 - log_z0)
+        p0_post /= float(np.sum(p0_post))
+        candidates.append(SkillHypothesis(run_length=0, log_weight=log_new + tau * log_z0, p_grid=p0_post))
+
+        for h in self.skill_hyps:
+            p_pred = _apply_local_tridiagonal_drift(h.p_grid, cfg.skill_local_drift)
+            log_num = np.log(np.maximum(p_pred, 1e-15)) + log_lik
+            log_z = _logsumexp_1d(log_num)
+            p_post = np.exp(log_num - log_z)
+            p_post /= float(np.sum(p_post))
+            candidates.append(
+                SkillHypothesis(
+                    run_length=h.run_length + 1,
+                    log_weight=h.log_weight + log_keep + tau * log_z,
+                    p_grid=p_post,
+                )
+            )
+
+        longest = max(candidates, key=lambda c: c.run_length)
+        by_weight = sorted(candidates, key=lambda c: c.log_weight, reverse=True)
+        if cfg.preserve_anchor and longest not in by_weight[: cfg.max_hypotheses]:
+            kept = by_weight[: max(1, cfg.max_hypotheses - 1)] + [longest]
+        else:
+            kept = by_weight[: cfg.max_hypotheses]
+
+        lws = np.array([k.log_weight for k in kept], dtype=np.float64)
+        lws -= _logsumexp_1d(lws)
+        if cfg.preserve_anchor:
+            longest_idx = max(range(len(kept)), key=lambda i: kept[i].run_length)
+            if lws[longest_idx] < cfg.anchor_min_log_weight:
+                lws[longest_idx] = cfg.anchor_min_log_weight
+                lws -= _logsumexp_1d(lws)
+        weights = np.exp(lws)
+        marginal = np.zeros_like(self.prior_p0)
+        for w, hyp in zip(weights, kept):
+            marginal += float(w) * hyp.p_grid
+        marginal /= float(np.sum(marginal))
+        return marginal
+
     def update_skill(
         self,
         telemetry: EncounterTelemetry,

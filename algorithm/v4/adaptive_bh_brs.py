@@ -76,6 +76,15 @@ class AdaptiveBhBrsConfig:
     history_window: int = 8
     tie_epsilon: float = 1e-6
 
+    @classmethod
+    def frozen_v4(cls) -> AdaptiveBhBrsConfig:
+        """Return the frozen Phase 4 adaptive horizon policy (H=2 if count < 4 or shift >= 0.20)."""
+        return cls(
+            horizon_mode="cold_or_shift_gated",
+            cold_steps_limit=4,
+            shift_prob_threshold=0.20,
+        )
+
 
 @dataclass(frozen=True)
 class AdaptiveBhBrsGeneratedEncounter:
@@ -175,6 +184,7 @@ class AdaptiveBhBrsEngine:
 
     @staticmethod
     def _submodular_diversity(comp_counts: np.ndarray, hist_vec: np.ndarray) -> float:
+        """Normalized concave coverage marginal score in [0, 1] from Phi(h) = sum(sqrt(h_a))."""
         tot = float(np.sum(comp_counts))
         if tot <= 0.0:
             return 0.0
@@ -237,9 +247,9 @@ class AdaptiveBhBrsEngine:
     ) -> bool:
         cfg = self.selector_config
         mode = cfg.horizon_mode
-        if len(pool_indices) <= 1 or mode == "always_h1":
+        if len(pool_indices) <= 1 or mode in ("always_h1", "fixed_h1"):
             return False
-        if mode == "always_h2":
+        if mode in ("always_h2", "fixed_h2"):
             return True
         if mode == "std_gated":
             return belief.skill_std >= cfg.std_threshold
@@ -253,7 +263,7 @@ class AdaptiveBhBrsEngine:
                 belief.observation_count < cfg.cold_steps_limit
                 or belief.last_skill_shift_prob >= cfg.shift_prob_threshold
             )
-        return True
+        raise ValueError(f"Unknown horizon_mode: {mode!r}")
 
     def generate_encounter(
         self,
@@ -357,7 +367,7 @@ class AdaptiveBhBrsEngine:
                 pure_voi = max(0.0, expected_v1 - v1_prior)
                 lookahead_bonus[i] = cfg.lookahead_gamma * pure_voi
                 voi_by_idx[i] = pure_voi
-            candidate_rank_indices = screen_order
+            candidate_rank_indices = pool_indices
         else:
             candidate_rank_indices = pool_indices
 

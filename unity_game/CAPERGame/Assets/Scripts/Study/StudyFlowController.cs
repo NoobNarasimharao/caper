@@ -313,6 +313,16 @@ namespace CAPER.Study
                     };
                     var spawned = encounterSpawner.SpawnEncounter(spawnerDto, ResolveSpawnPoints(), playerController.transform);
                     AttachEnemyCallbacks(spawned, isPractice: false);
+                    if (playerController != null && playerController.Telemetry != null)
+                    {
+                        playerController.Telemetry.BeginEncounter(
+                            encounterId: plan.encounter_id,
+                            totalEnemies: Mathf.Max(1, spawned.Count),
+                            difficultyHint: 0.5f,
+                            maxHealth: playerController.MaxHealth,
+                            maxStamina: playerController.MaxStamina
+                        );
+                    }
                     _combatWatch = Stopwatch.StartNew();
                     _combatInProgress = true;
                     SetGameplayInputActive(true);
@@ -349,6 +359,10 @@ namespace CAPER.Study
                 en.OnEnemyDefeated += _ =>
                 {
                     _enemiesDefeatedCount++;
+                    if (!isPractice && playerController != null && playerController.Telemetry != null)
+                    {
+                        playerController.Telemetry.RecordEnemyDefeated();
+                    }
                     if (_enemiesDefeatedCount >= _activeEnemies.Count && _combatInProgress)
                     {
                         if (isPractice)
@@ -377,9 +391,21 @@ namespace CAPER.Study
             float curHp = playerController != null ? playerController.CurrentHealth : 100f;
             float maxStam = playerController != null ? playerController.MaxStamina : 100f;
             float curStam = playerController != null ? playerController.CurrentStamina : 100f;
+            EncounterTelemetryPayload telSnapshot = null;
+            if (playerController != null && playerController.Telemetry != null)
+            {
+                telSnapshot = playerController.Telemetry.FinishEncounter(completed, abandoned, survived);
+            }
 
             ClearSpawnedEnemies();
             SetGameplayInputActive(false);
+
+            float dmgTaken = telSnapshot != null ? telSnapshot.damage_received : Mathf.Max(0f, _encounterStartHealth - curHp);
+            float resSpent = telSnapshot != null ? telSnapshot.resources_consumed : (Mathf.Max(0f, _encounterStartStamina - curStam) + (dur * 2.5f));
+            _pendingDamageDealt = telSnapshot != null ? telSnapshot.damage_dealt : (completed ? 120f : 40f);
+            _pendingOffActions = telSnapshot != null ? telSnapshot.offensive_actions : (completed ? 6 : 2);
+            _pendingDefActions = telSnapshot != null ? telSnapshot.defensive_actions : 0;
+            _pendingEvaActions = telSnapshot != null ? telSnapshot.evasive_actions : 0;
 
             bool showProbe = _config != null && _config.enable_per_encounter_rating && !abandoned;
             if (showProbe)
@@ -393,12 +419,12 @@ namespace CAPER.Study
                 _pendingCompleted = completed;
                 _pendingSurvived = survived;
                 _pendingAbandoned = abandoned;
-                _pendingDamageTaken = Mathf.Max(0f, _encounterStartHealth - curHp);
-                _pendingResourceSpent = Mathf.Max(0f, _encounterStartStamina - curStam) + (dur * 2.5f);
+                _pendingDamageTaken = dmgTaken;
+                _pendingResourceSpent = resSpent;
             }
             else
             {
-                DispatchTelemetry(dur, completed, survived, abandoned, Mathf.Max(0f, _encounterStartHealth - curHp), Mathf.Max(0f, _encounterStartStamina - curStam), hasRating: false);
+                DispatchTelemetry(dur, completed, survived, abandoned, dmgTaken, resSpent, hasRating: false);
             }
         }
 
@@ -408,6 +434,10 @@ namespace CAPER.Study
         private bool _pendingAbandoned;
         private float _pendingDamageTaken;
         private float _pendingResourceSpent;
+        private float _pendingDamageDealt;
+        private int _pendingOffActions;
+        private int _pendingDefActions;
+        private int _pendingEvaActions;
 
         private void DispatchTelemetry(float dur, bool completed, bool survived, bool abandoned, float dmgTaken, float resSpent, bool hasRating)
         {
@@ -426,11 +456,11 @@ namespace CAPER.Study
                 abandoned = abandoned,
                 damage_taken = dmgTaken,
                 max_health = playerController != null ? playerController.MaxHealth : 100f,
-                damage_dealt = completed ? 120f : 40f,
-                attacks_landed = completed ? 6 : 2,
-                attacks_attempted = completed ? 8 : 4,
-                blocks_used = 1,
-                dodges_used = 1,
+                damage_dealt = _pendingDamageDealt,
+                attacks_landed = _pendingOffActions,
+                attacks_attempted = _pendingOffActions,
+                blocks_used = _pendingDefActions,
+                dodges_used = _pendingEvaActions,
                 resource_spent = resSpent,
                 max_resource = playerController != null ? playerController.MaxStamina : 100f,
                 perceived_challenge_rating = hasRating ? _perEncounterChallengeRating : 0,

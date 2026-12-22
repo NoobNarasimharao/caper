@@ -167,6 +167,7 @@ class StudyEncounterEventORM(Base):
     overload_flag = Column(Boolean, nullable=False, default=False)
     repetition_jaccard = Column(Float, nullable=True)
     repetition_cosine = Column(Float, nullable=True)
+    raw_telemetry_json = Column(Text, nullable=True)
     is_automated_test = Column(Boolean, nullable=False, default=False, index=True)
     created_at = Column(DateTime(timezone=True), default=_utc_now, nullable=False)
 
@@ -208,6 +209,7 @@ class AlgorithmDecisionORM(Base):
     rejected_unsafe_count = Column(Integer, nullable=False)
     safety_fallback_triggered = Column(Boolean, nullable=False, default=False)
     hard_constraint_violations = Column(Integer, nullable=False, default=0)
+    composition_json = Column(Text, nullable=True)
     selection_explanation = Column(Text, nullable=False, default="")
     recorded_at = Column(DateTime(timezone=True), default=_utc_now, nullable=False)
 
@@ -322,5 +324,11 @@ def ensure_study_schema_indexes(engine) -> None:
     """Apply additive idempotent schema migrations and indexes on SQLite safely."""
     Base.metadata.create_all(bind=engine)
     with engine.begin() as conn:
+        enc_cols = {r[1] for r in conn.execute(text("PRAGMA table_info(encounter_events)"))}
+        if "raw_telemetry_json" not in enc_cols:
+            conn.execute(text("ALTER TABLE encounter_events ADD COLUMN raw_telemetry_json TEXT"))
+        dec_cols = {r[1] for r in conn.execute(text("PRAGMA table_info(algorithm_decisions)"))}
+        if "composition_json" not in dec_cols:
+            conn.execute(text("ALTER TABLE algorithm_decisions ADD COLUMN composition_json TEXT"))
         conn.execute(text("CREATE INDEX IF NOT EXISTS ix_study_sess_tier ON study_sessions (study_tier, is_automated_test)"))
         conn.execute(text("CREATE INDEX IF NOT EXISTS ix_study_enc_sess_blk ON encounter_events (session_id, block_index)"))
