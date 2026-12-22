@@ -124,7 +124,7 @@ def make_fig2_benchmark(bench: dict) -> None:
     ax1.set_xticks(x)
     ax1.set_xticklabels(labels, rotation=32, ha="right")
     ax1.set_ylabel("Difficulty Mismatch $|D - D^*|$")
-    ax1.set_title("(a) 50-Seed Tracking Error (95% Bootstrap CI)")
+    ax1.set_title("(a) 50-Seed Tracking Error (95% CI)")
     ax1.grid(True, axis="y", alpha=0.25, linewidth=0.5)
     ax1.legend(loc="upper right", frameon=True, framealpha=0.9)
 
@@ -133,12 +133,12 @@ def make_fig2_benchmark(bench: dict) -> None:
     ax2.axhline(0.20, color="#c44e52", linestyle="--", linewidth=1.0, label="Chance Constraint ($\\alpha = 0.20$)")
     ax2.set_xticks(x)
     ax2.set_xticklabels(labels, rotation=32, ha="right")
-    ax2.set_ylabel("Empirical Overload Rate $P(D > D^*+0.25)$")
+    ax2.set_ylabel("Overload Rate $P(D > D^*+0.25)$")
     ax2.set_title("(b) 50-Seed Overload Violation Rate")
     ax2.grid(True, axis="y", alpha=0.25, linewidth=0.5)
     ax2.legend(loc="upper right", frameon=True, framealpha=0.9)
 
-    fig.tight_layout()
+    fig.tight_layout(w_pad=2.0)
     _save_fig(fig, "fig2_independent_benchmark")
 
 
@@ -277,7 +277,7 @@ def write_latex_tables(bench: dict, abl_data: dict, gen_data: dict, scal_data: d
         ("brs_ec_oracle", "BRS-EC v0.2 (Oracle$^*$)"),
     ]
     t1 = [
-        "\\begin{table*}[t]",
+        "\\begin{table*}[!t]",
         "\\centering",
         "\\caption{Independent 50-Seed Benchmark (Seeds 2000--2049, $N{=}12{,}000$ Encounters/Method). Best Non-Oracle Values in \\textbf{Bold}.}",
         "\\label{tab:benchmark50}",
@@ -323,12 +323,12 @@ def write_latex_tables(bench: dict, abl_data: dict, gen_data: dict, scal_data: d
     ]
     ab = abl_data["ablations"]
     t2 = [
-        "\\begin{table}[t]",
+        "\\begin{table}[!t]",
         "\\centering",
         "\\caption{Single-Component 50-Seed Ablation Study (Seeds 2000--2049). $\\Delta$ Computed Paired Against Full v0.4.}",
         "\\label{tab:ablations}",
         "\\footnotesize",
-        "\\setlength{\\tabcolsep}{2.5pt}",
+        "\\setlength{\\tabcolsep}{1.8pt}",
         "\\begin{tabular}{lcccc}",
         "\\toprule",
         "Variant & $\\Delta$ Mismatch & $g_{\\text{mm}}$ & $\\Delta$ Overload & Unique \\\\",
@@ -360,7 +360,7 @@ def write_latex_tables(bench: dict, abl_data: dict, gen_data: dict, scal_data: d
         ("unseen_6arch_frostpeak", "Unseen Frostpeak+2Arch"),
     ]
     t3 = [
-        "\\begin{table*}[t]",
+        "\\begin{table*}[!t]",
         "\\centering",
         "\\caption{20-Seed Generalization Stress Test (Seeds 2100--2119): Mismatch / Overload Violation Rate.}",
         "\\label{tab:generalization}",
@@ -385,12 +385,12 @@ def write_latex_tables(bench: dict, abl_data: dict, gen_data: dict, scal_data: d
     lat = scal_data["controlled_interleaved_latency"]
     api = scal_data["fastapi_end_to_end_latency"]
     t4 = [
-        "\\begin{table}[t]",
+        "\\begin{table}[!t]",
         "\\centering",
         "\\caption{Controlled Interleaved Latency (12 Sessions, Unified Engine) \\& Live API Timing.}",
         "\\label{tab:latency}",
         "\\footnotesize",
-        "\\setlength{\\tabcolsep}{2.5pt}",
+        "\\setlength{\\tabcolsep}{2.0pt}",
         "\\begin{tabular}{lcccccc}",
         "\\toprule",
         "Policy / Endpoint & Mean & Med. & p95 & p99 & Evals & $H{=}2$ \\\\",

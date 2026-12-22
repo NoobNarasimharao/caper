@@ -13,6 +13,7 @@
 \usepackage{multirow}
 \usepackage{xcolor}
 \usepackage{url}
+\usepackage{placeins}
 \usepackage{hyperref}
 
 \input{author_config.tex}
@@ -91,10 +92,10 @@ After executing composition $a_t$, the generator observes telemetry vector $\bol
 \end{equation}
 
 \section{Proposed Methodology: Adaptive BH-BRS v0.4.0}
-\subsection{Cross-Fitted EM-IRT Surrogate & OOD Calibrator}
+\subsection{Cross-Fitted EM-IRT Surrogate \texorpdfstring{\&}{and} OOD Calibrator}
 Offline training collects an observable cohort of player-encounter trajectories without accessing simulator ground-truth capability labels. Five-fold group cross-fitting (\texttt{GroupKFold} by \texttt{player\_id}) alternates between (i) an M-step fitting a 100-tree Random Forest surrogate $\hat{\mu}(a, \mathbf{b}, \mathbf{x}, \theta)$ and (ii) an E-step computing discrete posterior mean skill $\hat{\theta}_i$ on grid $\{c_g\}_{g=1}^{31} \subset [0.05, 0.95]$, anchored in rank order onto $[0.16, 0.90]$ after initializing via observable outcome rank $D_{\text{base}}(a) + 0.30\,\text{completed} - 0.65\,y$. Validation residuals on unseen players fit uncertainty scale factor $s_{\text{RF}}$ and aleatoric noise floor $\sigma_{\text{obs}}$, giving predictive variance $\sigma_{\text{tot}}^2 = (s_{\text{RF}}\max(\sigma_{\text{RF}}, 0.02))^2 + \sigma_{\text{obs}}^2$. An out-of-distribution (OOD) wrapper inflates $\sigma_{\text{tot}}$ proportionally when context features deviate beyond standardized z-score $z > 2.2$ or contain unseen enemy archetypes.
 
-\subsection{$K{=}4$ Student-$t$ BOCPD & Playstyle Filtering}
+\subsection{$K{=}4$ Student-$t$ BOCPD \texorpdfstring{\&}{and} Playstyle Filtering}
 Online belief state maintains run-length hypotheses $r \in \{0,1,2,3\}$ over latent skill grid $c_g$. At each observation $y_t$, transitions apply base hazard $h = 0.045$ (tempered $\times 0.45$ after $\ge 2$ consecutive well-matched steps) with anchor weight retention (\texttt{preserve\_anchor=True}, floor $\log w \ge -7.5$) and tridiagonal local skill diffusion ($\sigma_{\text{drift}}=0.025$) for $t>0$. The robust observation log-likelihood follows a Student-$t$ kernel ($\nu=4$):
 \begin{equation}
   \log \mathcal{L}(y_t \mid g) = -\frac{\nu+1}{2}\log\!\left(1 + \frac{(y_t - \hat{\mu}_g)^2}{\nu\, v_g}\right) - \frac{1}{2}\log v_g,
@@ -102,7 +103,7 @@ Online belief state maintains run-length hypotheses $r \in \{0,1,2,3\}$ over lat
 \end{equation}
 where $v_g = \max(\sigma_{\text{tot},g}^2, 10^{-4})$. Concurrently, playstyle $\hat{\mathbf{b}}_t$ updates independently via a discounted Dirichlet-Multinomial filter ($\gamma_b=0.92$) over offensive, defensive, and evasive actions plus Beta resource discipline tracking.
 
-\subsection{Chance-Constrained Selection, Concave Diversity & Adaptive $H{=}2$ Lookahead}
+\subsection{Chance-Constrained Selection, Concave Diversity \texorpdfstring{\&}{and} Adaptive $H{=}2$ Lookahead}
 Evaluating $\mathbf{p}_t$ over $\mathcal{C}_r$ computes expected suitability $\bar{Q}_d(a)$, risk $R_{\text{over}}(a;\mathbf{p}_t)$, and feasible set $\mathcal{S}(\mathbf{p}_t) = \{a \in \mathcal{C}_r : R_{\text{over}}(a;\mathbf{p}_t) \le 0.20\}$. When $\mathcal{S}(\mathbf{p}_t) = \emptyset$, a logged safety fallback maximizes $\bar{Q}_d(a) - 0.55\, R_{\text{over}}(a;\mathbf{p}_t)$. Diversity is encouraged via discounted recent counts $h_a^{(t)} = \sum_{\tau=1}^5 0.65^{\tau-1} \mathbb{I}[c_{a,t-\tau}>0]$:
 \begin{equation}
   S_{\text{div}}(a) = \frac{\sum_{a: c_a > 0}\left(\sqrt{h_a^{(t)} + c_a} - \sqrt{h_a^{(t)}}\right)}{\sum_{a: c_a > 0}\sqrt{c_a}} \in [0, 1].
@@ -136,7 +137,7 @@ When $H_t = 2$, the top-$M{=}5$ candidates ranked by base score undergo 3-point 
 \end{algorithmic}
 \end{algorithm}
 
-\section{Mathematical Audit & Theoretical Caveats}
+\section{Mathematical Audit \texorpdfstring{\&}{and} Theoretical Caveats}
 Our Phase 5 code-to-math verification established four critical mathematical clarifications:
 \begin{enumerate}
   \item \textbf{Gauss-Hermite Accuracy vs.\ Non-Smooth Value Boundaries:} Nodes $\pm\sqrt{3}, 0$ match analytical moments $\mathbb{E}[Z^k]$ for $k \le 5$ to $2.22 \times 10^{-16}$ (verified against \texttt{scipy.integrate.quad}). However, because $V_1(\mathbf{p})$ jumps across discrete candidate/constraint boundaries, 3-point quadrature exhibits up to $0.0669$ max pointwise discrepancy (mean $0.0193$) relative to adaptive \texttt{quad} on $V_1(\mathbf{p}_{t+1})$.
@@ -159,18 +160,18 @@ All inferential statistics treat each independent simulation seed ($N{=}50$) as 
 
 \section{Results}
 \subsection{50-Seed Independent Benchmark}
-Table~\ref{tab:benchmark50} and Fig.~\ref{fig:benchmark50} summarize the held-out comparison. Across all 30 encounters, Adaptive BH-BRS v0.4 achieves $0.2004 \pm 0.0120$ mismatch vs.\ $0.2019 \pm 0.0116$ for matched $H{=}1$ ($\Delta = -0.00157$, 95\% CI $[-0.00236, -0.00082]$, Holm $p{=}0.0136$, $g{=}-0.55$). Decomposition resolves why this overall gap is modest: steady-state ($t{\ge}4$) mismatch is statistically identical ($0.1964$ vs.\ $0.1962$, $\Delta{=}+0.00023$, Holm $p{=}1.0$), whereas **cold-start ($t{<}4$) mismatch drops substantially** ($0.2263$ vs.\ $0.2395$, $\Delta{=}-0.01327$, CI $[-0.01583, -0.01084]$, Holm $p{<}10^{-6}$, $g{=}-1.40$). Simultaneously, Adaptive BH-BRS achieves tracking parity with Always-$H{=}2$ ($0.2004$ vs.\ $0.2004$, $p{=}1.0$) while reducing $H{=}2$ activation to $13.8\%$.
+Table~\ref{tab:benchmark50} and Fig.~\ref{fig:benchmark50} summarize the held-out comparison. Across all 30 encounters, Adaptive BH-BRS v0.4 achieves $0.2004 \pm 0.0120$ mismatch vs.\ $0.2019 \pm 0.0116$ for matched $H{=}1$ ($\Delta = -0.00157$, 95\% CI $[-0.00236, -0.00082]$, Holm $p{=}0.0136$, $g{=}-0.55$). Decomposition resolves why this overall gap is modest: steady-state ($t{\ge}4$) mismatch is statistically identical ($0.1964$ vs.\ $0.1962$, $\Delta{=}+0.00023$, Holm $p{=}1.0$), whereas \textbf{cold-start ($t{<}4$) mismatch drops substantially} ($0.2263$ vs.\ $0.2395$, $\Delta{=}-0.01327$, CI $[-0.01583, -0.01084]$, Holm $p{<}10^{-6}$, $g{=}-1.40$). Simultaneously, Adaptive BH-BRS achieves tracking parity with Always-$H{=}2$ ($0.2004$ vs.\ $0.2004$, $p{=}1.0$) while reducing $H{=}2$ activation to $13.8\%$.
 
 Against fair non-oracle comparators, Adaptive BH-BRS reduces difficulty mismatch by $-0.02369$ over forward-matched Continuous DDA (EM-IRT), $-0.03860$ over Warm FBCA, $-0.06430$ over Warm D-LinUCB, and $-0.07187$ over Warm Thompson Sampling (all Holm $p{<}10^{-6}$, $|g|\ge 3.39$), while lowering empirical overload from $0.0649\text{--}0.1851$ to $0.0396$. Notably, heuristic Continuous DDA achieves slightly lower overload ($0.0246$ vs.\ $0.0396$, $p{=}3\times 10^{-6}$) because deterministic heuristic predictions undershoot actual encounter strain; Adaptive BH-BRS still maintains lower mismatch ($0.2004$ vs.\ $0.2085$, $p{=}10^{-6}$) and greater variety ($10.57$ vs.\ $9.44$). Safety fallback triggered on only $0.65\%$ of Adaptive steps with $0.00\%$ overload inside fallback selections, while oracle BRS-EC ($0.1824$) bounds the remaining non-oracle information gap.
 
-\begin{figure*}[t]
+\begin{figure*}[!t]
   \centering
-  \includegraphics[width=0.96\textwidth]{figures/fig2_independent_benchmark.pdf}
+  \includegraphics[width=0.95\textwidth]{figures/fig2_independent_benchmark.pdf}
   \caption{50-seed independent evaluation (seeds 2000--2049): (a) full-session and cold-start difficulty mismatch with 95\% bootstrap CIs; (b) empirical overload rate relative to chance constraint $\alpha = 0.20$.}
   \label{fig:benchmark50}
 \end{figure*}
 
-\section{Ablation Studies \& Generalization Stress Tests}
+\section{Ablation Studies \texorpdfstring{\&}{and} Generalization Stress Tests}
 \subsection{Single-Component 50-Seed Ablations}
 Table~\ref{tab:ablations} and Fig.~\ref{fig:ablation} isolate individual modules:
 \begin{itemize}
@@ -180,14 +181,14 @@ Table~\ref{tab:ablations} and Fig.~\ref{fig:ablation} isolate individual modules
 
 \input{tables/table2_ablations.tex}
 
-\begin{figure}[t]
+\begin{figure}[!t]
   \centering
   \includegraphics[width=\columnwidth]{figures/fig3_ablation_effects.pdf}
   \caption{50-seed paired ablation impacts relative to full Adaptive BH-BRS v0.4.0 (95\% bootstrap CIs). Positive $\Delta$ indicates worse error/overload when ablated.}
   \label{fig:ablation}
 \end{figure}
 
-\subsection{Out-of-Distribution Generalization & Failure Regimes}
+\subsection{Out-of-Distribution Generalization \texorpdfstring{\&}{and} Failure Regimes}
 Across the 11 stress tests in Table~\ref{tab:generalization} and Fig.~\ref{fig:gen}, Adaptive BH-BRS outperforms matched $H{=}1$ and Continuous DDA (EM-IRT) under independently designed shifted-linear and sigmoid outcome models, Student-$t$ heavy-tailed noise ($0.2292$ vs.\ $0.2428$), $\sigma{=}0.18$ noise, $25\%$ missing observations, transient 1--2 step slumps ($0.2115$ vs.\ $0.2314$), and short $T{=}6$ sessions ($0.2163$ vs.\ $0.2285$ $H{=}1$ and $0.2409$ DDA, overload $2.92\%$). However, two explicit failure regimes emerge:
 \begin{enumerate}
   \item \textbf{Sudden Bidirectional Jumps ($\pm 0.30$):} Reactive Continuous DDA adapts faster to abrupt mid-session reversals ($0.2358$ vs.\ $0.2438$ mismatch, $p{=}0.002$), as CAPER's Student-$t$ hazard filtering resists rapid swing reversals.
@@ -196,37 +197,37 @@ Across the 11 stress tests in Table~\ref{tab:generalization} and Fig.~\ref{fig:g
 
 \input{tables/table3_generalization.tex}
 
-\begin{figure*}[t]
+\begin{figure*}[!t]
   \centering
-  \includegraphics[width=0.95\textwidth]{figures/fig4_generalization.pdf}
+  \includegraphics[width=0.94\textwidth]{figures/fig4_generalization.pdf}
   \caption{20-seed generalization stress tests across alternative outcome models, heavy-tailed noise, drift/jumps, missing telemetry, session lengths, and unseen archetypes.}
   \label{fig:gen}
 \end{figure*}
 
-\section{Uncertainty Calibration \& Computational Efficiency}
-\subsection{EM-IRT Convergence & Conformal Coverage Audit}
+\section{Uncertainty Calibration \texorpdfstring{\&}{and} Computational Efficiency}
+\subsection{EM-IRT Convergence \texorpdfstring{\&}{and} Conformal Coverage Audit}
 On cohort \texttt{seed=123} ($N{=}44$ players, 10 test players = 130 encounters), earlier reporting highlighted $99.23\%$ ($129/130$) nominal $95\%$ interval coverage. Re-evaluating across 5 independent cohorts (seeds 123--523) reveals coverage spans $0.8692$ to $0.9923$ (mean $0.9538$, vs.\ exact split-conformal mean $0.9646$), confirming $99.23\%$ was clustered small-sample variance. On a 120-player cohort (\texttt{seed=901}), uncalibrated RF intervals under-cover ($0.9003$), whereas post-refit scaling achieves $0.9544$ coverage (width $0.1830$, Winkler score $0.3189$, Gaussian NLL $-1.6864$) with low overload calibration error ($\text{ECE}{=}0.0250$, Brier $0.0246$, Fig.~\ref{fig:em_cal}).
 
-\begin{figure}[t]
+\begin{figure}[!t]
   \centering
   \includegraphics[width=\columnwidth]{figures/fig1_em_calibration.pdf}
   \caption{(a) EM-IRT 12-iteration convergence across 5 seeds vs.\ sign-flip failure under constant initialization; (b) 120-player overload probability reliability curves.}
   \label{fig:em_cal}
 \end{figure}
 
-\subsection{Controlled Latency & Pool Scaling}
+\subsection{Controlled Latency \texorpdfstring{\&}{and} Pool Scaling}
 A randomized interleaved benchmark within the unified engine resolves a prior Phase 4 measurement anomaly ($3.62$ vs.\ $7.74$\,ms) where an unrecognized \texttt{"fixed\_h1"} string triggered $H{=}2$ fallback unconditionally. Corrected timing (Table~\ref{tab:latency}, Fig.~\ref{fig:latency}) confirms strict ordering: $H{=}1$ averages $3.89$\,ms (p95 $9.51$\,ms), Adaptive v0.4 averages $4.28$\,ms (p95 $11.97$\,ms, $14.2\%$ $H{=}2$, $3.70$\,MB peak Python heap), and Always-$H{=}2$ averages $7.40$\,ms (p95 $15.37$\,ms). Across uncached pools $N \in [15, 240]$, $H{=}2$/$H{=}1$ latency scales linearly at $1.57\text{--}1.80\times$. End-to-end FastAPI+SQLite round-trip (\texttt{/generate} $+$ \texttt{/complete}) averages $23.68$\,ms.
 
 \input{tables/table4_latency.tex}
 
-\begin{figure}[t]
+\begin{figure}[!t]
   \centering
   \includegraphics[width=\columnwidth]{figures/fig5_latency_scaling.pdf}
   \caption{(a) Controlled interleaved per-decision latency; (b) uncached linear scaling across candidate pool sizes $N \in [15, 240]$.}
   \label{fig:latency}
 \end{figure}
 
-\section{Discussion, Threats to Validity \& Future Human Validation}
+\section{Discussion, Threats to Validity \texorpdfstring{\&}{and} Future Human Validation}
 Our results clarify the practical niche of adaptive belief-space encounter planning: two-step active lookahead provides measurable value almost exclusively during cold start ($t{<}4$) or brief sessions ($T{=}6$), where Bayesian posterior entropy is large; keeping $H{=}2$ active during steady play wastes $74.5\%$ of candidate evaluations with zero accuracy improvement. Conversely, conservative $K$-BOCPD hazards protect against outlier slumps at the cost of slower adaptation after large bidirectional skill reversals or unmodeled new enemy archetypes.
 
 \textbf{Limitations \& Scope:} All benchmark and generalization findings derive from synthetic player models and scripted outcome engines rather than human subjects; non-human evaluation cannot capture true cognitive fatigue, frustration recovery, or aesthetic perception of encounter variety. Technical validation verified backend API telemetry fixes and Roslyn C\# script compilation (\texttt{csc.dll}), while interactive Unity Editor Play-mode execution remained blocked by an unactivated headless Editor license (\texttt{ExitCode: 198}).
@@ -236,13 +237,19 @@ Our results clarify the practical niche of adaptive belief-space encounter plann
 \section{Conclusion}
 CAPER Adaptive BH-BRS v0.4.0 delivers leakage-free cold-start challenge alignment and overload risk control within a $<5$\,ms decision budget, achieving Always-$H{=}2$ tracking quality at $13.8\%$ lookahead frequency across 50 independent seeds. At the same time, rigorous auditing exposes honest theoretical boundaries (non-convex chance-constraint EVSI, normalized diversity bounds, sign-flip sensitivity in uninitialized EM-IRT) and empirical failure modes under large bidirectional jumps and unseen enemy archetypes, setting clear empirical targets prior to future human playtesting.
 
+\FloatBarrier
+\ifanonymous
+  \IEEEtriggeratref{16}
+\else
+  \IEEEtriggeratref{17}
+\fi
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
 \ifanonymous
   % Author biography and acknowledgments omitted for double-anonymous peer review.
 \else
   \CaperFullBiographies
 \fi
-
-\bibliographystyle{IEEEtran}
-\bibliography{references}
 
 \end{document}
