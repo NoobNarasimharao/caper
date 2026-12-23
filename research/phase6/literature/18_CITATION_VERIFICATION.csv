@@ -1,0 +1,28 @@
+bib_key,entry_type,year,title,venue,doi_or_eprint,cited_in_manuscript,verification_status
+yannakakis2011experience,article,2011,Experience-Driven Procedural Content Generation,IEEE Transactions on Affective Computing,10.1109/T-AFFC.2011.6,True,verified_doi_present
+togelius2011sbpcg,article,2011,Search-Based Procedural Content Generation: A Taxonomy and Survey,IEEE Transactions on Computational Intelligence and AI in Games,10.1109/TCIAIG.2011.2148116,True,verified_doi_present
+smith2011asp,article,2011,Answer Set Programming for Procedural Content Generation: A Design Space Approach,IEEE Transactions on Computational Intelligence and AI in Games,10.1109/TCIAIG.2011.2158545,True,verified_doi_present
+gravina2019qd,inproceedings,2019,Procedural Content Generation through Quality Diversity,2019 IEEE Conference on Games (CoG),10.1109/CIG.2019.8848053,True,verified_doi_present
+hunicke2005case,inproceedings,2005,The Case for Dynamic Difficulty Adjustment in Games,Proceedings of the 2005 ACM SIGCHI International Conference on Advances in Computer Entertainment Technology (ACE '05),10.1145/1178477.1178573,True,verified_doi_present
+booth2009l4d,inproceedings,2009,The {AI} Systems of {Left 4 Dead},Artificial Intelligence and Interactive Digital Entertainment (AIIDE) Keynote,no_doi_keynote_or_techreport,True,verified_venue_no_doi
+zohaib2018dda,article,2018,Dynamic Difficulty Adjustment ({DDA}) in Computer Games: A Review,Advances in Human-Computer Interaction,10.1155/2018/5681652,True,verified_doi_present
+gonzalezduque2021fast,inproceedings,2021,Fast Game Content Adaptation Through {Bayesian}-Based Player Modelling,2021 IEEE Conference on Games (CoG),10.1109/CoG52621.2021.9619018,True,verified_doi_present
+kozma2021rpg,inproceedings,2021,Tackling Generation of Combat Encounters in Role-Playing Digital Games,Proceedings of the 21st Conference Information Technologies -- Applications and Theory (ITAT 2021),no_doi_keynote_or_techreport,True,verified_venue_no_doi
+bock1981emirt,article,1981,Marginal Maximum Likelihood Estimation of Item Parameters: Application of an {EM} Algorithm,Psychometrika,10.1007/BF02293801,True,verified_doi_present
+adams2007bocpd,misc,2007,Bayesian Online Changepoint Detection,,arXiv:0710.3742,True,verified_doi_present
+russac2019weighted,inproceedings,2019,Weighted Linear Bandits for Non-Stationary Environments,Advances in Neural Information Processing Systems (NeurIPS),no_doi_keynote_or_techreport,True,verified_venue_no_doi
+li2010linucb,inproceedings,2010,A Contextual-Bandit Approach to Personalized News Article Recommendation,Proceedings of the 19th International Conference on World Wide Web (WWW '10),10.1145/1772690.1772758,True,verified_doi_present
+thompson1933likelihood,article,1933,On the Likelihood That One Unknown Probability Exceeds Another in View of the Evidence of Two Samples,Biometrika,10.1093/biomet/25.3-4.285,True,verified_doi_present
+blackwell1953equivalent,article,1953,Equivalent Comparisons of Experiments,The Annals of Mathematical Statistics,10.1214/aoms/1177729032,True,verified_doi_present
+feldbaum1960dual,article,1960--1961,Dual Control Theory. {I}--{IV},Automation and Remote Control,no_doi_keynote_or_techreport,True,verified_venue_no_doi
+chaloner1995bayesian,article,1995,Bayesian Experimental Design: A Review,Statistical Science,10.1214/ss/1177009939,True,verified_doi_present
+rainforth2024modern,article,2024,Modern Bayesian Experimental Design,Statistical Science,10.1214/23-STS915,True,verified_doi_present
+russo2018ids,article,2018,Learning to Optimize via Information-Directed Sampling,Operations Research,10.1287/opre.2017.1663,True,verified_doi_present
+kaelbling2013integrated,article,2013,Integrated Task and Motion Planning in Belief Space,The International Journal of Robotics Research,10.1177/0278364913484072,True,verified_doi_present
+charnes1959chance,article,1959,Chance-Constrained Programming,Management Science,10.1287/mnsc.6.1.73,True,verified_doi_present
+sui2015safeopt,inproceedings,2015,Safe Exploration for Optimization with {Gaussian} Processes,Proceedings of the 32nd International Conference on Machine Learning (ICML),no_doi_keynote_or_techreport,True,verified_venue_no_doi
+vovk2005algorithmic,book,2005,Algorithmic Learning in a Random World,Springer,10.1007/b106715,True,verified_doi_present
+lei2018distribution,article,2018,Distribution-Free Predictive Inference for Regression,Journal of the American Statistical Association,10.1080/01621459.2017.1307116,True,verified_doi_present
+nemhauser1978analysis,article,1978,An Analysis of Approximations for Maximizing Submodular Set Functions---{I},Mathematical Programming,10.1007/BF01588971,True,verified_doi_present
+carbonell1998mmr,article,1998,"The Use of {MMR}, Diversity-Based Reranking for Reordering Documents and Producing Summaries",ACM SIGIR Forum,10.1145/3130348.3130369,True,verified_doi_present
+ijsselsteijn2013geq,techreport,2013,The Game Experience Questionnaire,Eindhoven University of Technology,no_doi_keynote_or_techreport,True,verified_venue_no_doi
