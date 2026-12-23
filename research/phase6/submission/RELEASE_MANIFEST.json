@@ -1,0 +1,99 @@
+{
+  "schema_version": "1.0",
+  "project": "CAPER",
+  "phase": "Phase 6",
+  "generated_at_utc": "2026-12-23T08:17:59.975982+00:00",
+  "baseline_tag": "v0.5.0",
+  "baseline_commit": "5eedef7460f4d03d0984b081dc88918613b425f0",
+  "branch": "research/phase6-submission-readiness",
+  "head_before_final_commit": "18bb62c78d0e5f6cc1a2b27712d3f07318f167f4",
+  "final_verdict": "D - Additional empirical or human validation required",
+  "human_participants_collected": 0,
+  "artifacts": [
+    {
+      "path": "research/phase6/manuscript/CAPER_Phase6_ToG_Anonymous.pdf",
+      "size_bytes": 560259,
+      "sha256": "dc2a6924fff76e8e6d98c3a12b42b41aaada2bcbf32103ac3649800e0630d5b5"
+    },
+    {
+      "path": "research/phase6/manuscript/CAPER_Phase6_ToG_Full.pdf",
+      "size_bytes": 560260,
+      "sha256": "1db2f3ef90607c01d59f595f19813d08e1646ab1cc42acdbd435848cdf09f52a"
+    },
+    {
+      "path": "research/phase6/manuscript/CAPER_Phase6_ToG_Anonymous.tex",
+      "size_bytes": 213,
+      "sha256": "ae1d9fde39182f0f52e7f536dcf881305da27fbc47e4e7f11bd422f2b8027dea"
+    },
+    {
+      "path": "research/phase6/manuscript/CAPER_Phase6_ToG_Full.tex",
+      "size_bytes": 216,
+      "sha256": "99f27a667100ae6eecd41e913b49d58368c1588f56e6562ebd1c52b08c8926e2"
+    },
+    {
+      "path": "research/phase6/manuscript/manuscript_body_v6.tex",
+      "size_bytes": 32297,
+      "sha256": "44b26388d5fbe8ab7e43a3a9c45939b6ffa0ad1127e49ad17ec5e98907e10aa7"
+    },
+    {
+      "path": "research/phase6/manuscript/author_config.tex",
+      "size_bytes": 2170,
+      "sha256": "5636d24ff2418d159b1f82c6bf7b28e0434db3f025eebb944533859e0c9cd2eb"
+    },
+    {
+      "path": "research/phase6/manuscript/references.bib",
+      "size_bytes": 9173,
+      "sha256": "8bb05e3acb96c793514a1cb3d178ebec955662cfbc093ecba7ff7d7a521c00df"
+    },
+    {
+      "path": "research/phase6/mathematics/math_boundary_verification.json",
+      "size_bytes": 1693,
+      "sha256": "4e6196e04fd0c0f39f36b7cf90d6763ade291a60a27271e85f2f9b9d591b5db5"
+    },
+    {
+      "path": "research/phase6/reproducibility/requirements-phase6-lock.txt",
+      "size_bytes": 4190,
+      "sha256": "a43cd7a3fba5b5a8a8c8bcca4b3ea527480a116406d65a8a3bec819091a51b1c"
+    },
+    {
+      "path": "research/phase6/reproducibility/phase5_repro_check.json",
+      "size_bytes": 290,
+      "sha256": "7fbb508f1ad939dda3a334c26e9a41c2e2798985c1ee52e62e3fefc595908ad5"
+    },
+    {
+      "path": "research/phase6/statistics/phase5_independent_reanalysis.json",
+      "size_bytes": 69196,
+      "sha256": "77000c82ae52698ca3b137f131a92826c9fc46f233316b1a090459dcc54e8bf0"
+    },
+    {
+      "path": "research/phase6/experiments/falsification_30seed_results.json",
+      "size_bytes": 154589,
+      "sha256": "4b7c458140356fec832fadcaba7ebc63b3ca88e6615dda9d0683fedc846ba6aa"
+    },
+    {
+      "path": "research/phase6/robustness/sensitivity_10seed_results.json",
+      "size_bytes": 24585,
+      "sha256": "c0d364c6c78d860c98193b1ab0dd961a6407c3708b9572667f01e38333d6f431"
+    },
+    {
+      "path": "research/phase6/manifests/08_ENVIRONMENT_MANIFEST.json",
+      "size_bytes": 7287,
+      "sha256": "703de3384a58108f33856167bd56fd27a3eeedddd4a69ad062d11455c50da877"
+    },
+    {
+      "path": "research/phase6/literature/18_CITATION_VERIFICATION.csv",
+      "size_bytes": 5058,
+      "sha256": "27ae01c486e4278d491336b028831b69d60af63dfed029d85f5e66caa589f5b4"
+    },
+    {
+      "path": "research/phase6/reports/33_RESEARCH_CLAIM_VERDICTS.csv",
+      "size_bytes": 1992,
+      "sha256": "cbbce2ecc5357f371e7c0a34280fe2a9868eacf4750f594e16323709900c7a14"
+    },
+    {
+      "path": "research/phase6/reports/34_PHASE6_FINAL_VERDICT.md",
+      "size_bytes": 9560,
+      "sha256": "854f40dc79432a17d8c2b0ae8f4ae793926f69f32e0bef233faaed013f39b7a6"
+    }
+  ]
+}

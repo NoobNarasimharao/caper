@@ -1,0 +1,17 @@
+claim_id,claim_summary,evidence_file,statistical_verdict,phase6_verdict
+C1,GH3 exact on N(01) moments k<=5,math_boundary_verification.json,max_err=8.88e-16,Verified
+C2,GH3 accuracy on non-smooth V1,scalability_and_quadrature.json,mean_err=0.0193 max_err=0.0669,Partially Supported
+C3,Student-t df=4 log-likelihood matches scipy,math_boundary_verification.json,const_spread=6.66e-16,Verified
+C4,Extreme posterior normalization and zero-sigma finiteness,math_boundary_verification.json,all_pass=True sum=1.0,Verified
+C5,Global Blackwell monotonicity of lookahead,Phase 5 probe,unclipped_step0_diff=-0.125,Contradicted
+C6,Static (1-1/e) submodular diversity guarantee,math_boundary_verification.json,normalized_sequential_history,Contradicted
+C7,Non-oracle EM-IRT latent skill recovery,em_irt_calibration_audit.json,uniform_r=0.78-0.95 const_init=-0.949 skewed=0.507,Partially Supported
+C8,Nominal 95% predictive interval coverage,em_irt_calibration_audit.json,5seed_mean=0.9538 120p=0.9544 ECE=0.0250,Verified
+C9,Deterministic reproducibility of Phase 5,phase5_repro_check.json,max_abs_diff=1.11e-16 (405/405),Verified
+C10,Adaptive v0.4 beats H=1 on full 30-step session,phase5_independent_reanalysis.json,diff=-0.00157 holm=7.51e-3 g=-0.547,Partially Supported
+C11,Adaptive v0.4 improves cold-start (t<4) over H=1,phase5_independent_reanalysis.json,diff=-0.01327 holm=2.29e-12 g=-1.405 48/50,Verified
+C12,Adaptive v0.4 matches Always-H2 at <15% lookahead,phase5_independent_reanalysis.json,diff=-0.00007 p=0.752 h2_rate=0.138,Verified
+C13,Adaptive v0.4 beats fair non-oracle DDA/bandits on mismatch,phase5_independent_reanalysis.json,diff=-0.0081 to -0.0719 holm<=7.73e-7,Verified
+C14,Universal dominance across OOD/jump scenarios,generalization_20seed_results.json,fails_jumps_and_frostpeak,Contradicted
+C15,Sub-5ms core CPU decision latency,scalability_and_quadrature.json,mean=4.28ms p95=11.97ms api=23.68ms,Verified
+C16,Human player experience improved,caper.db,participants=0,Unsupported
