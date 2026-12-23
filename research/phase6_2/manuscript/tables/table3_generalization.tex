@@ -1,0 +1,26 @@
+\begin{table*}[!t]
+\centering
+\caption{20-Seed Generalization Stress Tests (All 11 Scenarios). Cell Format: Mean Mismatch / Overload Rate.}
+\label{tab:generalization}
+\footnotesize
+\renewcommand{\arraystretch}{0.90}
+\setlength{\tabcolsep}{5.2pt}
+\begin{tabular}{lcccc}
+\toprule
+Scenario & EM-IRT DDA & Warm D-LinUCB & Matched $H{=}1$ & CAPER \\
+\midrule
+Decoupled Shifted Linear & 0.2365 / 0.0750 & 0.2735 / 0.2119 & 0.2105 / 0.0583 & \textbf{0.2081} / 0.0575 \\
+Decoupled Sigmoid & 0.2436 / 0.0954 & 0.2976 / 0.2479 & 0.2160 / 0.0692 & \textbf{0.2141} / 0.0688 \\
+Heavy-Tail Noise (Student-$t$) & 0.2428 / 0.1019 & 0.2804 / 0.2223 & 0.2318 / 0.0798 & \textbf{0.2292} / 0.0758 \\
+High Observation Noise ($\sigma{=}0.18$) & 0.2317 / 0.0758 & 0.2697 / 0.1898 & 0.2147 / 0.0521 & \textbf{0.2125} / 0.0515 \\
+Gradual Skill Drift & 0.2318 / 0.0917 & 0.2862 / 0.2233 & 0.2311 / 0.0729 & \textbf{0.2298} / 0.0723 \\
+Bidirectional Jumps ($\pm 0.30$)$^\dagger$ & \textbf{0.2358} / 0.1000 & 0.2837 / 0.2346 & 0.2454 / 0.0917 & 0.2438 / 0.0908 \\
+Transient 1--2 Step Slumps & 0.2314 / 0.0871 & 0.2745 / 0.2115 & 0.2146 / 0.0600 & \textbf{0.2115} / 0.0590 \\
+25\% Missing Observations & 0.2262 / 0.0704 & 0.2682 / 0.1890 & 0.2084 / 0.0390 & \textbf{0.2061} / 0.0390 \\
+Short Session ($T{=}6$) & 0.2409 / 0.0677 & 0.2688 / 0.1615 & 0.2285 / 0.0385 & \textbf{0.2163} / 0.0292 \\
+Long Session ($T{=}45$) & 0.2237 / 0.0642 & 0.2641 / 0.1835 & 0.2036 / 0.0399 & \textbf{0.2020} / 0.0392 \\
+Unseen Frostpeak + 2 Arch.$^\dagger$ & \textbf{0.2555} / 0.0475 & 0.2869 / 0.1128 & 0.2621 / 0.0664 & 0.2601 / 0.0653 \\
+\bottomrule
+\multicolumn{5}{l}{\footnotesize \textbf{Bold}: lowest mismatch per scenario. $^\dagger$Failure regimes where EM-IRT DDA achieves lower mismatch than CAPER.}
+\end{tabular}
+\end{table*}

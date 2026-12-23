@@ -1,0 +1,30 @@
+\begin{table*}[!t]
+\centering
+\caption{Independent 50-Seed Benchmark (All 15 Evaluated Algorithms, 12{,}000 Encounters/Method). Best Non-Oracle Values in \textbf{Bold} (Ties Shared).}
+\label{tab:benchmark50}
+\setlength{\tabcolsep}{4.8pt}
+\begin{tabular}{lccccccc}
+\toprule
+Method & Mismatch $\downarrow$ & Cold ($t{<}4$) $\downarrow$ & Overload $\downarrow$ & Flow Proxy $\uparrow$ & Unique $\uparrow$ & Skill MAE $\downarrow$ & $H{=}2$ Rate$^{\S}$ \\
+\midrule
+Fixed Encounter & 0.3117$\pm$0.0181 & 0.3134 & 0.1018 & 0.3063 & 2.73 & 0.2940 & 0.0000 \\
+Uniform Random & 0.3420$\pm$0.0140 & 0.3403 & 0.1572 & 0.2161 & \textbf{20.00} & 0.2603 & 0.0000 \\
+Heuristic DDA & 0.2085$\pm$0.0069 & 0.2331 & \textbf{0.0246} & 0.4223 & 9.44 & 0.1725 & 0.0000 \\
+EM-IRT DDA & 0.2241$\pm$0.0091 & 0.2436 & 0.0649 & 0.3463 & 9.31 & 0.1343 & 0.0000 \\
+Cold LinUCB & 0.2635$\pm$0.0139 & 0.2958 & 0.1475 & 0.3027 & 15.35 & 0.2527 & 0.0000 \\
+Warm D-LinUCB & 0.2647$\pm$0.0134 & 0.2736 & 0.1851 & 0.2462 & 10.53 & 0.2246 & 0.0000 \\
+Warm Thompson Sampling & 0.2722$\pm$0.0137 & 0.2774 & 0.1690 & 0.2662 & 14.22 & 0.2316 & 0.0000 \\
+Warm GP-UCB & 0.2390$\pm$0.0114 & 0.2442 & 0.1383 & 0.3041 & 11.16 & 0.2652 & 0.0000 \\
+Matched $H{=}1$ & 0.2019$\pm$0.0116 & 0.2395 & 0.0393 & 0.4248 & 10.61 & 0.0728 & 0.0000 \\
+Always-$H{=}2$$^\dagger$ & \textbf{0.2004}$\pm$0.0119 & \textbf{0.2263} & 0.0393 & 0.4308 & 10.53 & \textbf{0.0700} & 0.9999 \\
+CAPER (no anchor)$^\ddagger$ & \textbf{0.2004}$\pm$0.0120 & \textbf{0.2263} & 0.0396 & \textbf{0.4313} & 10.57 & 0.0711 & 0.1380 \\
+CAPER & \textbf{0.2004}$\pm$0.0120 & \textbf{0.2263} & 0.0396 & \textbf{0.4313} & 10.57 & 0.0711 & 0.1380 \\
+\midrule
+CC-MOR (Oracle$^*$) & 0.2966$\pm$0.0175 & 0.2910 & 0.2147 & 0.2339 & 13.37 & 0.2013 & 0.0000 \\
+Heuristic-RF DDA (Oracle$^*$) & 0.2027$\pm$0.0089 & 0.2252 & 0.0248 & 0.4213 & 8.33 & 0.1256 & 0.0000 \\
+Oracle BRS-EC$^*$ & 0.1824$\pm$0.0108 & 0.2129 & 0.0300 & 0.4818 & 9.98 & 0.0484 & 0.0000 \\
+\bottomrule
+\multicolumn{8}{l}{\footnotesize $^*$Oracle references train on simulator ground-truth skill. $^\dagger$1/12{,}000 steps had one safe candidate, skipping lookahead.} \\
+\multicolumn{8}{l}{\footnotesize $^\ddagger$Anchor preservation disabled; matches CAPER to 4 decimal places. $^{\S}$Descriptive compute rate (not optimized).}
+\end{tabular}
+\end{table*}

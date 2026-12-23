@@ -1,0 +1,325 @@
+% Authoritative Shared IEEE Transactions on Games Manuscript Source (Phase 6.2)
+% Single source compiling identical scientific content into:
+%   - CAPER_Phase6_2_ToG_Anonymous.pdf (\anonymoustrue)
+%   - CAPER_Phase6_2_ToG_Full.pdf      (\anonymousfalse)
+
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{algorithmic}
+\usepackage{algorithm}
+\usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage{url}
+\usepackage{placeins}
+\usepackage{hyperref}
+
+\input{author_config.tex}
+
+\ifanonymous
+  \hypersetup{
+    pdfauthor={},
+    pdftitle={CAPER: Adaptive Bayesian Value-of-Information Planning for Cold-Start Player Modelling and Procedural Encounter Generation},
+    pdfsubject={},
+    pdfkeywords={Procedural content generation, dynamic difficulty adjustment, Bayesian player modeling, value of information, changepoint detection},
+    pdfcreator={},
+    pdfproducer={}
+  }
+\else
+  \hypersetup{
+    pdfauthor={\CaperFirstAuthor},
+    pdftitle={CAPER: Adaptive Bayesian Value-of-Information Planning for Cold-Start Player Modelling and Procedural Encounter Generation},
+    pdfsubject={IEEE Transactions on Games},
+    pdfkeywords={Procedural content generation, dynamic difficulty adjustment, Bayesian player modeling, value of information, changepoint detection}
+  }
+\fi
+
+\begin{document}
+
+\title{CAPER: Adaptive Bayesian Value-of-Information Planning for Cold-Start Player Modelling and Procedural Encounter Generation}
+
+\ifanonymous
+  \author{Anonymous Author(s)}
+  \markboth{IEEE Transactions on Games}{}
+\else
+  \CaperFullAuthorBlock
+\fi
+
+\maketitle
+
+\begin{abstract}
+Adaptive procedural encounter generation seeks to match tactical challenge to an unfamiliar player's latent skill while avoiding premature overload and maintaining low decision latency. Static and reactive difficulty adjustment rules adapt slowly under noisy telemetry, whereas contextual bandits typically lack explicit overload bounds and active early probing. This paper introduces CAPER, a closed-loop Bayesian encounter generation framework combining non-oracle player-grouped difficulty modeling, changepoint-aware sequential skill tracking, predicted overload chance constraints, encounter diversity scoring, and adaptively gated two-step planning that concentrates lookahead during cold start and detected regime shifts. In an independent 50-seed synthetic evaluation with 12{,}000 encounters per method, CAPER reduces cold-start ($t{<}4$) difficulty mismatch from $0.2395$ to $0.2263$ relative to a matched single-step control (approximately $5.5\%$ relative reduction; Hedges' $g{=}-1.40$). With two-step lookahead invoked on $13.8\%$ of encounters, no statistically significant full-session mismatch difference was detected relative to always-on two-step planning, while mean algorithm-only latency fell from $7.40$\,ms to $4.28$\,ms. Generalization tests reveal two consistent failure regimes---abrupt bidirectional skill jumps and unseen enemy archetypes without retraining---where reactive continuous adjustment achieves lower mismatch, and heuristic adjustment yields lower empirical overload across most stress conditions. All evidence is simulation-based; human playtesting remains future work.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Experience-driven procedural content generation, dynamic difficulty adjustment, Bayesian online changepoint detection, belief-space planning, value of information, chance-constrained optimization.
+\end{IEEEkeywords}
+
+\section{Introduction}
+\IEEEPARstart{P}{rocedural} content generation (PCG) in combat-oriented games increasingly adapts encounter structure to individual players rather than relying on static difficulty tiers~\cite{yannakakis2011experience,togelius2011sbpcg}. Online encounter recomposition must satisfy four competing goals: respecting compositional enemy and spawn constraints~\cite{smith2011asp,kozma2021rpg}, estimating latent player skill rapidly during early cold-start encounters~\cite{gonzalezduque2021fast,zohaib2018dda}, limiting severe difficulty spikes that overwhelm novices, and preserving tactical variety to avoid repetitive loops.
+
+Static and reactive Dynamic Difficulty Adjustment (DDA) methods modify enemy parameters directly from recent strain~\cite{hunicke2005case,booth2009l4d}, which can oscillate under noisy observations and omit forward risk awareness. Contextual bandits~\cite{li2010linucb,russac2019weighted,thompson1933likelihood} explore online but rarely separate latent player skill from encounter features or enforce predictive overload bounds. Conversely, multi-step belief-space planning accelerates cold-start learning by valuing future information, but running lookahead on every encounter incurs avoidable computational overhead once skill uncertainty narrows.
+
+This paper introduces \textbf{CAPER} (\emph{Context-Aware Player-Experience-Based Encounter Recomposition}), an adaptive Bayesian framework built atop established probabilistic modeling and constrained selection techniques. Rather than proposing a new foundational inference algorithm, CAPER integrates non-oracle prediction, sequential belief filtering, risk-constrained scoring, and gated lookahead into a cohesive encounter loop evaluated against matched single-step and always-on controls. The contributions are fourfold:
+\begin{enumerate}
+  \item A non-oracle Bayesian player-modeling and encounter-selection framework coupling uncertainty-aware difficulty prediction with sequential skill and playstyle tracking.
+  \item An adaptively gated two-step lookahead mechanism that concentrates information acquisition during cold-start encounters and detected regime changes.
+  \item A constrained encounter-selection formulation balancing expected challenge suitability, predicted overload risk, behavioral and contextual fit, and encounter diversity.
+  \item An independent simulation evaluation characterizing cold-start gains, computational trade-offs, component ablations, calibration limits, and concrete failure regimes.
+\end{enumerate}
+
+\section{Related Work}
+\subsection{Experience-Driven and Constrained PCG}
+Experience-driven PCG guides content synthesis using models of player state and response~\cite{yannakakis2011experience,togelius2011sbpcg}. Constraint-based solvers~\cite{smith2011asp} and combinatorial role-playing encounter generators~\cite{kozma2021rpg} guarantee valid enemy compositions, while quality-diversity archives generate diverse repertoires offline~\cite{gravina2019qd}. CAPER operates on constraint-valid candidate pools but focuses on sequential online selection under latent player uncertainty.
+
+\subsection{DDA and Bayesian Skill Estimation}
+Classical DDA controllers~\cite{hunicke2005case,booth2009l4d,zohaib2018dda} tune scalar pacing metrics reactively. Gonz\'{a}lez-Duque et al.~\cite{gonzalezduque2021fast} demonstrated fast skill identification using Bayesian Item Response Theory (IRT) and Gaussian Process task selection. Classical marginal maximum likelihood via EM~\cite{bock1981emirt} estimates latent traits from response logs. CAPER adapts this idea through an EM-inspired alternating estimation loop fitted strictly on player-disjoint observable telemetry without simulator ground-truth skill labels.
+
+\subsection{Non-Stationary Sequential Decision-Making}
+Linear UCB~\cite{li2010linucb}, discounted non-stationary bandits~\cite{russac2019weighted}, and Thompson Sampling~\cite{thompson1933likelihood} balance exploration and exploitation from sequential feedback. In parallel, Bayesian Online Changepoint Detection (BOCPD)~\cite{adams2007bocpd} tracks abrupt regime shifts through run-length posteriors. CAPER adopts a truncated $K$-hypothesis log-space BOCPD filter with heavy-tailed likelihoods so transient noise does not discard accumulated player history.
+
+\subsection{Constrained and Risk-Aware Selection}
+Chance-constrained programming~\cite{charnes1959chance} and safe Gaussian Process exploration (e.g., SafeOpt~\cite{sui2015safeopt}) restrict actions to probabilistically safe subsets. To prevent repetitive selections without collapsing challenge fit, diversity re-ranking employs diminishing-returns criteria~\cite{carbonell1998mmr,nemhauser1978analysis}. CAPER combines a predictive overload chance bound with normalized concave-coverage diversity scoring and split-conformal-inspired uncertainty scaling~\cite{vovk2005algorithmic,lei2018distribution}.
+
+\subsection{Active Information Acquisition and Belief-Space Planning}
+Dual control~\cite{feldbaum1960dual}, Bayesian experimental design~\cite{chaloner1995bayesian,rainforth2024modern}, Information-Directed Sampling~\cite{russo2018ids}, and belief-space planning~\cite{kaelbling2013integrated} formalize the value of probing informative actions~\cite{blackwell1953equivalent}. Most full belief-space planners are computationally expensive for every-encounter execution. CAPER addresses this gap by combining a frugal two-step Expected Value of Sample Information (EVSI) proxy with an adaptive horizon gate, reserving lookahead for high-uncertainty phases.
+
+\section{Problem Formulation}
+At encounter step $t \in \{0, \dots, T{-}1\}$ within game region $r_t$, world context $\mathbf{x}_t$ (terrain foliage, elevation variance, chokepoint, visibility, and cover factors), and recent encounter history $\mathcal{E}_t$, a discrete constraint engine supplies a finite pool of valid enemy compositions $\mathcal{C}_r = \{a_1, \dots, a_N\}$. A player is characterized by unobserved latent skill $\theta_t \in [0, 1]$ and a five-dimensional playstyle vector $\mathbf{b}_t \in [0, 1]^5$ (aggressive, defensive, balanced, evasive, and resource-conscious tendencies).
+
+Given a discrete posterior belief $\mathbf{p}_t$ over a skill grid $\{c_g\}_{g=1}^{G} \subset [0.05, 0.95]$ ($G{=}31$), each skill node maps to a region-clipped target difficulty:
+\begin{equation}
+\begin{aligned}
+  D^*(c_g, r_t) = \mathrm{clip}\bigl(&0.22 + 0.63\,c_g, \\
+  &D_{\min}(r_t),\; D_{\max}(r_t)\bigr).
+\end{aligned}
+\label{eq:target_diff}
+\end{equation}
+Following encounter $a_t$, the system receives combat telemetry $\boldsymbol{\tau}_t$ (completion, survival, duration, damage, action counts, and resource expenditure), summarized into observed experienced strain $y_t \in [0, 1]$. For candidate $a \in \mathcal{C}_r$ with predictive mean $\hat{\mu}_{a,g}$, model uncertainty $\sigma_{\text{RF},a,g}$, and total predictive standard deviation $\sigma_{\text{tot},a,g}$, the posterior-averaged challenge suitability and predicted overload probability are
+\begin{align}
+  \bar{Q}_d(a) &= \sum_{g=1}^{G} p_{t,g} \exp\!\left(-\frac{(\hat{\mu}_{a,g} - D^*(c_g, r_t))^2}{2(\sigma_Q^2 + \sigma_{\text{RF},a,g}^2)}\right), \label{eq:qd} \\
+  R_{\text{over}}(a; \mathbf{p}_t) &= \sum_{g=1}^{G} p_{t,g}\,\mathbb{P}\!\left(D > D^*(c_g, r_t) + \delta_{\text{over}} \mid a, c_g\right), \label{eq:chance}
+\end{align}
+where $\sigma_Q = 0.18$, $\delta_{\text{over}} = 0.25$, and the Gaussian tail probability uses $\sigma_{\text{tot},a,g}$.
+
+Candidate selection also evaluates behavioral compatibility $Q_b(a; \hat{\mathbf{b}}_t) \in [0,1]$, contextual terrain compatibility $Q_c(a; \mathbf{x}_t) \in [0,1]$, and history-dependent encounter diversity $S_{\text{div}}(a; \mathcal{E}_t) \in [0,1]$. Letting $u_b \in [0,1]$ denote playstyle posterior uncertainty, the exact single-step base score implemented by CAPER is
+\begin{equation}
+\begin{aligned}
+  J_1(a) = &\; w_d\,\bar{Q}_d(a) + w_b(1 - u_b)\,Q_b(a) \\
+  &+ w_n\,S_{\text{div}}(a) + w_c\,Q_c(a) + 0.5\,w_b\,u_b,
+\end{aligned}
+\label{eq:j1}
+\end{equation}
+with fixed weights $(w_d, w_b, w_n, w_c) = (0.50, 0.18, 0.18, 0.14)$ summing to $1.0$. The term $0.5\,w_b\,u_b$ offsets behavioral weight attenuation uniformly across candidates when playstyle is uncertain. The predicted feasible candidate set is
+\begin{equation}
+  \mathcal{S}(\mathbf{p}_t) = \{a \in \mathcal{C}_r : R_{\text{over}}(a; \mathbf{p}_t) \le \alpha\}, \qquad \alpha = 0.20.
+  \label{eq:feasible}
+\end{equation}
+If $\mathcal{S}(\mathbf{p}_t) = \emptyset$, selection falls back to candidates within $0.025$ of the minimum predicted overload probability, $\{a \in \mathcal{C}_r : R_{\text{over}}(a;\mathbf{p}_t) \le \min_{a'} R_{\text{over}}(a';\mathbf{p}_t) + 0.025\}$, maximizing total score among them.
+
+\begin{figure*}[!t]
+  \centering
+  \includegraphics[width=0.90\textwidth]{figures/fig1_architecture.pdf}
+  \caption{Closed-loop CAPER encounter generation architecture. Valid candidates are scored under the current Bayesian belief and predicted overload bound; the adaptive horizon gate invokes two-step Gauss-Hermite lookahead only during cold start ($t{<}4$) or elevated changepoint probability ($p_{\text{shift}}{\ge}0.20$).}
+  \label{fig:arch}
+\end{figure*}
+
+\section{Proposed Methodology}
+Fig.~\ref{fig:arch} summarizes the closed-loop CAPER pipeline. The primary evaluated configuration corresponds to implementation version \texttt{caper-bhbrs-v0.4.0}; full parameter tables and code mappings are provided in Supplement~A.
+
+\subsection{Non-Oracle Difficulty Prediction}
+Offline training uses strictly observable encounter trajectories generated from 44 synthetic players (25 encounters each), split by player into 26 training, 9 validation, and 9 unseen test players without exposing simulator ground-truth skill labels. Because a Random Forest regressor does not define a parametric item-response likelihood, we employ an \emph{EM-inspired alternating estimation} procedure over five cross-fitted iterations:
+\begin{itemize}
+  \item \textbf{Initialization:} Training players are ranked by observable combat outcomes (baseline encounter threat plus completion indicator minus experienced strain) and mapped linearly onto $[0.16, 0.90]$ to break latent-scale symmetry.
+  \item \textbf{Surrogate Fit (M-like step):} Within 5-fold player-grouped cross-fitting, a 100-tree Random Forest predicts experienced strain $y$ from 18 compositional, latent-skill, playstyle, and terrain features.
+  \item \textbf{Skill Update (E-like step):} Out-of-fold predictions evaluate a Student-$t$ likelihood ($\nu{=}4$) over grid $\{c_g\}$ to compute each player's posterior mean skill, which is re-anchored in rank order onto $[0.16, 0.90]$ for identifiability.
+\end{itemize}
+On unseen validation players (inferring skill from the first 12 encounters and evaluating on the remaining 13), residual quantiles fit uncertainty scale $s_{\text{RF}}$ and aleatoric noise floor $\sigma_{\text{obs}}$, yielding total predictive variance
+\begin{equation}
+  \sigma_{\text{tot}}^2 = \bigl(s_{\text{RF}}\max(\sigma_{\text{RF}}, 0.02)\bigr)^2 + \sigma_{\text{obs}}^2.
+\end{equation}
+During online deployment, an out-of-distribution (OOD) wrapper computes the root-mean-square diagonal $z$-distance over 10 structural composition and terrain features relative to offline training statistics. When this distance exceeds $2.2$, an inflation term $0.045(z_{\text{rms}} - 2.2)$ is added in quadrature to $\sigma_{\text{RF}}$ and $\sigma_{\text{tot}}$. Candidates containing enemy archetypes absent from training fall back to the additive baseline difficulty heuristic with elevated predictive uncertainty ($\sigma_{\text{tot}}{=}0.145$).
+
+\subsection{Sequential Player Belief Tracking}
+Online skill tracking maintains up to $K{=}4$ run-length hypotheses $r \in \{0,1,\dots\}$ over grid $\{c_g\}$ using truncated log-space BOCPD~\cite{adams2007bocpd}. Between steps, each hypothesis applies reflective tridiagonal local diffusion ($\epsilon_{\text{drift}}{=}0.032$) and branches under changepoint hazard $h{=}0.025$ (with optional longest-run anchor preservation floored at log-weight $-7.5$ in the default evaluation setup; Supplement~A). Observations update beliefs via a Student-$t$ log-likelihood ($\nu{=}4$):
+\begin{equation}
+\begin{aligned}
+  \log \mathcal{L}(y_t \mid g) = &-\frac{\nu+1}{2}\log\!\left(1 + \frac{(y_t - \hat{\mu}_g)^2}{\nu\, v_g}\right) \\
+  &- \frac{1}{2}\log v_g,
+\end{aligned}
+\label{eq:studentt}
+\end{equation}
+where $v_g = \max(\sigma_{\text{tot},g}^2, 10^{-4})$. The changepoint probability $p_{\text{shift},t}$ aggregates posterior mass over run lengths $r \le 1$. Independently, playstyle $\hat{\mathbf{b}}_t$ tracks offensive, defensive, and evasive actions via a discounted $K$-hypothesis Dirichlet-Multinomial filter (discount $0.92$, hazard $0.04$) alongside Beta resource-discipline filtering.
+
+\subsection{Constrained Selection and Encounter Diversity}
+Feasibility filtering~\eqref{eq:feasible} limits predicted overload probability rather than guaranteeing zero empirical overload under model misspecification or heavy-tailed noise. To discourage repeated enemy squads, let $\bar{n}_e^{(t)} = \sum_{\tau=1}^{W} 0.65^{W-\tau} c_{e,t-\tau}$ denote the exponentially decayed count of archetype $e$ over the last $W{=}8$ encounters (with $c_e$ denoting counts in candidate $a$). Diversity is scored as
+\begin{equation}
+  S_{\text{div}}(a) = \frac{\sum_{e:\, c_e > 0}\!\left(\sqrt{\bar{n}_e^{(t)} + c_e} - \sqrt{\bar{n}_e^{(t)}}\right)}{\sum_{e:\, c_e > 0}\sqrt{c_e}} \in [0, 1].
+  \label{eq:div}
+\end{equation}
+
+\subsection{Adaptively Gated Two-Step Lookahead}
+Early cold-start encounters carry high posterior entropy, making informative probes valuable; once belief narrows, lookahead yields diminishing returns. The planning horizon $H_t$ activates two-step evaluation via
+\begin{equation}
+  H_t = \begin{cases}
+    2 & \text{if } t < 4 \;\lor\; p_{\text{shift}, t} \ge 0.20, \\
+    1 & \text{otherwise.}
+  \end{cases}
+  \label{eq:gate}
+\end{equation}
+When $H_t = 2$ and more than one eligible candidate remains, the top $M{=}8$ eligible candidates ranked by $J_1(a) + 0.15\,\sigma_{\text{ep}}(a)$ (where $\sigma_{\text{ep}}$ is posterior predictive epistemic spread across skill nodes) undergo 3-point Gauss-Hermite outcome quadrature:
+\begin{equation}
+  y^{(m)}(a) = \mathrm{clip}\!\left(\mu_y(a) + z_m\,\sigma_y(a),\; 0.01,\; 0.99\right),
+\end{equation}
+with $(z_m, w_m) \in \{(-\sqrt{3}, 1/6),\, (0, 2/3),\, (+\sqrt{3}, 1/6)\}$. Here $\mu_y(a)$ and $\sigma_y^2(a)$ denote the marginalized predictive mean and variance (epistemic plus expected $\sigma_{\text{tot}}^2$). Each branch yields a hypothetical posterior $\mathbf{p}_{t+1}^{(m)}(a)$ via~\eqref{eq:studentt} and updates decayed history counts to evaluate optimal next-step feasible utility $V_1(\mathbf{p}_{t+1}^{(m)}(a))$ relative to the no-learning baseline $V_1(\mathbf{p}_t)$. Adding the clipped heuristic EVSI proxy bonus
+\begin{equation}
+  B_{\text{EVSI}}(a) = \gamma \max\!\left(0,\; \sum_{m=1}^{3} w_m\, V_1\!\left(\mathbf{p}_{t+1}^{(m)}(a)\right) - V_1(\mathbf{p}_t)\right),
+  \label{eq:evsi}
+\end{equation}
+with bonus coefficient $\gamma = 1.40$, produces $J_{\text{total}}(a) = J_1(a) + B_{\text{EVSI}}(a)$. This heuristic does not solve a globally optimal belief-space MDP; Algorithm~\ref{alg:caper} summarizes one decision cycle.
+
+\begin{algorithm}[!htb]
+\caption{CAPER Decision and Belief-Update Cycle}
+\label{alg:caper}
+\begin{algorithmic}[1]
+\REQUIRE Context $\mathbf{x}_t$, valid pool $\mathcal{C}_r$, belief $(\mathbf{p}_t, \hat{\mathbf{b}}_t, t, p_{\text{shift},t})$
+\ENSURE Encounter $a_t^*$ and updated belief $(\mathbf{p}_{t+1}, \hat{\mathbf{b}}_{t+1})$
+\STATE Predict $(\hat{\mu}_{a,g}, \sigma_{\text{RF},a,g}, \sigma_{\text{tot},a,g})$ via OOD-adjusted model
+\STATE Compute $\bar{Q}_d, R_{\text{over}}, Q_b, Q_c, S_{\text{div}}$, and base score $J_1$ via~\eqref{eq:qd}--\eqref{eq:j1}
+\STATE Form feasible set $\mathcal{S}(\mathbf{p}_t)$ via~\eqref{eq:feasible}; if empty, keep candidates within $0.025$ of minimum $R_{\text{over}}$
+\STATE Initialize $J_{\text{total}}(a) \leftarrow J_1(a)$
+\IF{more than one eligible candidate \AND ($t < 4$ \OR $p_{\text{shift},t} \ge 0.20$)}
+  \FOR{top $M{=}8$ eligible $a$ ranked by $J_1(a) + 0.15\,\sigma_{\text{ep}}(a)$}
+    \STATE Evaluate 3-point Gauss-Hermite outcomes $y^{(m)}(a)$
+    \STATE Simulate posteriors $\mathbf{p}_{t+1}^{(m)}(a)$ via~\eqref{eq:studentt}
+    \STATE $J_{\text{total}}(a) \leftarrow J_1(a) + B_{\text{EVSI}}(a)$ via~\eqref{eq:evsi}
+  \ENDFOR
+\ENDIF
+\STATE Select $a_t^* \leftarrow \arg\max J_{\text{total}}(a)$ over eligible candidates
+\STATE Observe telemetry $\boldsymbol{\tau}_t \to y_t$; update $\hat{\mathbf{b}}_{t+1}$ and $\mathbf{p}_{t+1}$
+\end{algorithmic}
+\end{algorithm}
+
+\section{Theoretical Properties and Limitations}
+Analytical and numerical inspection establishes six boundaries separating empirical performance from global theoretical guarantees (full diagnostics in Supplement~B):
+\begin{enumerate}
+  \item \textbf{Quadrature Accuracy:} Three-point Gauss-Hermite integration is exact for Gaussian moments through order five, but provides only an approximation across non-smooth discrete candidate and chance-constraint boundaries inside $V_1(\mathbf{p}_{t+1})$.
+  \item \textbf{Heuristic EVSI Proxy:} Under fixed unconstrained action sets, convexity of the max-utility operator ensures non-negative Blackwell value of information~\cite{blackwell1953equivalent}. Belief-dependent chance constraints $\mathcal{S}(\mathbf{p})$ break global convexity (negative unclipped one-step differences occur near feasibility edges; Supplement~B), so $B_{\text{EVSI}}$ is a heuristic non-negative proxy rather than exact EVSI.
+  \item \textbf{Diversity Bounds:} Because~\eqref{eq:div} normalizes a concave square-root coverage gain over exponentially decaying history counts, it does not automatically inherit classical $(1{-}1/e)$ monotone submodular set-function guarantees~\cite{nemhauser1978analysis}.
+  \item \textbf{Identifiability and Initialization:} Non-parametric EM-inspired latent skill recovery is invariant only up to monotonic distortion and polarity flips; uninformative constant initialization can invert skill ordering, requiring observable outcome-rank initialization and rank anchoring.
+  \item \textbf{Exchangeability Under Sequential Data:} Sequential adaptive encounter histories violate the i.i.d.\ exchangeability assumption required by distribution-free split-conformal coverage guarantees~\cite{lei2018distribution}.
+  \item \textbf{Predicted vs.\ Empirical Safety:} The bound $R_{\text{over}}(a;\mathbf{p}_t) \le \alpha$ constrains model-predicted overload probability under a Gaussian tail approximation; it does not guarantee empirical overload rates below $\alpha$ under unmodeled shift or heavy-tailed noise.
+\end{enumerate}
+
+\section{Experimental Setup}
+\subsection{Simulator, Archetypes, and Shared Assumptions}
+The nominal environment models combat exchanges across four regional contexts from physical enemy attributes (health, attack damage, movement speed, and role synergies), terrain modifiers, and stochastic execution variance (full equations in Supplement~C). Experienced strain combines normalized health loss ($0.42$), resource depletion ($0.28$), combat duration normalized to $65$\,s ($0.25$), and a failure penalty ($0.25$). Eight synthetic player archetypes (novice to expert; aggressive, defensive, evasive, and balanced profiles) span latent skills $0.24$--$0.86$ with telemetry noise standard deviation $0.05$. Candidate pools enumerate constraint-valid enemy squads per region.
+
+\emph{Shared-Assumption Disclosure:} Both the nominal simulator and CAPER use the same linear target-difficulty mapping $0.22 + 0.63\theta$ and suitability bandwidth $\sigma_Q{=}0.18$. To test sensitivity to this alignment, generalization stress tests evaluate decoupled alternative simulators with altered strain weights ($0.50$ HP, $0.22$ resource, $0.16$ duration over $52$\,s), elite--commander synergy multipliers ($1.15\times$), shifted-linear and sigmoidal ideal-difficulty curves, Student-$t$ heavy-tailed noise, elevated Gaussian noise, gradual drift, abrupt $\pm 0.30$ bidirectional skill jumps, transient 1--2 step slumps, $25\%$ missing observations, short ($T{=}6$) and long ($T{=}45$) sessions, and an unseen alpine region introducing two untrained enemy archetypes. All synthetic outcomes represent modeled agent behavior, not real human play.
+
+\subsection{Evaluation Protocol and Baselines}
+All development cohorts, tuning runs, and previously inspected evaluation runs were excluded from confirmatory testing; the offline difficulty surrogate remained frozen throughout (complete seed registry in Supplement~E). Confirmatory evaluation executes \textbf{50 independent held-out seeds} (8 archetypes $\times$ 30 encounters = $12{,}000$ encounters per method) across 15 algorithms grouped into:
+\begin{itemize}
+  \item \textbf{Naive and DDA (4):} Fixed Encounter, Uniform Random, Heuristic DDA (deterministic formula), and EM-IRT DDA (using CAPER's exact non-oracle surrogate).
+  \item \textbf{Contextual Bandits (4):} Cold LinUCB, Warm D-LinUCB, Warm Thompson Sampling (feature-matched), and Warm GP-UCB, warm-started solely on observable offline records.
+  \item \textbf{CAPER Family and Controls (4):} Matched $H{=}1$ (lookahead disabled), Always-$H{=}2$, CAPER without anchor preservation, and frozen CAPER.
+  \item \textbf{Oracle References (3):} CC-MOR, Heuristic-RF DDA (Oracle), and Oracle BRS-EC trained on simulator ground-truth skill labels (ceiling references only).
+\end{itemize}
+In addition, 20 fresh seeds evaluate the 11 generalization scenarios, 30 fresh seeds test a pre-specified falsification protocol across 12 stress conditions (Supplement~D), and 10 disjoint seeds run hyperparameter sensitivity sweeps.
+
+\subsection{Evaluation Metrics and Statistical Analysis}
+All accuracy and risk metrics compare realized strain $y_t$ against the region-clipped \emph{ground-truth} ideal difficulty $D^*_{\text{true}} = \mathrm{clip}(0.22 + 0.63\theta_{\text{true}}, D_{\min}(r_t), D_{\max}(r_t))$ (or the alternative curve in decoupled simulators):
+\begin{itemize}
+  \item \textbf{Difficulty Mismatch:} Mean $|y_t - D^*_{\text{true}}|$ (lower is better).
+  \item \textbf{Cold-Start Mismatch:} Difficulty mismatch restricted to $t < 4$.
+  \item \textbf{Empirical Overload Rate:} Fraction of encounters with $y_t > D^*_{\text{true}} + 0.25$.
+  \item \textbf{Flow Proxy Rate:} Fraction of encounters with $|y_t - D^*_{\text{true}}| \le 0.15$; a geometric simulation proxy, \emph{not} measured psychological flow.
+  \item \textbf{Unique Encounters:} Distinct enemy compositions per 30-encounter session.
+  \item \textbf{Skill MAE:} Mean $|\hat{\theta}_t - \theta_{\text{true}}|$.
+  \item \textbf{Lookahead Activation Rate:} Fraction of decisions invoking $H_t = 2$ (descriptive compute metric).
+  \item \textbf{Decision Latency:} Wall-clock algorithm-only time per decision in milliseconds, measured separately from HTTP service time.
+\end{itemize}
+Inferential comparisons treat each simulation seed ($N{=}50$) as one paired unit using exact two-sided Wilcoxon signed-rank tests, Holm-Bonferroni correction across the 56-test primary family (14 comparators $\times$ 4 core metrics), paired bootstrap 95\% confidence intervals (5{,}000 resamples), and paired Hedges' $g$. Complete raw $p$-values, win counts, Cliff's $\delta$, and sensitivity to an archival 126-test correction family are reported in Supplement~D.
+
+\input{tables/table1_benchmark50.tex}
+
+\section{Results}
+\subsection{RQ1: Cold-Start Encounter Suitability}
+Table~\ref{tab:benchmark50} and Fig.~\ref{fig:benchmark50} summarize all 15 evaluated algorithms. Relative to Matched $H{=}1$, CAPER yields a small full-session mismatch reduction ($0.2004$ vs.\ $0.2019$, $\Delta = -0.0016$, 95\% CI $[-0.0024, -0.0008]$, Holm $p = 7.51{\times}10^{-3}$, $g = -0.55$). Disaggregating by encounter step shows this gain arises in early play: during cold start ($t < 4$), mismatch falls from $0.2395$ to $0.2263$ ($\Delta = -0.0133$, CI $[-0.0158, -0.0107]$, Holm $p = 2.29{\times}10^{-12}$, $g = -1.40$; approximately $5.5\%$ relative reduction). During steady play ($t \ge 4$), no statistically significant difference was detected ($0.1964$ vs.\ $0.1962$, Holm $p = 1.0$).
+
+Across non-oracle comparators, CAPER attains lower mismatch and higher flow-proxy rate than EM-IRT DDA and all four contextual bandits (Table~\ref{tab:benchmark50}; full paired statistics in Supplement~D), while keeping empirical overload near $0.04$ (well below $\alpha = 0.20$). Notably, Heuristic DDA achieves lower empirical overload ($0.0246$ vs.\ $0.0396$) because its static formula underestimates combat strain, though with higher mismatch ($0.2085$) and lower variety ($9.44$ vs.\ $10.57$). Safety fallback activated on $0.65\%$ of CAPER decisions with zero overload inside fallback selections. Oracle BRS-EC ($0.1824$) bounds the remaining gap attributable to unobserved latent skill.
+
+\begin{figure*}[!t]
+  \centering
+  \includegraphics[width=0.86\textwidth]{figures/fig2_benchmark50.pdf}
+  \caption{Independent 50-seed evaluation: (a) overall and cold-start ($t{<}4$) difficulty mismatch with 95\% bootstrap CIs; (b) empirical overload violation rate relative to the predicted constraint threshold $\alpha = 0.20$. Hatching preserves grayscale legibility.}
+  \label{fig:benchmark50}
+\end{figure*}
+
+\subsection{RQ2: Computational Efficiency vs.\ Always-On Lookahead}
+On the 50-seed benchmark, no statistically significant full-session mismatch difference was detected between CAPER and Always-$H{=}2$ ($0.2004$ vs.\ $0.2004$, Holm $p = 1.0$), while lookahead activation dropped to $13.8\%$ (Always-$H{=}2$ records $0.9999$ because one step in $12{,}000$ left a single safe candidate).
+
+A controlled randomized interleaved benchmark (12 sessions; hardware details in Supplement~H) isolates algorithm-only decision latency (Table~\ref{tab:latency}, Fig.~\ref{fig:latency}). CAPER averages $4.28$\,ms (median $2.78$\,ms, p95 $11.97$\,ms, p99 $13.31$\,ms, $14.2\%$ lookahead activation in this suite) versus $7.40$\,ms for Always-$H{=}2$ ($42\%$ lower mean latency) and $3.89$\,ms for Matched $H{=}1$. Because p95 latency reaches $11.97$\,ms, these timings reflect soft real-time suitability for encounter generation rather than a hard frame deadline. Across uncached pools from 15 to 240 candidates, lookahead overhead scales linearly at $1.57\text{--}1.80\times$. Separate HTTP prototype service measurements average $11.95$\,ms for encounter generation and $11.72$\,ms for outcome updates (details in Supplement~I).
+
+\input{tables/table4_latency.tex}
+
+\begin{figure*}[!t]
+  \centering
+  \includegraphics[width=0.58\textwidth]{figures/fig4_latency_scaling.pdf}
+  \caption{(a) Controlled interleaved algorithm-only decision latency (median, mean, and p95); (b) uncached linear scaling across candidate pool sizes $|\mathcal{C}_r| \in [15, 240]$.}
+  \label{fig:latency}
+\end{figure*}
+
+\subsection{RQ3: Component Contributions}
+Table~\ref{tab:ablations} isolates single-component ablations (forest plot with 95\% CIs in Supplement~F, Fig.~S1). Replacing the learned non-oracle surrogate with the static heuristic produces the largest degradation ($+0.0138$ mismatch, $+0.0442$ overload, $g = +2.08$). Removing diversity scoring reduces unique encounters by $2.69$ and raises mismatch ($+0.0032$, $p < 0.001$). Removing the overload chance constraint raises empirical overload from $3.96\%$ to $4.88\%$, while disabling lookahead increases mismatch primarily during cold start. Conversely, disabling changepoint hazard slightly lowers mismatch under stationary-skill play ($-0.0012$), reflecting a mild robustness tax when abrupt shifts are absent. Disabling OOD slope inflation or anchor preservation produced negligible change on nominal in-distribution cohorts.
+
+\input{tables/table2_ablations.tex}
+
+\subsection{RQ4: Robustness Under Alternative Simulators and Shifts}
+Table~\ref{tab:generalization} reports all 11 generalization stress tests (visual comparison in Supplement~F, Fig.~S2). CAPER achieves lower mismatch than EM-IRT DDA, Warm D-LinUCB, and Matched $H{=}1$ across decoupled linear and sigmoidal outcome models, heavy-tailed and elevated noise, gradual drift, transient slumps, $25\%$ missing observations, and both short ($T{=}6$) and long ($T{=}45$) sessions.
+
+Two clear failure regimes emerge. First, under abrupt bidirectional $\pm 0.30$ skill jumps, reactive EM-IRT DDA adapts faster ($0.2358$ vs.\ $0.2438$ mismatch) because Student-$t$ filtering damps rapid reversals. Second, in the unseen alpine region with two untrained archetypes, EM-IRT DDA achieves lower mismatch ($0.2555$ vs.\ $0.2601$) and lower overload ($0.0475$ vs.\ $0.0653$) on a constrained 5-candidate pool.
+
+A pre-specified 30-seed falsification suite across 12 stress conditions (Supplement~D) corroborated cold-start gains over Matched $H{=}1$, non-significant difference vs.\ Always-$H{=}2$, and both failure regimes. Across those 12 stress conditions, Heuristic DDA also yielded lower empirical overload in 10 scenarios. Ten-seed sensitivity sweeps (Supplement~F, Fig.~S3) show flat plateaus over lookahead weight, changepoint threshold, and cold-start window length, while hazard $h$ mediates a stationary-versus-jump Pareto frontier and $\alpha$ acts as a monotonic overload dial.
+
+\input{tables/table3_generalization.tex}
+
+\subsection{RQ5: Uncertainty and Overload Calibration}
+Fig.~\ref{fig:cal} evaluates latent-skill recovery and overload probability reliability (extended diagnostics in Supplement~G). Across five independent 44-player cohorts, nominal $95\%$ prediction-interval coverage spans $0.8692$ to $0.9923$ (mean $0.9538$), indicating substantial small-sample clustering variance on single cohorts. On a larger 120-player unseen test cohort, uncalibrated Random Forest intervals under-cover ($0.9003$), whereas post-refit scaling restores $0.9544$ coverage (interval width $0.1830$) and low overload calibration error ($\text{ECE}{=}0.0250$, Brier score $0.0246$). Constant latent-skill initialization produces sign-flip inversion ($r{=}-0.9491$), confirming the necessity of observable outcome-rank initialization.
+
+\begin{figure*}[!t]
+  \centering
+  \includegraphics[width=0.58\textwidth]{figures/fig3_calibration.pdf}
+  \caption{(a) Latent-skill recovery across five rank-initialized cohorts versus sign-flip failure under constant initialization; (b) 120-player overload probability reliability curves.}
+  \label{fig:cal}
+\end{figure*}
+
+\section{Discussion and Limitations}
+The empirical findings position adaptive lookahead narrowly: two-step planning adds value chiefly during cold start and short sessions when posterior uncertainty is high, whereas continuing lookahead into steady play adds compute without detecting a statistically significant accuracy gain. Practically, adaptive gating recovers nearly identical full-session behavior to always-on lookahead at substantially lower mean latency and evaluation count.
+
+Several trade-offs govern deployment. First, conservative changepoint filtering improves stability against transient slumps and heavy-tailed noise, but lags behind reactive DDA after large bidirectional skill reversals. Second, heuristic DDA maintains lower empirical overload across most stress conditions because it systematically underestimates encounter strain, demonstrating an explicit trade-off between conservative overload avoidance and tighter target-difficulty alignment. Third, untrained enemy archetypes expose the limits of static offline surrogates on tight candidate pools, indicating that online retraining or stronger OOD conservatism is required when introducing novel content.
+
+Two overarching validity constraints apply. Although alternative decoupled simulators soften circularity, the nominal generator and simulator share a linear target-difficulty form and fixed suitability bandwidth; performance under genuinely distinct combat mechanics remains untested. More importantly, all quantitative results derive from synthetic agents rather than human players. The prototype was validated at the backend and compilation levels; interactive gameplay validation remains incomplete (Supplement~I).
+
+\emph{Future Work:} Human playtesting is required to assess perceived challenge, engagement, and encounter variety directly. A counterbalanced within-subjects crossover study using the Game Experience Questionnaire~\cite{ijsselsteijn2013geq} (which validates challenge and flow subscales; perceived variety requires supplementary items) is proposed in Supplement~J. Institutional ethics approval is required before recruitment or data collection, and no human participant results currently exist.
+
+\section{Conclusion}
+This paper presented CAPER, an adaptive Bayesian framework for cold-start player modeling and procedural encounter generation that combines non-oracle uncertainty-aware difficulty prediction, changepoint-aware belief tracking, predicted overload chance constraints, diversity scoring, and gated two-step lookahead. In an independent 50-seed synthetic evaluation, CAPER reduced cold-start difficulty mismatch relative to a matched single-step control ($0.2395$ to $0.2263$, Hedges' $g{=}-1.40$) while invoking two-step planning on only $13.8\%$ of encounters and cutting mean algorithm-only latency relative to always-on lookahead ($4.28$\,ms vs.\ $7.40$\,ms), with no statistically significant full-session mismatch difference detected against always-on planning. Important limitations remain: reactive adjustment performs better under abrupt bidirectional skill jumps and unseen enemy archetypes, heuristic adjustment yields lower empirical overload in most stress regimes, and all validation is simulation-based. Ethics-approved human playtesting and cross-game validation represent the essential next steps.
+
+\section*{Artifact Availability}
+\ifanonymous
+  \CaperAnonArtifactNote
+\else
+  \CaperFullArtifactNote
+\fi
+
+\FloatBarrier
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\ifanonymous
+\else
+  \CaperFullBiographies
+\fi
+
+\end{document}
