@@ -1,0 +1,34 @@
+% Configurable author and metadata definitions for CAPER Phase 6.1 IEEE ToG manuscripts
+% Keep single-author configuration until co-authorship is formally confirmed.
+
+\newcommand{\CaperFirstAuthor}{M.~Komal~Narasimha~Rao}
+\newcommand{\CaperFirstEmail}{komalnarashimharao@gmail.com}
+\newcommand{\CaperDepartment}{Department of Computer Science and Engineering (Artificial Intelligence and Machine Learning)}
+\newcommand{\CaperInstitution}{Vignan's Foundation for Science, Technology \& Research (VFSTR)}
+\newcommand{\CaperLocation}{Vadlamudi, Guntur, Andhra Pradesh, India}
+\newcommand{\CaperShortHeader}{Rao: CAPER: Adaptive Bayesian Value-of-Information Planning}
+
+% Artifact availability notes (no placeholder or broken URLs)
+\newcommand{\CaperAnonArtifactNote}{To preserve double-anonymous peer review, the reproducible codebase, locked environment specification, seed manifests, and raw simulation outputs will be supplied as supplementary material or via an anonymized archival link upon submission preparation.}
+\newcommand{\CaperFullArtifactNote}{The reproducible codebase, locked environment specification, seed manifests, and raw simulation outputs are maintained in the project's archival research package and will be released upon publication.}
+
+% Configurable author block for Full version
+\newcommand{\CaperFullAuthorBlock}{%
+  \author{\CaperFirstAuthor%
+  \thanks{M.~Komal~Narasimha~Rao is with the \CaperDepartment, \CaperInstitution, \CaperLocation{} (e-mail: \CaperFirstEmail).}%
+  }%
+  \markboth{IEEE Transactions on Games}{\CaperShortHeader}%
+}
+
+% Configurable author biography for Full version (IEEEtran-native, no photo, no unconfirmed details)
+\makeatletter
+\newcommand{\CaperBioSkip}{\def\@IEEEBIOskipN{1.0\baselineskip}}
+\makeatother
+\newcommand{\CaperFullBiographies}{%
+  \begingroup
+  \CaperBioSkip
+  \begin{IEEEbiographynophoto}{M. Komal Narasimha Rao}
+  is currently pursuing the B.Tech. degree in Computer Science and Engineering (Artificial Intelligence and Machine Learning) at Vignan's Foundation for Science, Technology \& Research (VFSTR), India. His research interests include artificial intelligence, Bayesian learning, procedural content generation, and adaptive decision-making systems.
+  \end{IEEEbiographynophoto}%
+  \endgroup
+}
