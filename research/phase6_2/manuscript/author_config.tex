@@ -1,29 +1,21 @@
-% Configurable author and metadata definitions for CAPER Phase 6.2 IEEE ToG manuscripts.
-% Preserves author biography for final camera-ready publication (\camerareadytrue),
-% omitted during initial submission review (\camerareadyfalse).
-
+% Configurable author and metadata definitions for CAPER IEEE Transactions on Games manuscripts.
 \newif\ifcameraready
 \camerareadyfalse
 
 \newcommand{\CaperFirstAuthor}{M.~Komal~Narasimha~Rao}
 \newcommand{\CaperFirstEmail}{komalnarashimharao@gmail.com}
 \newcommand{\CaperDepartment}{Department of Computer Science and Engineering (Artificial Intelligence and Machine Learning)}
-\newcommand{\CaperInstitution}{Vignan's Foundation for Science, Technology \& Research (VFSTR)}
+\newcommand{\CaperInstitution}{Vignan's Foundation for Science, Technology \& Research}
 \newcommand{\CaperLocation}{Vadlamudi, Guntur, Andhra Pradesh, India}
-\newcommand{\CaperShortHeader}{Rao: CAPER: Adaptive Bayesian Value-of-Information Planning}
-
-% Concise journal-appropriate availability statements (no placeholder URLs)
-\newcommand{\CaperAnonArtifactNote}{Code, environment locks, seed manifests, and raw simulation outputs are documented in the accompanying anonymous supplementary material. An anonymized archival repository has not yet been published and will be provided prior to formal submission.}
-\newcommand{\CaperFullArtifactNote}{Code, environment locks, seed manifests, and raw simulation outputs are documented in the accompanying supplementary material and maintained in the project's archival package; public release is pending final publication preparation.}
+\newcommand{\CaperShortHeader}{Rao: CAPER: Selective Two-Step Planning for Cold-Start Combat Encounter Generation}
 
 \newcommand{\CaperFullAuthorBlock}{%
   \author{\CaperFirstAuthor%
-  \thanks{M.~Komal~Narasimha~Rao is with the \CaperDepartment, \CaperInstitution, \CaperLocation{} (e-mail: \CaperFirstEmail).}%
+  \thanks{M. Komal Narasimha Rao is with the \CaperDepartment, \CaperInstitution, \CaperLocation{} (e-mail: \CaperFirstEmail).}%
   }%
   \markboth{IEEE Transactions on Games}{\CaperShortHeader}%
 }
 
-% Preserved for camera-ready stage only (not included in initial review builds)
 \newcommand{\CaperFullBiographies}{%
   \ifcameraready
     \begin{IEEEbiographynophoto}{M. Komal Narasimha Rao}
