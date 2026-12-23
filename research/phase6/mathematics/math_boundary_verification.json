@@ -1,0 +1,72 @@
+{
+  "gh3_weight_sum": 0.9999999999999999,
+  "gh3_moment_abs_err": {
+    "0": 1.1102230246251565e-16,
+    "1": 0.0,
+    "2": 2.220446049250313e-16,
+    "3": 0.0,
+    "4": 8.881784197001252e-16,
+    "5": 0.0
+  },
+  "gh3_passes_deg5": true,
+  "extreme_posterior_normalization": {
+    "all_pass": true,
+    "cases": {
+      "0.0": {
+        "sum": 1.0,
+        "finite": true,
+        "nonneg": true,
+        "pass": true
+      },
+      "0.02": {
+        "sum": 1.0,
+        "finite": true,
+        "nonneg": true,
+        "pass": true
+      },
+      "0.5": {
+        "sum": 0.9999999999999999,
+        "finite": true,
+        "nonneg": true,
+        "pass": true
+      },
+      "0.99": {
+        "sum": 1.0000000000000002,
+        "finite": true,
+        "nonneg": true,
+        "pass": true
+      },
+      "1.0": {
+        "sum": 1.0,
+        "finite": true,
+        "nonneg": true,
+        "pass": true
+      },
+      "-2.0": {
+        "sum": 1.0,
+        "finite": true,
+        "nonneg": true,
+        "pass": true
+      },
+      "3.0": {
+        "sum": 0.9999999999999999,
+        "finite": true,
+        "nonneg": true,
+        "pass": true
+      }
+    }
+  },
+  "student_t_loglik_const_spread": 6.661338147750939e-16,
+  "student_t_exact": true,
+  "zero_sigma_finite": true,
+  "diversity_bounds_and_diminishing_returns": {
+    "s_zero_comp": 0.0,
+    "s_h0": 1.0,
+    "s_h1": 0.41421356237309515,
+    "s_h3": 0.2679491924311228,
+    "strictly_decreasing_with_history": true,
+    "bounded_0_1": true
+  },
+  "overload_prob_max_diff_ndtr_vs_erfc": 1.1102230246251565e-16,
+  "invalid_horizon_mode_raises_value_error": true
+}
