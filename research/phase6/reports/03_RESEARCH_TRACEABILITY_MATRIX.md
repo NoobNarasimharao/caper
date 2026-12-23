@@ -1,0 +1,22 @@
+# CAPER Phase 6 — Research Traceability Matrix
+
+Connects every scientific claim to its mathematical definition, code location, experiment, raw evidence, statistical result, manuscript section, and independent Phase 6 verdict.
+
+| ID | Research Claim | Math / Eq. | Implementation | Experiment / Evidence | Statistical Result | Manuscript | Phase 6 Verdict |
+|---|---|---|---|---|---|---|---|
+| **C1** | 3-pt GH quadrature exact on $\mathcal{N}(0,1)$ moments $k\le 5$ | $z\in\{-\sqrt{3},0,+\sqrt{3}\}$, $w=\{1/6,2/3,1/6\}$ | `adaptive_bh_brs.py` | `math_boundary_verification.json` | Max error $8.88\times 10^{-16}$ | Sec. IV.C, V | **Verified** |
+| **C2** | GH3 accuracy on piecewise $V_1(\mathbf{p}_{t+1})$ | $\sum w_m V_1(\mathbf{p}_{t+1}^{(m)})$ | `adaptive_bh_brs.py` | `scalability_and_quadrature.json` | Mean err `0.0193`, max `0.0669` vs `quad` | Sec. V | **Partially Supported** (approx. heuristic) |
+| **C3** | Student-$t$ ($\nu{=}4$) log-likelihood & single belief update | Eq. (3) | `belief_v3.py`, `belief_v4.py` | `math_boundary_verification.json` | Const spread $6.66\times 10^{-16}$ vs `scipy.stats.t` | Sec. IV.B | **Verified** |
+| **C4** | Extreme posterior normalization & zero-$\sigma$ stability | Softmax log-space | `belief_v4.py` | `test_phase6_invariants.py` | `sum=1.0`, finite for $y\in[-3,4]$, $\sigma=0$ | Sec. IV.B | **Verified** |
+| **C5** | Lookahead satisfies global Blackwell monotonicity | $\max(0, \mathbb{E}[V_1]-V_1)$ | `adaptive_bh_brs.py` | Phase 5 probe (`northern_forest`) | Unclipped step-0 diff `-0.125` | Sec. V | **Contradicted** (correctly relabeled EVSI proxy in v0.5) |
+| **C6** | Normalized diversity has $(1{-}1/e)$ submodular guarantee | Eq. (4) | `adaptive_bh_brs.py` | `math_boundary_verification.json` | Monotone/diminishing (`1.0 > 0.414 > 0.268`), normalized | Sec. IV.C, V | **Contradicted** (correctly relabeled concave coverage in v0.5) |
+| **C7** | EM-IRT recovers skill without `true_skill` labels | Cross-fitted 5-fold GroupKFold | `train_difficulty_v3.py` | `em_irt_calibration_audit.json` | $r=0.781\text{--}0.952$ uniform; `-0.949` constant init; `0.507` skewed | Sec. IV.A, V, IX.A | **Partially Supported** (init/shape caveats) |
+| **C8** | Nominal 95% predictive interval converges near 95% | $\hat{\mu} \pm 1.96\hat{\sigma}_{\text{tot}}$ | `difficulty_model_v3.py` | `em_irt_calibration_audit.json` | 5-seed mean `0.9538`; 120-player `0.9544`, ECE `0.0250` | Sec. IX.A | **Verified** (prior `99.23%` was finite-sample) |
+| **C9** | Phase 5 results are deterministically reproducible | Fixed seeds | `run_v5_independent_eval.py` | `phase5_repro_check.json` | 405/405 metrics match $\le 1.11\times 10^{-16}$ | Sec. VI | **Verified** |
+| **C10** | Adaptive BH-BRS beats matched $H{=}1$ on full 30-step sessions | Frozen gate Eq. (5) | `adaptive_bh_brs.py` | `phase5_independent_reanalysis.json` | $\Delta=-0.00157$, $p=4.69\times 10^{-4}$, Holm `7.51e-3`, $g=-0.547$ | Abstract, Sec. VII | **Partially Supported** (statistically sig., small absolute effect) |
+| **C11** | Adaptive BH-BRS improves cold-start ($t{<}4$) over $H{=}1$ | Frozen gate Eq. (5) | `adaptive_bh_brs.py` | `phase5_independent_reanalysis.json` | $\Delta=-0.01327$, $p=5.86\times 10^{-14}$, $g=-1.405$, 48/50 wins | Abstract, Sec. VII | **Verified** |
+| **C12** | Adaptive BH-BRS matches Always-$H{=}2$ at $<15\%$ lookahead | Eq. (5) | `adaptive_bh_brs.py` | `phase5_independent_reanalysis.json` | $\Delta=-0.00007$, $p=0.752$, $H{=}2$ rate `13.8%` | Abstract, Sec. VII | **Verified** |
+| **C13** | Adaptive BH-BRS outperforms fair non-oracle DDA & bandits | Matched pool/model | `v5_common.py` | `phase5_independent_reanalysis.json` | $\Delta=-0.0081$ to $-0.0719$, Holm $\le 7.73\times 10^{-7}$ | Sec. VII | **Verified** (except heuristic DDA lower overload `0.0246` vs `0.0396`) |
+| **C14** | Universal dominance across shifts/unseen archetypes | Frozen v0.4 | `adaptive_bh_brs.py` | `generalization_20seed_results.json` & Stage E | Fails on $\pm 0.30$ jumps & Frostpeak+2Arch | Sec. VIII.B | **Contradicted** (honestly disclosed as failure modes) |
+| **C15** | Core decision latency $< 5$ ms mean on CPU | Interleaved bench | `run_v5_scalability_and_quadrature.py` | `scalability_and_quadrature.json` | `H1=3.89`, `Adapt=4.28`, `H2=7.40` ms; API `23.68` ms | Sec. IX.B | **Verified** (specific hardware/CPU scope) |
+| **C16** | Human player experience improved | 3-arm crossover | `study.py`, Unity C# | `caper.db` (`participants=0`) | None collected | Sec. X | **Unsupported** (no human study executed) |
