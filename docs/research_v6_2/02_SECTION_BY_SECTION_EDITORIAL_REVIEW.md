@@ -1,0 +1,15 @@
+# 02 — Section-by-Section Editorial Review
+
+| Section | Phase 6.1 Issue | Phase 6.2 Action & Improvement |
+|---|---|---|
+| **Abstract** | 278 words (exceeded ToG 150–200 limit), overloaded with `K=4`, Student-$t$, Dirichlet, quadrature, and correction-family jargon | Rewritten to **199 words** covering problem, gap, CAPER, cold-start (`0.2395 -> 0.2263`, `~5.5%`, `g=-1.40`), `13.8%` activation, `4.28 vs 7.40 ms`, non-sig vs Always-`H=2`, 2 failure regimes, and simulation-only scope |
+| **I. Introduction** | Repeated abstract numbers in contribution bullets | Rewritten (**282 words**) motivating problem & framing **4 scoped contributions** without exaggerating algorithmic novelty |
+| **II. Related Work** | Grouped broadly into 3 paragraphs | Reorganized into **5 gap-oriented subsections** (PCG, DDA/Bayesian IRT, Non-Stationary Bandits/BOCPD, Constrained/Risk-Aware, Active VoI/Belief-Space Planning) |
+| **III. Problem Formulation** | Missing explicit $\bar{Q}_d$, complete $J_1(a)$, and fallback rule | Expanded with **exact code-verified Eqs. (1)–(5)** including real weights `(0.50, 0.18, 0.18, 0.14)` and `0.5 w_b u_b` uncertainty term |
+| **IV. Proposed Methodology** | **3 major parameter errors** inherited from earlier drafts (`gamma=0.25`, `top_m=5`, `window=5`, `h=0.045`, `drift=0.025`, wrong fallback formula) + code identifiers | Added **Fig. 1 Architecture Diagram**; corrected **every constant** to actual code (`gamma=1.40`, `M=8`, `W=8`, `h=0.025`, `drift=0.032`, `preserve_anchor=True`); clarified **EM-inspired alternating estimation**; removed code identifiers |
+| **V. Theoretical Properties & Limitations** | Titled "Mathematical Audit" with raw machine-precision probes | Renamed cleanly; condensed to **6 conceptual boundaries**; numerical probes (`8.88e-16`, `0.0669`, `-0.125`) moved to Supplement B |
+| **VI. Experimental Setup** | Exhaustive seed lists; missing metric definitions & shared-assumption disclosure | Added simulator equations, **shared `0.22+0.63\theta` disclosure**, decoupled simulator contrast, **8 explicit metric definitions** (clarifying `Flow Proxy`), moved seed registry to Supplement E |
+| **VII. Results** | Dense cell-by-cell prose | Restructured around **RQ1–RQ5** with clean reporting hierarchy; exhaustive stats moved to Supplement D |
+| **VIII. Discussion & Limitations** | Contained `csc.dll`, `ExitCode: 198`, GEQ "variety" error, power calculation dump | Renamed cleanly; concise backend/compilation-level statement; **corrected GEQ** (7 validated subscales, no variety subscale); detailed protocol moved to Supplement J |
+| **IX. Conclusion** | 229 words repeating audit list and dual activation metrics | Tightened to **141 words** summarizing contribution, cold-start gain, efficiency, failure modes, and next step |
+| **Artifact Availability & Bio** | Bio shown in Full build; custom review footnote in Anonymous | Removed custom Anonymous footnote; bio gated behind `\camerareadyfalse` for final publication only; honest pending-archive statement |
