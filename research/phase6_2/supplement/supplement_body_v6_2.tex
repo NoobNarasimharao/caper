@@ -1,12 +1,12 @@
 % Shared Supplementary Material Source — CAPER Phase 6.2 (Supplements A--K)
-\usepackage[margin=0.8in]{geometry}
+\usepackage{tabularx,placeins,balance}
 \usepackage{amsmath,amssymb}
 \usepackage{booktabs}
 \usepackage{graphicx}
-\usepackage{longtable}
+
 \usepackage{array}
 \usepackage{xcolor}
-\usepackage{url}
+\usepackage{xurl}
 \usepackage[hidelinks]{hyperref}
 
 \ifanonymous
@@ -27,71 +27,67 @@
 
 \renewcommand{\thefigure}{S\arabic{figure}}
 \renewcommand{\thetable}{S\arabic{table}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
 
-\title{\textbf{Supplementary Material}\\[0.3em]
-\large CAPER: Adaptive Bayesian Value-of-Information Planning for Cold-Start Player Modelling and Procedural Encounter Generation}
+\title{Supplementary Material: CAPER: Selective Two-Step Planning for Cold-Start Combat Encounter Generation}
 \ifanonymous
   \author{Anonymous Author(s)}
 \else
-  \author{M. Komal Narasimha Rao\\
-  \small Department of Computer Science and Engineering (AI \& ML), VFSTR, Vadlamudi, Guntur, AP, India\\
-  \small \texttt{komalnarashimharao@gmail.com}}
+  \author{M.~Komal~Narasimha~Rao\thanks{M. Komal Narasimha Rao is with the Department of Computer Science and Engineering (AI \& ML), VFSTR, Vadlamudi, Guntur, Andhra Pradesh, India (e-mail: komalnarashimharao@gmail.com).}}
 \fi
-\date{}
 
 \begin{document}
-\sloppy
+\raggedbottom
+
 \maketitle
 
-\section*{Supplement A — Full Algorithm Configuration and Code-to-Symbol Mapping}
-Implementation version: \texttt{caper-bhbrs-v0.4.0}\\
-(\texttt{AdaptiveBhBrsEngine}, \texttt{BeliefConfigV4}, \texttt{AdaptiveBhBrsConfig.frozen\_v4()}).\\
+\section*{Supplement A. Full Algorithm Configuration and Code-to-Symbol Mapping}
+Implementation version: \path{caper-bhbrs-v0.4.0}. The relevant classes are \path{AdaptiveBhBrsEngine}, \path{BeliefConfigV4}, and \path{AdaptiveBhBrsConfig.frozen_v4()}.
 Table~\ref{tab:supp_params} maps every manuscript symbol to its exact code identifier and runtime benchmark value.
 
-\begin{table}[h!]
+\begin{table*}[!t]
 \centering
 \caption{Complete CAPER Runtime Parameters and Implementation Mapping.}
 \label{tab:supp_params}
-\scriptsize
+\footnotesize
 \setlength{\tabcolsep}{3.0pt}
-\begin{tabular}{llcl}
+\begin{tabularx}{\textwidth}{@{}Y Y >{\raggedright\arraybackslash}p{.21\textwidth} >{\raggedright\arraybackslash}p{.23\textwidth}@{}}
 \toprule
 Manuscript Symbol / Role & Code Identifier & Value & Source Module \\
 \midrule
-Skill grid $\{c_g\}_{g=1}^G$ & \texttt{grid\_size, grid\_min, grid\_max} & $31 \in [0.05, 0.95]$ & \texttt{belief\_v3.py} \\
-Student-$t$ degrees of freedom $\nu$ & \texttt{student\_t\_df} & $4.0$ & \texttt{belief\_v3.py} \\
-Max run-length hypotheses $K$ & \texttt{max\_hypotheses} & $4$ & \texttt{belief\_v3.py} \\
-Skill changepoint hazard $h$ & \texttt{skill\_hazard} & $0.025$ & \texttt{belief\_v3.py} \\
-Local tridiagonal drift $\epsilon_{\text{drift}}$ & \texttt{skill\_local\_drift} & $0.032$ & \texttt{belief\_v3.py} \\
-Playstyle hazard & \texttt{style\_hazard} & $0.04$ & \texttt{belief\_v3.py} \\
-Playstyle discount & \texttt{style\_within\_discount} & $0.92$ & \texttt{belief\_v3.py} \\
-Playstyle Dirichlet prior & \texttt{style\_prior\_alpha} & $(1.5, 1.5, 1.5)$ & \texttt{belief\_v3.py} \\
-Resource Beta prior & \texttt{resource\_prior} & $(2.0, 2.0)$ & \texttt{belief\_v3.py} \\
-Anchor preservation (eval runs) & \texttt{preserve\_anchor} & \texttt{True} (default \texttt{False}) & \texttt{belief\_v4.py} \\
-Anchor log-weight floor & \texttt{anchor\_min\_log\_weight} & $-7.5$ & \texttt{belief\_v4.py} \\
-Objective weights $(w_d, w_b, w_n, w_c)$ & \texttt{w\_d, w\_b, w\_n, w\_c} & $(0.50, 0.18, 0.18, 0.14)$ & \texttt{adaptive\_bh\_brs.py} \\
-Suitability bandwidth $\sigma_Q$ & \texttt{suitability\_sigma} & $0.18$ & \texttt{adaptive\_bh\_brs.py} \\
-Overload margin $\delta_{\text{over}}$ & \texttt{delta\_overload} & $0.25$ & \texttt{adaptive\_bh\_brs.py} \\
-Overload bound $\alpha$ & \texttt{alpha\_overload} & $0.20$ & \texttt{adaptive\_bh\_brs.py} \\
-EVSI bonus coefficient $\gamma$ & \texttt{lookahead\_gamma} & $1.40$ & \texttt{adaptive\_bh\_brs.py} \\
-Top-$M$ lookahead screening & \texttt{lookahead\_top\_m} & $8$ & \texttt{adaptive\_bh\_brs.py} \\
-Screening epistemic weight & inline literal & $0.15$ & \texttt{adaptive\_bh\_brs.py} \\
-History decay / window $W$ & \texttt{history\_decay, history\_window} & $0.65,\; 8$ & \texttt{adaptive\_bh\_brs.py} \\
-Cold-start horizon threshold & \texttt{cold\_steps\_limit} & $4$ & \texttt{adaptive\_bh\_brs.py} \\
-Changepoint gate threshold & \texttt{shift\_prob\_threshold} & $0.20$ & \texttt{adaptive\_bh\_brs.py} \\
-Single-step control mode & \texttt{horizon\_mode="always\_h1"} & --- & \texttt{adaptive\_bh\_brs.py} \\
-Fallback risk slack & inline literal & $\min R_{\text{over}} + 0.025$ & \texttt{adaptive\_bh\_brs.py} \\
-OOD $z$-threshold / slope & \texttt{ood\_z\_threshold, ood\_inflation\_slope} & $2.2,\; 0.045$ & \texttt{ood\_calibrator.py} \\
-Unknown-archetype $\sigma_{\text{tot}}$ & \texttt{heuristic\_base\_sigma} & $0.145$ & \texttt{ood\_calibrator.py} \\
-Player-grouped cross-fitting & \texttt{GroupKFold(n\_splits=5)} & 5 folds, 5 iters & \texttt{train\_difficulty\_v3.py} \\
-Offline group identifier & \texttt{player\_id} & 25 tr / 9 val / 10 test & \texttt{train\_difficulty\_v3.py} \\
-Simulator ground-truth skill & \texttt{true\_skill} & eval audit only & \texttt{player\_agents.py} \\
+Skill grid $\{c_g\}_{g=1}^G$ & \path{grid_size, grid_min, grid_max} & $31 \in [0.05, 0.95]$ & \path{belief_v3.py} \\
+Student-$t$ degrees of freedom $\nu$ & \path{student_t_df} & $4.0$ & \path{belief_v3.py} \\
+Max run-length hypotheses $K$ & \path{max_hypotheses} & $4$ & \path{belief_v3.py} \\
+Skill changepoint hazard $h$ & \path{skill_hazard} & $0.025$ & \path{belief_v3.py} \\
+Local tridiagonal drift $\epsilon_{\text{drift}}$ & \path{skill_local_drift} & $0.032$ & \path{belief_v3.py} \\
+Playstyle hazard & \path{style_hazard} & $0.04$ & \path{belief_v3.py} \\
+Playstyle discount & \path{style_within_discount} & $0.92$ & \path{belief_v3.py} \\
+Playstyle Dirichlet prior & \path{style_prior_alpha} & $(1.5, 1.5, 1.5)$ & \path{belief_v3.py} \\
+Resource Beta prior & \path{resource_prior} & $(2.0, 2.0)$ & \path{belief_v3.py} \\
+Anchor preservation (eval runs) & \path{preserve_anchor} & \path{True} (default \path{False}) & \path{belief_v4.py} \\
+Anchor log-weight floor & \path{anchor_min_log_weight} & $-7.5$ & \path{belief_v4.py} \\
+Objective weights $(w_d, w_b, w_n, w_c)$ & \path{w_d, w_b, w_n, w_c} & $(0.50, 0.18, 0.18, 0.14)$ & \path{adaptive_bh_brs.py} \\
+Suitability bandwidth $\sigma_Q$ & \path{suitability_sigma} & $0.18$ & \path{adaptive_bh_brs.py} \\
+Overload margin $\delta_{\text{over}}$ & \path{delta_overload} & $0.25$ & \path{adaptive_bh_brs.py} \\
+Overload bound $\alpha$ & \path{alpha_overload} & $0.20$ & \path{adaptive_bh_brs.py} \\
+EVSI bonus coefficient $\gamma$ & \path{lookahead_gamma} & $1.40$ & \path{adaptive_bh_brs.py} \\
+Top-$M$ lookahead screening & \path{lookahead_top_m} & $8$ & \path{adaptive_bh_brs.py} \\
+Screening epistemic weight & inline literal & $0.15$ & \path{adaptive_bh_brs.py} \\
+History decay / window $W$ & \path{history_decay, history_window} & $0.65,\; 8$ & \path{adaptive_bh_brs.py} \\
+Cold-start horizon threshold & \path{cold_steps_limit} & $4$ & \path{adaptive_bh_brs.py} \\
+Changepoint gate threshold & \path{shift_prob_threshold} & $0.20$ & \path{adaptive_bh_brs.py} \\
+Single-step control mode & \path{horizon_mode="always_h1"} & --- & \path{adaptive_bh_brs.py} \\
+Fallback risk slack & inline literal & $\min R_{\text{over}} + 0.025$ & \path{adaptive_bh_brs.py} \\
+OOD $z$-threshold / slope & \path{ood_z_threshold, ood_inflation_slope} & $2.2,\; 0.045$ & \path{ood_calibrator.py} \\
+Unknown-archetype $\sigma_{\text{tot}}$ & \path{heuristic_base_sigma} & $0.145$ & \path{ood_calibrator.py} \\
+Player-grouped cross-fitting & \path{GroupKFold(n_splits=5)} & 5 folds, 5 iters & \path{train_difficulty_v3.py} \\
+Offline group identifier & \path{player_id} & 25 tr / 9 val / 10 test & \path{train_difficulty_v3.py} \\
+Simulator ground-truth skill & \path{true_skill} & eval audit only & \path{player_agents.py} \\
 \bottomrule
-\end{tabular}
-\end{table}
+\end{tabularx}
+\end{table*}
 
-\clearpage
-\section*{Supplement B — Mathematical Verification and Numerical Diagnostics}
+\section*{Supplement B. Mathematical Verification and Numerical Diagnostics}
 Boundary checks were executed directly against the production math modules:
 \begin{itemize}
   \item \textbf{3-point Gauss-Hermite Quadrature:} Nodes $(-\sqrt{3}, 0, +\sqrt{3})$ and weights $(1/6, 2/3, 1/6)$ sum to $1.000000000000000$ and match analytical standard normal moments $\mathbb{E}[Z^k]$ for $k = 0,\dots,5$ with maximum absolute error $8.88 \times 10^{-16}$.
@@ -102,16 +98,16 @@ Boundary checks were executed directly against the production math modules:
   \item \textbf{Concave Coverage Check:} For $\Phi(\mathbf{n}) = \sum_e \sqrt{n_e}$, marginal gains diminish monotonically ($1.0000 > 0.4142 > 0.2679$ for counts $0, 1, 2$), though normalization by $\sum \sqrt{c_e}$ over decaying counts precludes classical $(1 - 1/e)$ set-function approximation guarantees.
 \end{itemize}
 
-\section*{Supplement C — Simulator and Alternative Outcome Model Specification}
+\section*{Supplement C. Simulator and Alternative Outcome Model Specification}
 \textbf{Nominal Simulator:} Enemy power combines scaled health ($0.45$) and DPS ($0.55$) adjusted by commander buffs ($+0.20$ per commander), count pressure ($1 + 0.16(N_e - 1)$), and terrain-scaled flank pressure ($0.14$ per flanker). Experienced strain is computed from HP loss ($0.42$), resource depletion ($0.28$), duration normalized to $65$\,s ($0.25$), and failure penalty ($0.25$), clamped to $[0, 1]$. Region-clipped ideal difficulty is $D^*_{\text{true}} = \mathrm{clip}(0.22 + 0.63\theta_{\text{true}}, D_{\min}(r), D_{\max}(r))$—explicitly shared with CAPER's target-difficulty formula and bandwidth $\sigma_Q = 0.18$.
 
 \textbf{Eight Synthetic Player Archetypes (A--H):}
-\begin{table}[h!]
+\begin{table*}[!t]
 \centering
 \caption{Ground-Truth Latent Parameters of Synthetic Player Archetypes.}
-\scriptsize
+\footnotesize
 \setlength{\tabcolsep}{4pt}
-\begin{tabular}{lccccc}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lccccc@{}}
 \toprule
 Archetype & $\theta_{\text{true}}$ & Aggression & Defensive & Evasive & Resource Disc. \\
 \midrule
@@ -124,34 +120,48 @@ F (Medium, Evasive) & 0.60 & 0.36 & 0.24 & 0.84 & 0.64 \\
 G (High, Evasive/Res.) & 0.86 & 0.38 & 0.26 & 0.88 & 0.86 \\
 H (Low, Balanced) & 0.24 & 0.45 & 0.44 & 0.42 & 0.36 \\
 \bottomrule
-\end{tabular}
-\end{table}
+\end{tabular*}
+\end{table*}
 
 \textbf{Decoupled Alternative Simulators:} Uses distinct strain weights ($0.50$ HP, $0.22$ resource, $0.16$ duration over $52$\,s, failure bump $0.28$), count slope $0.19$, elite--commander synergy multiplier $1.15\times$, and either shifted-linear ($0.25 + 0.58\theta$) or sigmoidal ($0.18 + 0.68 / (1 + e^{-5.2(\theta - 0.52)})$) ideal-difficulty curves. Stress scenarios additionally apply Student-$t$ noise, $\sigma{=}0.18$ Gaussian noise, gradual drift, abrupt $\pm 0.30$ bidirectional jumps, transient 1--2 step slumps, $25\%$ / $40\%$ missing observations, session lengths $T \in \{4, 6, 45, 60\}$, and an unseen alpine region (\texttt{frostpeak}) with two untrained enemy archetypes.
 
-\section*{Supplement D — Complete Statistical Results}
+\section*{Supplement D. Complete Statistical Results}
 All inferential tests use simulation seed as the paired experimental unit ($N{=}50$ confirmatory; $N{=}30$ falsification). For $N{=}50$, minimum attainable exact two-sided Wilcoxon $p$-value is $2 / 2^{50} = 1.776 \times 10^{-15}$. Earlier archival scripts printed rounded $p = 0.0$; exact unrounded values are given in Table~\ref{tab:supp_stats}. Primary family: 14 comparators $\times$ 4 metrics = \textbf{56 tests}; broader archival family: 14 $\times$ 9 = \textbf{126 tests}. Bootstrap CIs use 5{,}000 resamples.
 
-\begin{table}[h!]
+\begin{table*}[!t]
 \centering
 \caption{Exact Unrounded Paired Wilcoxon Comparisons vs.\ CAPER ($N{=}50$ Seeds).}
 \label{tab:supp_stats}
-\scriptsize
+\footnotesize
 \setlength{\tabcolsep}{2.8pt}
-\begin{tabular}{lccccccc}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lccccccc@{}}
 \toprule
-Comparison (CAPER $-$ Comp.) & $\Delta$ & 95\% Boot. CI & Exact $p$ & Holm (56) & Holm (126) & $g$ & Wins \\
+Comparison & $\Delta$ & 95\% CI & Exact $p$ & Holm (56) & Holm (126) & $g$ & Wins \\
 \midrule
 Matched $H{=}1$ (Full) & $-0.00157$ & $[-0.00237,-0.00080]$ & $4.69{\times}10^{-4}$ & $7.51{\times}10^{-3}$ & $0.01361$ & $-0.547$ & 34/50 \\
-Matched $H{=}1$ (Cold $t{<}4$) & $-0.01327$ & $[-0.01584,-0.01073]$ & $5.86{\times}10^{-14}$ & $2.29{\times}10^{-12}$ & $<10^{-6}$ & $-1.405$ & 48/50 \\
-Matched $H{=}1$ (Steady $t{\ge}4$) & $+0.00023$ & $[-0.00055,+0.00101]$ & $0.6947$ & $1.000$ & $1.000$ & $+0.080$ & 27/50 \\
+Matched $H{=}1$ (Cold) & $-0.01327$ & $[-0.01584,-0.01073]$ & $5.86{\times}10^{-14}$ & $2.29{\times}10^{-12}$ & $<10^{-6}$ & $-1.405$ & 48/50 \\
+Matched $H{=}1$ (Steady) & $+0.00023$ & $[-0.00055,+0.00101]$ & $0.6947$ & $1.000$ & $1.000$ & $+0.080$ & 27/50 \\
 Always-$H{=}2$ (Full) & $-0.00007$ & $[-0.00068,+0.00054]$ & $0.7522$ & $1.000$ & $1.000$ & $-0.033$ & 28/50 \\
 EM-IRT DDA (Full) & $-0.02369$ & $[-0.02563,-0.02190]$ & $1.78{\times}10^{-15}$ & $9.95{\times}10^{-14}$ & $<10^{-6}$ & $-3.386$ & 50/50 \\
 Heuristic DDA (Full mm) & $-0.00810$ & $[-0.01036,-0.00586]$ & $3.62{\times}10^{-8}$ & $7.73{\times}10^{-7}$ & $10^{-6}$ & $-0.956$ & 45/50 \\
 Warm GP-UCB (Full) & $-0.03860$ & --- & $1.78{\times}10^{-15}$ & $9.95{\times}10^{-14}$ & $<10^{-6}$ & $-5.142$ & 50/50 \\
 \bottomrule
-\end{tabular}
-\end{table}
+\end{tabular*}
+\end{table*}
+
+\begin{figure*}[!t]
+  \centering
+  \includegraphics[width=0.78\textwidth]{figures/figS1_ablations.pdf}
+  \caption{50-seed paired ablation forest plot with 95\% bootstrap CIs relative to full CAPER. Complements Table~IV.}
+\par\medskip
+  \includegraphics[width=0.78\textwidth]{figures/figS2_generalization.pdf}
+  \caption{20-seed generalization stress-test mismatch across all 11 alternative simulator and shift scenarios. Asterisks (*) mark regimes where EM-IRT DDA achieves lower mismatch. Complements Table~III.}
+\end{figure*}
+\begin{figure*}[!t]
+\centering
+  \includegraphics[width=0.78\textwidth]{figures/figS3_sensitivity.pdf}
+  \caption{Disjoint 10-seed sensitivity sweeps: (a) changepoint hazard $h$ Pareto tradeoff (default $h{=}0.025$ marked); (b) monotonic overload bound $\alpha$ sensitivity.}
+\end{figure*}
 
 \textbf{Pre-Specified 30-Seed Falsification Summary (Seeds 3000--3029):}
 \begin{itemize}
@@ -163,59 +173,46 @@ Warm GP-UCB (Full) & $-0.03860$ & --- & $1.78{\times}10^{-15}$ & $9.95{\times}10
   \item \emph{Inconclusive delayed-telemetry test:} The 1-step lag scenario ran identically to synchronous execution due to script update ordering before next-step generation and is excluded from lag-robustness claims.
 \end{itemize}
 
-\section*{Supplement E — Seed Registry and Experimental Independence}
-\begin{table}[h!]
+\section*{Supplement E. Seed Registry and Experimental Independence}
+\begin{table}[!t]
 \centering
-\caption{Complete Disjoint Seed Allocation Across Development and Evaluation.}
-\footnotesize
-\begin{tabular}{lll}
+\caption{Seed Allocation Across Development and Evaluation.}
+\footnotesize\setlength{\tabcolsep}{2pt}
+\begin{tabularx}{\columnwidth}{@{}Y >{\raggedright\arraybackslash}p{.28\columnwidth} Y@{}}
 \toprule
 Purpose & Seeds & Status \\
 \midrule
 Early development / prototyping & 42, 500--504 & Excluded from confirmatory claims \\
 Previously inspected test set & 1000--1029 & Excluded from confirmatory claims \\
 Offline EM-inspired training cohort & 123 (44 players) & Frozen before evaluation \\
-Multi-cohort calibration audit & 123--523 (5 cohorts) & Calibration variance audit \\
+Multi-cohort calibration audit & 123, 223, 323, 423, 523 & Calibration variance audit \\
 Large unseen calibration cohort & 901 (120 players) & Reliability diagram evaluation \\
 Confirmatory main benchmark & 2000--2049 ($N{=}50$) & Held-out final evaluation \\
 Generalization stress tests & 2100--2119 ($N{=}20$) & 11 alternative regimes \\
 Pre-specified falsification suite & 3000--3029 ($N{=}30$) & Frozen protocol, 12 scenarios \\
 Hyperparameter sensitivity sweeps & 3100--3109 ($N{=}10$) & Disjoint robustness sweep \\
 \bottomrule
-\end{tabular}
+\end{tabularx}
 \end{table}
 
-\section*{Supplement F — Additional Ablation, Generalization, and Sensitivity Figures}
-\begin{figure}[h!]
-  \centering
-  \includegraphics[width=0.76\textwidth]{figures/figS1_ablations.pdf}
-  \caption{50-seed paired ablation forest plot with 95\% bootstrap CIs relative to full CAPER. Complements Table~III.}
-\end{figure}
-\begin{figure}[h!]
-  \centering
-  \includegraphics[width=0.76\textwidth]{figures/figS2_generalization.pdf}
-  \caption{20-seed generalization stress-test mismatch across all 11 alternative simulator and shift scenarios. Asterisks (*) mark regimes where EM-IRT DDA achieves lower mismatch. Complements Table~IV.}
-\end{figure}
-\begin{figure}[h!]
-  \centering
-  \includegraphics[width=0.74\textwidth]{figures/figS3_sensitivity.pdf}
-  \caption{Disjoint 10-seed sensitivity sweeps: (a) changepoint hazard $h$ Pareto tradeoff (default $h{=}0.025$ marked); (b) monotonic overload bound $\alpha$ sensitivity.}
-\end{figure}
+\section*{Supplement F. Ablation, Generalization, and Sensitivity Figures}
+Figs.~S1--S3 provide additional ablation, generalization, and sensitivity results.
 
-\section*{Supplement G — Calibration and Identifiability Diagnostics}
-Across 5 independent 44-player cohorts (seeds 123--523), nominal $95\%$ prediction-interval coverage spanned $[0.8692, 0.9923]$ (mean $0.9538$; exact split-conformal mean $0.9646$), showing the previously observed $99.23\%$ ($129/130$ on seed 123) reflected small-sample clustering. On the 120-player unseen cohort (seed 901), post-refit scaling yielded coverage $0.9544$, width $0.1830$, Winkler score $0.3189$, Gaussian NLL $-1.6864$, overload ECE $0.0250$, and Brier score $0.0246$ (vs.\ uncalibrated RF coverage $0.9003$). Under constant initialization ($\theta^{(0)}{=}0.50$), latent-skill correlation flipped polarity ($r{=}-0.9491$ train, $-0.9219$ test). On Beta-skewed skill cohorts, rank-uniform anchoring onto $[0.16, 0.90]$ degraded correlation to $r{=}0.5074$ versus $r{=}0.9229$ on uniform cohorts.
+\section*{Supplement G. Calibration and Identifiability Diagnostics}
+Across 5 independent 44-player cohorts (seeds 123--523), nominal $95\%$ prediction-interval coverage spanned $[0.8692, 0.9923]$ (mean $0.9538$; exact split-conformal mean $0.9646$), showing the previously observed $99.23\%$ ($129/130$ on seed 123) reflected small-sample clustering. In the 120-player calibration cohort (seed 901, 27 held-out test players), post-refit scaling yielded coverage $0.9544$, width $0.1830$, Winkler score $0.3189$, Gaussian NLL $-1.6864$, overload ECE $0.0250$, and Brier score $0.0246$ (vs.\ uncalibrated RF coverage $0.9003$). Under constant initialization ($\theta^{(0)}{=}0.50$), latent-skill correlation flipped polarity ($r{=}-0.9491$ train, $-0.9219$ test). On Beta-skewed skill cohorts, rank-uniform anchoring onto $[0.16, 0.90]$ degraded correlation to $r{=}0.5074$ versus $r{=}0.9229$ on uniform cohorts.
 
-\section*{Supplement H — Computational Benchmark Environment}
-Benchmark environment: Windows 11, 16 logical CPU cores, $7.73$\,GB RAM, Python $3.14.7$, \texttt{numpy==2.5.1}, \texttt{scipy==1.18.1}, \texttt{scikit-learn==1.9.0}, \texttt{pandas==3.0.5}, \texttt{pytest==9.1.1}, \texttt{psutil==7.2.2} (214 locked packages). Peak Python heap during Adaptive v0.4 timing: $3.70$\,MB. Uncached candidate-pool scaling across $N \in [15, 240]$ yields $H{=}2 / H{=}1$ ratios of $1.57\text{--}1.80\times$.
+\section*{Supplement H. Computational Benchmark Environment}
+{\raggedright
+Benchmark environment: Windows 11, 16 logical CPU cores, $7.73$\,GB RAM, Python $3.14.7$, \texttt{numpy==2.5.1}, \texttt{scipy==1.18.1}, \texttt{scikit-learn==1.9.0}, \texttt{pandas==3.0.5}, \texttt{pytest==9.1.1}, \texttt{psutil==7.2.2} (214 locked packages). Peak Python heap during Adaptive v0.4 timing: $3.70$\,MB. Uncached candidate-pool scaling across $N \in [15, 240]$ yields $H{=}2 / H{=}1$ ratios of $1.57\text{--}1.80\times$.\par}
 
-\section*{Supplement I — Software Validation and Historical Corrections}
+\section*{Supplement I. Software Validation and Historical Corrections}
 \begin{itemize}
   \item \textbf{Historical Latency Correction:} An earlier measurement discrepancy ($3.62$ vs.\ $7.74$\,ms) resulted from an unrecognized configuration string (\texttt{"fixed\_h1"}) triggering unconditional $H{=}2$ fallback. An explicit \texttt{ValueError} guard now validates planning-horizon mode strings, and randomized interleaved timing established the corrected values in Table~II.
   \item \textbf{Prototype HTTP Service Measurements:} FastAPI + SQLite endpoint timing was measured separately on localhost: \texttt{/generate} averaged $11.95$\,ms (median $11.92$\,ms, p95 $12.72$\,ms); \texttt{/complete} averaged $11.72$\,ms (median $10.48$\,ms, p95 $16.90$\,ms); combined arithmetic sum $23.68$\,ms.
   \item \textbf{Unity \& Automated Testing Status:} Backend automated tests pass ($48/48$ via \texttt{pytest}). C\# scripts compiled via Roslyn (\texttt{csc.dll}), but interactive Unity Editor Play-mode validation remains blocked by an unactivated headless Editor license (\texttt{ExitCode: 198}). No interactive human gameplay session has been executed.
 \end{itemize}
 
-\section*{Supplement J — Proposed Human Validation Protocol (Ethics Pending)}
+\section*{Supplement J. Proposed Human Validation Protocol (Ethics Pending)}
 \textbf{Status:} Protocol prepared; \emph{zero human participants recruited or tested} (zero participants, consent records, or sessions in database). Institutional ethics approval is strictly required prior to recruitment or data collection.
 \begin{itemize}
   \item \textbf{Design:} Three-condition counterbalanced within-subjects crossover (Condition A: Heuristic/EM-IRT DDA; B: Matched $H{=}1$; C: CAPER) across all 6 Latin-square condition orders, adult participants, informed consent, anonymization, and right-to-withdraw procedures.
@@ -223,18 +220,20 @@ Benchmark environment: Windows 11, 16 logical CPU cores, $7.73$\,GB RAM, Python 
   \item \textbf{Illustrative Power Calculation (Non-Human Basis):} In simulation, $T{=}6$ encounters/condition separates Condition C from B by $\Delta = -0.0095$ (synthetic $d_z = -2.10$). Because synthetic effect sizes do \emph{not} predict real human effect sizes, planning assumes moderate human effects: Holm-adjusted three-arm testing at $80\%$ power requires $N{=}48$ participants for $d_z = 0.50$ ($N{=}36$ for $d_z = 0.56$). Actual sample size should be finalized after a small ethics-approved pilot.
 \end{itemize}
 
-\section*{Supplement K — Reproducibility Instructions}
+\balance
+\section*{Supplement K. Reproducibility Instructions}
 Exact 214-package dependency lock and SHA-256 artifact manifests are maintained in the repository reproducibility bundle. Independent reproduction of a 3-seed slice ($2000\text{--}2002 \times 15$ methods $\times 9$ metrics = 405 values) matched published outputs with maximum absolute difference $1.11 \times 10^{-16}$ ($0$ mismatches $> 10^{-12}$). Primary commands:
-\begin{verbatim}
-pytest -q
-python research/phase6/reproducibility/verify_phase5_repro.py
-python research/phase6/experiments/run_phase6_falsification.py --workers 6
-python research/phase6_2/generate_p62_assets.py
-\end{verbatim}
+\begin{quote}\scriptsize\raggedright\ttfamily
+\noindent pytest -q\par
+\noindent python research/phase6/reproducibility/\allowbreak verify\_phase5\_repro.py\par
+\noindent python research/phase6/experiments/\allowbreak run\_phase6\_falsification.py --workers 6\par
+\noindent python research/phase6\_2/\allowbreak generate\_p62\_assets.py\par
+\end{quote}
 \ifanonymous
 Anonymized public repository archival upload remains pending prior to formal journal submission.
 \else
-Local baseline repository branch: \texttt{research/phase6.2-scientific-editorial-refinement} (derived from tag \texttt{v0.5.0} / commit \texttt{5eedef7} and Phase 6.1 commit \texttt{84bf9eb}). Public archival upload remains pending publication preparation.
+Local baseline repository branch: \path{research/phase6.2-scientific-editorial-refinement} (derived from tag \texttt{v0.5.0} / commit \texttt{5eedef7} and Phase 6.1 commit \texttt{84bf9eb}). Public archival upload remains pending publication preparation.
 \fi
 
+\FloatBarrier
 \end{document}
