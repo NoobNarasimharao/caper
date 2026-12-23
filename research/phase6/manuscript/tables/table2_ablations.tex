@@ -1,0 +1,22 @@
+\begin{table}[!t]
+\centering
+\caption{Single-Component 50-Seed Ablation Study (Seeds 2000--2049). $\Delta$ Computed Paired Against Full v0.4.}
+\label{tab:ablations}
+\footnotesize
+\setlength{\tabcolsep}{1.8pt}
+\begin{tabular}{lcccc}
+\toprule
+Variant & $\Delta$ Mismatch & $g_{\text{mm}}$ & $\Delta$ Overload & Unique \\
+\midrule
+\textbf{Full Adaptive BH-BRS v0.4} & +0.0000 & +0.00 & +0.0000 & 10.57 \\
+$-$ $H{=}2$ Lookahead ($H{=}1$ Ctrl) & +0.0016$^{*}$ & +0.55 & -0.0003 & 10.61 \\
+$-$ Adaptive Gate (Always $H{=}2$) & +0.0001 & +0.03 & -0.0003 & 10.53 \\
+$-$ EM-IRT Surrogate (Heuristic) & +0.0138$^{*}$ & +2.08 & +0.0442 & 8.79 \\
+$-$ $K$-BOCPD Regime Switching & -0.0012 & -0.33 & -0.0005 & 10.34 \\
+$-$ Chance Constraint ($\alpha{=}1.0$) & +0.0001 & +0.02 & +0.0092 & 10.01 \\
+$-$ Diversity Reward ($w_n{=}0$) & +0.0032$^{*}$ & +0.73 & +0.0009 & 7.88 \\
+$-$ OOD Uncertainty Slope & +0.0000 & +0.00 & +0.0000 & 10.57 \\
+$-$ Anchor Preservation & +0.0000 & +0.00 & +0.0000 & 10.57 \\
+\bottomrule
+\end{tabular}
+\end{table}

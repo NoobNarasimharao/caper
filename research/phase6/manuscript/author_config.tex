@@ -1,0 +1,36 @@
+% Configurable author and metadata definitions for CAPER_IEEE_ToG_*.tex
+% Add co-authors later by uncommenting and populating the co-author lines below;
+% manuscript_body.tex does not need structural modification.
+
+\newcommand{\CaperFirstAuthor}{M.~Komal~Narasimha~Rao}
+\newcommand{\CaperFirstEmail}{komalnarashimharao@gmail.com}
+\newcommand{\CaperDepartment}{Department of Computer Science and Engineering (Artificial Intelligence and Machine Learning)}
+\newcommand{\CaperInstitution}{Vignan's Foundation for Science, Technology \& Research (VFSTR)}
+\newcommand{\CaperLocation}{Vadlamudi, Guntur, Andhra Pradesh, India}
+\newcommand{\CaperShortHeader}{Rao: CAPER: Adaptive Bayesian Value-of-Information Planning}
+
+% Repository placeholders (configured separately for Anonymous vs. Full)
+\newcommand{\CaperAnonRepoURL}{https://anonymous.4open.science/r/CAPER-TOG-ANONYMOUS-PLACEHOLDER}
+\newcommand{\CaperFullRepoNote}{Available via the archival reproducibility package upon acceptance.}
+
+% Configurable author block for Full version
+\newcommand{\CaperFullAuthorBlock}{%
+  \author{\CaperFirstAuthor%
+  % Example for adding confirmed co-authors later:
+  % ,~and~Dr.~P.~M.~Benson~Mansingh,~\IEEEmembership{Member,~IEEE}%
+  \thanks{M.~Komal~Narasimha~Rao is with the \CaperDepartment, \CaperInstitution, \CaperLocation{} (e-mail: \CaperFirstEmail).}%
+  % Funding status: unconfirmed (add grant note here only if confirmed).
+  }%
+  \markboth{IEEE Transactions on Games}{\CaperShortHeader}%
+}
+
+% Configurable biographies for Full version (no acknowledgments included)
+\newcommand{\CaperFullBiographies}{%
+  \begin{IEEEbiographynophoto}{M. Komal Narasimha Rao}
+  is a B.Tech student specializing in Computer Science and Engineering (Artificial Intelligence and Machine Learning) at VFSTR, India. His research interests include artificial intelligence, Bayesian learning, procedural content generation and adaptive decision-making systems.
+  \end{IEEEbiographynophoto}%
+  % Uncomment and populate below only when co-authorship is confirmed:
+  % \begin{IEEEbiographynophoto}{Dr. P. M. Benson Mansingh}
+  % ...
+  % \end{IEEEbiographynophoto}%
+}
