@@ -1,0 +1,234 @@
+rules_version = '2';
+
+// ===============================================================
+// Assumed Data Model
+// ===============================================================
+//
+// Collection: sessions
+// Document ID: {sessionId} (matches field `session_id`, 1-64 chars)
+// Fields:
+//   - schema_version: string (required, immutable, must equal 'caper-web-export-v1.0')
+//   - participant_id: string (required, immutable, anonymous ID, 1-64 chars, no PII)
+//   - session_id: string (required, immutable, 1-64 chars, must equal document ID)
+//   - owner_uid: string (required, immutable, must equal request.auth.uid on create)
+//   - study_tier: string (required, immutable, enum: 'free_play' | 'pilot' | 'automated_test')
+//       NOTE: 'formal' is intentionally DENIED here until institutional ethics (IRB) approval.
+//   - is_automated_test: bool (required, immutable, must match study_tier == 'automated_test')
+//   - condition_order: string | null (required, enum: 'ABC'|'ACB'|'BAC'|'BCA'|'CAB'|'CBA' or null)
+//   - status: string (required, enum: 'active' | 'completed' | 'withdrawn', monotonic transition)
+//   - block_assignments: list (required, max 6 items)
+//   - background: map | null (required, max 16 keys)
+//   - encounters: list (required, max 80 encounter telemetry records)
+//   - questionnaires: list (required, max 40 questionnaire submission records)
+//   - started_at: string (required, immutable, ISO 8601 timestamp string, 10-40 chars)
+//   - completed_at: string | null (required, ISO 8601 string or null)
+//   - withdrawn_at: string | null (required, ISO 8601 string or null)
+//   - withdrawal_reason: string | null (required, 0-200 chars or null)
+//   - consent_metadata: map | null (optional, strict keys: consent_confirmed, adult_age_confirmed,
+//       ethics_status, protocol_version, consented_at)
+//   - updated_at: timestamp (required, must equal request.time via serverTimestamp())
+//
+// Access Control Summary:
+//   - Unauthenticated: NO access.
+//   - Anonymous / authenticated participant: create, update, get, delete ONLY their own session
+//     document (`owner_uid == request.auth.uid`) in non-formal tiers. Cannot list other sessions.
+//   - Researcher (verified Google email `komalnarashimharao@gmail.com`): read (get + list)
+//     and delete across all sessions for Researcher Dashboard analysis.
+//
+// Queries Supported:
+//   - collection('sessions').orderBy('started_at', 'desc') (researcher only)
+//   - collection('sessions').where('study_tier', '==', tier).orderBy('started_at', 'desc') (researcher only)
+//
+// ===============================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Default deny at root
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // ---------------------------------------------------------------
+    // Helper Functions
+    // ---------------------------------------------------------------
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isResearcher() {
+      return isAuthenticated() &&
+             request.auth.token.email_verified == true &&
+             request.auth.token.email == 'komalnarashimharao@gmail.com';
+    }
+
+    function isDocOwner() {
+      return isAuthenticated() && resource.data.owner_uid == request.auth.uid;
+    }
+
+    function hasRequiredFields(fields) {
+      return request.resource.data.keys().hasAll(fields);
+    }
+
+    function hasOnlyAllowedFields(fields) {
+      return request.resource.data.keys().hasOnly(fields);
+    }
+
+    function areImmutableFieldsUnchanged(fields) {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(fields);
+    }
+
+    function isValidDateString(dateStr) {
+      return dateStr is string &&
+             dateStr.size() >= 10 &&
+             dateStr.size() <= 40 &&
+             dateStr.matches("^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}.*Z?$");
+    }
+
+    function isValidNullableDateString(val) {
+      return val == null || isValidDateString(val);
+    }
+
+    function isValidNullableString(val, maxLen) {
+      return val == null || (val is string && val.size() <= maxLen);
+    }
+
+    function isValidConsentMeta(data) {
+      return !('consent_metadata' in data) ||
+             data.consent_metadata == null ||
+             (
+               data.consent_metadata is map &&
+               data.consent_metadata.keys().hasOnly([
+                 'consent_confirmed',
+                 'adult_age_confirmed',
+                 'ethics_status',
+                 'protocol_version',
+                 'consented_at'
+               ]) &&
+               data.consent_metadata.consent_confirmed is bool &&
+               data.consent_metadata.adult_age_confirmed is bool &&
+               data.consent_metadata.ethics_status is string &&
+               data.consent_metadata.ethics_status.size() <= 80 &&
+               data.consent_metadata.protocol_version is string &&
+               data.consent_metadata.protocol_version.size() <= 60 &&
+               isValidDateString(data.consent_metadata.consented_at)
+             );
+    }
+
+    // ---------------------------------------------------------------
+    // Domain Validator (enforced on BOTH create and update)
+    // ---------------------------------------------------------------
+    function isValidSession(data, sessionId) {
+      let required = [
+        'schema_version',
+        'participant_id',
+        'session_id',
+        'owner_uid',
+        'study_tier',
+        'is_automated_test',
+        'condition_order',
+        'status',
+        'block_assignments',
+        'background',
+        'encounters',
+        'questionnaires',
+        'started_at',
+        'completed_at',
+        'withdrawn_at',
+        'withdrawal_reason',
+        'updated_at'
+      ];
+      let allowed = [
+        'schema_version',
+        'participant_id',
+        'session_id',
+        'owner_uid',
+        'study_tier',
+        'is_automated_test',
+        'condition_order',
+        'status',
+        'block_assignments',
+        'background',
+        'encounters',
+        'questionnaires',
+        'started_at',
+        'completed_at',
+        'withdrawn_at',
+        'withdrawal_reason',
+        'consent_metadata',
+        'updated_at'
+      ];
+      return hasRequiredFields(required) &&
+             hasOnlyAllowedFields(allowed) &&
+             data.schema_version == 'caper-web-export-v1.0' &&
+             data.participant_id is string &&
+             data.participant_id.size() >= 1 &&
+             data.participant_id.size() <= 64 &&
+             data.session_id is string &&
+             data.session_id.size() >= 1 &&
+             data.session_id.size() <= 64 &&
+             data.session_id == sessionId &&
+             data.owner_uid is string &&
+             data.owner_uid.size() >= 1 &&
+             data.owner_uid.size() <= 128 &&
+             // Formal study tier intentionally locked pending institutional ethics (IRB) approval.
+             data.study_tier in ['free_play', 'pilot', 'automated_test'] &&
+             data.is_automated_test is bool &&
+             ((data.study_tier == 'automated_test') == data.is_automated_test) &&
+             (data.condition_order == null || data.condition_order in ['ABC', 'ACB', 'BAC', 'BCA', 'CAB', 'CBA']) &&
+             data.status in ['active', 'completed', 'withdrawn'] &&
+             data.block_assignments is list &&
+             data.block_assignments.size() <= 6 &&
+             (data.background == null || (data.background is map && data.background.keys().size() <= 16)) &&
+             data.encounters is list &&
+             data.encounters.size() <= 80 &&
+             data.questionnaires is list &&
+             data.questionnaires.size() <= 40 &&
+             isValidDateString(data.started_at) &&
+             isValidNullableDateString(data.completed_at) &&
+             isValidNullableDateString(data.withdrawn_at) &&
+             isValidNullableString(data.withdrawal_reason, 200) &&
+             isValidConsentMeta(data) &&
+             data.updated_at == request.time;
+    }
+
+    function isValidStatusTransition() {
+      let prev = resource.data.status;
+      let next = request.resource.data.status;
+      return (prev == 'active' && next in ['active', 'completed', 'withdrawn']) ||
+             (prev == 'completed' && next == 'completed') ||
+             (prev == 'withdrawn' && next == 'withdrawn');
+    }
+
+    // ---------------------------------------------------------------
+    // Sessions Collection Rules
+    // ---------------------------------------------------------------
+    match /sessions/{sessionId} {
+      // Participants can never browse or read other participants' sessions.
+      allow get: if isResearcher() || isDocOwner();
+      allow list: if isResearcher();
+
+      // Participants (anonymous auth or signed-in) create only their own non-formal session.
+      allow create: if isAuthenticated() &&
+                       request.resource.data.owner_uid == request.auth.uid &&
+                       isValidSession(request.resource.data, sessionId);
+
+      // Updates enforce ownership, full schema validation, immutable identity/tier, and monotonic status.
+      allow update: if isDocOwner() &&
+                       isValidSession(request.resource.data, sessionId) &&
+                       areImmutableFieldsUnchanged([
+                         'owner_uid',
+                         'session_id',
+                         'participant_id',
+                         'study_tier',
+                         'schema_version',
+                         'started_at',
+                         'is_automated_test'
+                       ]) &&
+                       isValidStatusTransition();
+
+      // Supports participant withdrawal purge and researcher cleanup.
+      allow delete: if isResearcher() || isDocOwner();
+    }
+  }
+}

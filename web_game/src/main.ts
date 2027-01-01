@@ -4,6 +4,13 @@ import { DashboardUI } from './dashboard/dashboardUI';
 import { GameRuntime } from './game/gameRuntime';
 import { StudyManager } from './study/studyManager';
 import { StudyUI } from './study/studyUI';
+import {
+  attachOnlineSyncListener,
+  deleteSessionFromCloud,
+  flushPendingCloudQueue,
+  onCloudSyncState,
+  syncSessionToCloud,
+} from './telemetry/cloudSync';
 import { exportSessionJson } from './telemetry/exporters';
 import { deleteSession, listSessions, saveSession } from './telemetry/storage';
 import type { ExportedSession } from './types';
@@ -28,6 +35,25 @@ class CaperWebApp {
     this.appEl = root;
     this.renderLanding();
     void this.initModels();
+    attachOnlineSyncListener();
+    void flushPendingCloudQueue();
+    onCloudSyncState((state) => {
+      const el = this.appEl.querySelector<HTMLDivElement>('#cloudSyncBadge');
+      if (!el) return;
+      if (state.status === 'syncing') {
+        el.textContent = 'Cloud: syncing...';
+        el.className = 'cloud-badge syncing';
+      } else if (state.status === 'synced') {
+        el.textContent = `Cloud: synced${state.pending ? ` (${state.pending} queued)` : ''}`;
+        el.className = 'cloud-badge ok';
+      } else if (state.status === 'queued') {
+        el.textContent = `Cloud: queued (${state.pending})`;
+        el.className = 'cloud-badge warn';
+      } else {
+        el.textContent = 'Cloud: ready (anonymous auto-sync)';
+        el.className = 'cloud-badge';
+      }
+    });
   }
 
   private async initModels(): Promise<void> {
@@ -70,6 +96,7 @@ class CaperWebApp {
               modeling, and selective two-step value-of-information planning — running entirely in your browser.
             </p>
             <div id="modelStatus" class="model-status ${this.modelState}">${this.modelMsg}</div>
+            <div id="cloudSyncBadge" class="cloud-badge">Cloud: ready (anonymous auto-sync)</div>
           </div>
 
           <section class="mode-grid">
@@ -157,7 +184,7 @@ class CaperWebApp {
       onEncounterRecorded: (rec) => {
         if (!this.freePlaySession) return;
         this.freePlaySession.encounters.push(rec);
-        void saveSession(this.freePlaySession);
+        void saveSession(this.freePlaySession).then(() => syncSessionToCloud(this.freePlaySession!));
       },
       onExportFreePlay: () => {
         if (this.freePlaySession) exportSessionJson(this.freePlaySession);
@@ -166,7 +193,8 @@ class CaperWebApp {
         if (this.freePlaySession && this.freePlaySession.encounters.length > 0) {
           this.freePlaySession.status = 'completed';
           this.freePlaySession.completed_at = new Date().toISOString();
-          void saveSession(this.freePlaySession);
+          const snap = this.freePlaySession;
+          void saveSession(snap).then(() => syncSessionToCloud(snap));
         }
         this.renderLanding();
       },
@@ -194,11 +222,15 @@ class CaperWebApp {
           existingTierSessionCount: prior.length,
         });
         await saveSession(session);
+        void syncSessionToCloud(session);
         ui.render(mgr);
       },
       onQuestionnaireSubmitted: (qid, responses, dur) => {
         mgr.submitQuestionnaire(qid, responses, dur);
-        if (mgr.session) void saveSession(mgr.session);
+        if (mgr.session) {
+          const snap = mgr.session;
+          void saveSession(snap).then(() => syncSessionToCloud(snap));
+        }
 
         if (mgr.stage === 'block_combat') {
           ui.hide();
@@ -234,12 +266,17 @@ class CaperWebApp {
         this.activeGame?.dispose();
         this.activeGame = null;
         if (purgeLocal && mgr.session) {
-          await deleteSession(mgr.session.session_id);
+          const sid = mgr.session.session_id;
+          await deleteSession(sid);
+          await deleteSessionFromCloud(sid);
           this.renderLanding();
           return;
         }
         mgr.withdraw('participant_requested');
-        if (mgr.session) await saveSession(mgr.session);
+        if (mgr.session) {
+          await saveSession(mgr.session);
+          void syncSessionToCloud(mgr.session);
+        }
         ui.render(mgr);
       },
       onExitToMenu: () => this.renderLanding(),
@@ -271,14 +308,20 @@ class CaperWebApp {
         studyProgressLabel: progressLabel,
         onStudyEncounterEnded: ({ record }) => {
           mgr.recordEncounterOutcome(record);
-          if (mgr.session) void saveSession(mgr.session);
+          if (mgr.session) {
+            const snap = mgr.session;
+            void saveSession(snap).then(() => syncSessionToCloud(snap));
+          }
           ui.render(mgr);
         },
         onWithdrawStudy: () => {
           this.activeGame?.dispose();
           this.activeGame = null;
           mgr.withdraw('participant_requested');
-          if (mgr.session) void saveSession(mgr.session);
+          if (mgr.session) {
+            const snap = mgr.session;
+            void saveSession(snap).then(() => syncSessionToCloud(snap));
+          }
           ui.render(mgr);
         },
         onExitToMenu: () => this.renderLanding(),

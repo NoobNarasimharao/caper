@@ -1,0 +1,20 @@
+{
+  "firestore": {
+    "rules": "firestore.rules",
+    "indexes": "firestore.indexes.json",
+    "location": "asia-south1"
+  },
+  "auth": {
+    "providers": {
+      "anonymous": true,
+      "googleSignIn": {
+        "oAuthBrandDisplayName": "CAPER Web Study",
+        "supportEmail": "komalnarashimharao@gmail.com",
+        "authorizedRedirectUris": [
+          "https://caper-web-study.firebaseapp.com/__/auth/handler",
+          "https://noobnarasimharao.github.io/caper/"
+        ]
+      }
+    }
+  }
+}

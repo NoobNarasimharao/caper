@@ -113,7 +113,7 @@ export class StudyUI {
             <li>You will complete <strong>3 short gameplay blocks</strong> labeled neutrally (<em>Part 1, Part 2, Part 3</em>), each containing <strong>${mgr.config.encountersPerBlock} combat encounters</strong> followed by a brief survey.</li>
             <li>Combat mechanics, visuals, starting health/stamina, and controls remain identical across all three blocks.</li>
             <li><strong>Zero personal information is collected</strong> (no name, email, IP, or account login). You receive a random anonymous identifier.</li>
-            <li>All gameplay logs stay client-side in your browser until you choose to export them. You may pause or withdraw at any moment without penalty.</li>
+            <li>Anonymous gameplay logs are buffered locally for offline reliability and automatically synced to Firebase Cloud Firestore (<code>caper-web-study</code>) when online. You may pause, withdraw, or delete your session at any moment without penalty.</li>
           </ul>
         </div>
 
@@ -344,7 +344,7 @@ export class StudyUI {
         <div class="study-eyebrow">Session Saved Locally</div>
         <h2>Thank You for Participating</h2>
         <p>Your anonymous session (<strong>${s.participant_id}</strong>, tier: <code>${s.study_tier}</code>) recorded <strong>${s.encounters.length} encounters</strong> and <strong>${s.questionnaires.length} survey submissions</strong>.</p>
-        <p class="small-muted">Because this app runs entirely client-side on GitHub Pages, please download your session JSON export and share it with the researcher.</p>
+        <p class="small-muted">Your anonymous session syncs automatically to Firebase Cloud Firestore when online (and stays buffered locally if offline). You can also download a backup JSON copy below.</p>
         <div class="study-actions">
           <button type="button" class="btn-primary" id="btnDownloadEnd">Download Session JSON</button>
           <button type="button" class="btn-ghost" id="btnFinishMenu">Return to Menu</button>

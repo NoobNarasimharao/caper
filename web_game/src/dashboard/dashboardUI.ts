@@ -1,4 +1,11 @@
 import {
+  fetchCloudSessions,
+  getCurrentUser,
+  isResearcherUser,
+  signInResearcherGoogle,
+  signOutFirebase,
+} from '../telemetry/cloudSync';
+import {
   downloadTextFile,
   encountersToCsv,
   exportConsolidatedJson,
@@ -104,6 +111,9 @@ export class DashboardUI {
   private sessions: ExportedSession[] = [];
   private activeTier: StudyTier = 'formal';
   private selectedSessionId = 'ALL';
+  private cloudCount = 0;
+  private localCount = 0;
+  private cloudMessage = '';
 
   constructor(private readonly onBackToMenu: () => void) {
     this.element = document.createElement('div');
@@ -111,7 +121,7 @@ export class DashboardUI {
   }
 
   async open(): Promise<void> {
-    this.sessions = await listSessions();
+    await this.reloadAll();
     // Default to whichever tier actually has stored data (prioritizing formal only if present)
     if (!this.sessions.some((s) => s.study_tier === 'formal')) {
       if (this.sessions.some((s) => s.study_tier === 'pilot')) this.activeTier = 'pilot';
@@ -119,6 +129,31 @@ export class DashboardUI {
       else if (this.sessions.some((s) => s.study_tier === 'automated_test')) this.activeTier = 'automated_test';
     }
     this.render();
+  }
+
+  private async reloadAll(): Promise<void> {
+    const local = await listSessions();
+    this.localCount = local.length;
+    const byId = new Map<string, ExportedSession>();
+    for (const s of local) byId.set(s.session_id, s);
+
+    this.cloudCount = 0;
+    this.cloudMessage = '';
+    if (isResearcherUser(getCurrentUser())) {
+      try {
+        const cloud = await fetchCloudSessions();
+        this.cloudCount = cloud.length;
+        for (const s of cloud) {
+          const existing = byId.get(s.session_id);
+          if (!existing || s.encounters.length >= existing.encounters.length) {
+            byId.set(s.session_id, s);
+          }
+        }
+      } catch (err) {
+        this.cloudMessage = `Cloud fetch error: ${(err as Error).message}`;
+      }
+    }
+    this.sessions = Array.from(byId.values()).sort((a, b) => (b.started_at || '').localeCompare(a.started_at || ''));
   }
 
   private filteredSessions(): ExportedSession[] {
@@ -220,13 +255,21 @@ export class DashboardUI {
       )
       .join('');
 
+    const user = getCurrentUser();
+    const researcherSignedIn = isResearcherUser(user);
+
     this.element.innerHTML = `
       <header class="dash-header">
         <div>
-          <div class="study-eyebrow">CAPER Research Console · Client-Side Only</div>
+          <div class="study-eyebrow">CAPER Research Console · Firebase Cloud + Local</div>
           <h1>Researcher Dashboard</h1>
         </div>
         <div class="dash-header-actions">
+          ${researcherSignedIn
+            ? `<span class="cloud-pill ok">${escapeHtml(user?.email ?? 'Researcher')} (${this.cloudCount} cloud / ${this.localCount} local)</span>
+               <button class="btn-secondary" id="dashCloudRefresh">Refresh Cloud</button>
+               <button class="btn-ghost" id="dashSignOut">Sign Out</button>`
+            : `<button class="btn-primary" id="dashCloudSignIn">Sign in with Google (Load Cloud)</button>`}
           <label class="btn-secondary file-btn">
             Import Session JSON(s)
             <input type="file" id="dashImportInput" accept=".json,application/json" multiple hidden />
@@ -235,6 +278,7 @@ export class DashboardUI {
           <button class="btn-ghost" id="dashBack">Back to Menu</button>
         </div>
       </header>
+      ${this.cloudMessage ? `<div class="study-notice warn">${escapeHtml(this.cloudMessage)}</div>` : ''}
 
       <div class="dash-tier-bar">
         <div class="tier-tabs">
@@ -384,6 +428,22 @@ export class DashboardUI {
     `;
 
     this.element.querySelector('#dashBack')!.addEventListener('click', () => this.onBackToMenu());
+    this.element.querySelector('#dashCloudSignIn')?.addEventListener('click', async () => {
+      try {
+        await signInResearcherGoogle();
+        await this.open();
+      } catch (err) {
+        this.cloudMessage = (err as Error).message;
+        this.render();
+      }
+    });
+    this.element.querySelector('#dashCloudRefresh')?.addEventListener('click', async () => {
+      await this.open();
+    });
+    this.element.querySelector('#dashSignOut')?.addEventListener('click', async () => {
+      await signOutFirebase();
+      await this.open();
+    });
     this.element.querySelector('#dashRefresh')!.addEventListener('click', async () => {
       await this.open();
     });
