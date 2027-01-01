@@ -33,6 +33,9 @@ models/**/*.pkl
 dashboard/caper-dashboard/node_modules/
 dashboard/caper-dashboard/dist/
 dashboard/caper-dashboard/.vite/
+web_game/node_modules/
+web_game/dist/
+web_game/.vite/
 
 # Unity
 unity_game/CAPERGame/Library/

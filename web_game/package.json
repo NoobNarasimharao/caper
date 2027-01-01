@@ -1,0 +1,27 @@
+{
+  "name": "caper-web-game",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Browser-based 3D Three.js recreation of CAPER with exact client-side Bayesian adaptive encounter generation, research study workflow, and researcher dashboard.",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview --port 4173",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck": "tsc --noEmit",
+    "export-models": "python scripts/export_models.py"
+  },
+  "dependencies": {
+    "three": "^0.172.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "@types/three": "^0.172.0",
+    "jsdom": "^25.0.1",
+    "typescript": "^5.7.2",
+    "vite": "^6.0.5",
+    "vitest": "^2.1.8"
+  }
+}
