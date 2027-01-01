@@ -1,9 +1,9 @@
-% Authoritative Shared IEEE Transactions on Games Manuscript Source
+% Shared IEEE Transactions on Games Manuscript Source
 % Compiles identical scientific content into:
 %   - CAPER_Phase6_2_ToG_Anonymous.pdf (\anonymoustrue)
 %   - CAPER_Phase6_2_ToG_Full.pdf      (\anonymousfalse)
 
-\usepackage{amsmath,amssymb,booktabs,graphicx,url,placeins,balance}
+\usepackage{amsmath,amssymb,booktabs,graphicx,url,placeins,algorithm,algorithmic}
 \usepackage[hidelinks]{hyperref}
 
 \input{author_config.tex}
@@ -15,7 +15,7 @@
     pdftitle={\papertitle},
     pdfauthor={},
     pdfsubject={},
-    pdfkeywords={Bayesian player modeling, combat encounters, dynamic difficulty adjustment, procedural content generation, value of information},
+    pdfkeywords={Adaptive games, Bayesian player modeling, combat encounter generation, dynamic difficulty adjustment, procedural content generation},
     pdfcreator={},
     pdfproducer={}
   }
@@ -24,7 +24,7 @@
     pdftitle={\papertitle},
     pdfauthor={\CaperFirstAuthor},
     pdfsubject={IEEE Transactions on Games},
-    pdfkeywords={Bayesian player modeling, combat encounters, dynamic difficulty adjustment, procedural content generation, value of information}
+    pdfkeywords={Adaptive games, Bayesian player modeling, combat encounter generation, dynamic difficulty adjustment, procedural content generation}
   }
 \fi
 
@@ -42,51 +42,124 @@
 \maketitle
 
 \begin{abstract}
-Choosing an enemy group for a new player serves two purposes. The fight should match the player's ability, and its outcome can help the game choose the next group. We study when the second objective justifies the cost of planning ahead. CAPER tracks a distribution over combat skill and ranks valid enemy groups by predicted challenge, playstyle, terrain, and recent enemy composition. It evaluates the next encounter during the first four observations and when the skill filter signals a possible change. Across 50 held-out simulation seeds and 12{,}000 encounters per method, this policy reduced mean absolute difficulty mismatch over the first four encounters from 0.2395 to 0.2263 relative to a matched one-step controller. The reduction was 5.5\%, with little difference over the remaining 26 encounters. CAPER used lookahead on 13.8\% of decisions. In a separate timing experiment, mean decision time fell from 7.40 to 4.28\,ms compared with continuous two-step planning. Reactive adjustment achieved lower mismatch after abrupt skill reversals and in a region with unfamiliar enemy types. These results concern simulated combat outcomes. Whether players perceive the resulting encounters as better matched remains open.
+We present CAPER, an adaptive framework for generating combat encounters in video games based on player ability and gameplay behavior. Conventional encounter systems frequently rely on fixed enemy groups or simple parameter scaling, making it difficult to maintain an appropriate level of challenge across players with diverse skills and playstyles. CAPER learns from past combat outcomes and selects valid enemy compositions that account for player performance, terrain context, and encounter variety. Rather than planning ahead on every decision, it selectively evaluates how candidate encounters could inform the next choice, concentrating that computation early in a session and when player behavior appears to shift. In simulation experiments against reactive difficulty adjustment and alternative selection strategies, CAPER reduced early-game difficulty mismatch by 5.5\% relative to a matched one-step controller and lowered mean decision time by 42.2\% compared with continuous forward planning. Controlled evaluation with human players remains necessary to determine whether these gains improve perceived challenge and gameplay experience.
 \end{abstract}
 
 \begin{IEEEkeywords}
-Bayesian player modeling, combat encounters, dynamic difficulty adjustment, procedural content generation, value of information.
+Adaptive games, Bayesian player modeling, combat encounter generation, dynamic difficulty adjustment, procedural content generation.
 \end{IEEEkeywords}
 
 \section{Introduction}
-\IEEEPARstart{A}{ player} who defeats two scouts without taking damage may be skilled, or the scouts may have posed little threat. Repeating the same fight gives the game little new evidence. Adding a guard could reveal whether the player can handle sustained pressure, but it could also make the fight too difficult. An encounter generator has to make this choice before it knows how the player will respond.
+\IEEEPARstart{I}{magine} two players entering the same clearing in an open-world game. Ahead sits a patrol of three scouts. The first player, who plays aggressively and times dodges accurately, clears the group quickly with minimal health loss. The second player favors cautious positioning, expends most healing resources, and narrowly survives. Although both players faced the identical enemy group, the encounter posed little challenge to one while proving unduly demanding for the other.
 
-In open-world exploration, a designer can specify which enemies belong in a region, how many can appear together, and which roles can coexist. Many groups may satisfy these rules. Selecting among them is a sequential decision because the outcome of each fight changes what the game knows about the player. A controller that considers only the current fight can miss a group whose outcome would improve its next choice. Evaluating that possibility on every decision costs time, even when additional evidence would leave the ranking unchanged.
+A common engineering response is to keep the enemy composition fixed while adjusting numerical parameters such as enemy health, damage, or count. Parameter scaling is straightforward, yet it addresses only one dimension of difficulty. Substantially increasing enemy durability prolongs encounters without altering their tactical demands, and adding copies of the same unit quickly produces repetitive play. In practice, combat challenge depends on the interaction of several factors: enemy roles and composition, local terrain geometry, player habits, and the variety of recent encounters.
 
-We study this trade-off in Context-Aware Player-Experience-Based Encounter Recomposition (CAPER). The controller estimates skill from combat telemetry without fitting to simulator skill labels. It scores each group under several plausible skill levels and screens for predicted overload. When a session begins or the filter detects a possible shift, the controller also estimates how observing each candidate's outcome could change the best available next encounter.
+When a player begins a new game or enters an unfamiliar area, an encounter generator faces a second difficulty: player ability is initially unknown. Early outcomes are informative only relative to the challenge presented. Defeating two weak scouts without taking damage leaves ambiguous whether the player is highly skilled or simply undertested. Introducing a stronger guard or mixed squad can yield more informative evidence for subsequent decisions, yet increasing challenge too aggressively risks an unfair spike in difficulty. Conversely, evaluating how every possible encounter could affect future decisions incurs computational overhead that offers diminishing benefit once the player estimate has stabilized.
 
-The central question is \emph{when does looking one encounter ahead improve the match between observed and intended difficulty?} We compare three controllers that share the same predictor, belief update, candidate pool, and scoring rule. One never looks ahead, one always does so when a choice exists, and CAPER switches between them. The first comparison isolates the contribution of lookahead. The second measures the cost of using it selectively. Additional experiments examine how these conclusions change under unfamiliar content, noisy measurements, and changes in skill.
+This paper presents \mbox{CAPER} (Context-Aware Player-Experience-Based Encounter Recomposition), a framework for selecting designer-valid enemy compositions that adapt to unfamiliar players over time. Rather than constructing novel enemies from scratch, CAPER selects among the legal squads permitted in each region using observed combat telemetry. It scores candidate groups across challenge alignment, playstyle fit, terrain compatibility, and recent variety, while screening out compositions whose estimated overload probability exceeds a specified threshold. Its central mechanism is \emph{selective two-step planning}: during opening encounters and after suspected shifts in performance, CAPER evaluates how selected candidates could inform the following decision, then returns to faster one-step scoring once uncertainty declines.
+
+We evaluate CAPER in controlled simulation across diverse player profiles, alternative outcome models, stress conditions, and CPU timing benchmarks. Rather than seeking a universally optimal controller or inferring human enjoyment from simulated outcomes, our evaluation isolates when forward lookahead improves alignment and quantifies its computational cost.
+
+The main contributions of this work are threefold:
+\begin{itemize}
+  \item A closed-loop encounter generation framework integrating observable player modeling, context- and variety-aware scoring, and estimated overload screening within designer-authored composition constraints.
+  \item An adaptive gating rule for selective two-step planning that focuses lookahead on early encounters and suspected performance shifts to reduce average decision time.
+  \item A simulation evaluation spanning matched controls, component ablations, computational scaling, uncertainty calibration, alternative simulators, and concrete failure regimes where simpler reactive adjustment achieves lower mismatch or overload.
+\end{itemize}
 
 \section{Related Work}
-\subsection{Generating and Selecting Encounters}
-Experience-driven procedural content generation uses models of player response to guide content selection~\cite{yannakakis2011experience,togelius2011sbpcg}. Constraint-based generation defines legal designs~\cite{smith2011asp}, including enemy groups for role-playing games~\cite{kozma2021rpg}. Quality-diversity methods construct repertoires of solutions~\cite{gravina2019qd}. CAPER addresses a different decision within this process. Given the legal groups for one location, which group should appear next for this player? A group can add variety to a session even if it is common in the overall repertoire.
+\subsection{Procedural Content and Encounter Generation}
+Procedural content generation (PCG) algorithms construct game content such as levels, quests, and enemy layouts under varying degrees of designer control~\cite{togelius2011sbpcg}. Experience-driven PCG extends this idea by using models of player response to steer generation toward desired experiences~\cite{yannakakis2011experience}. In parallel, constraint-based approaches let designers state hard structural rules so that only valid artifacts are produced~\cite{smith2011asp}. For role-playing combat specifically, Kozma et al.~\cite{kozma2021rpg} generate legal enemy groups from gameplay constraints, while quality-diversity methods build broad collections of distinct solutions~\cite{gravina2019qd}.
 
-\subsection{Inferring Skill from Play}
-Dynamic difficulty adjustment (DDA) uses recent performance to modify subsequent challenges~\cite{hunicke2005case,zohaib2018dda}. Gonz\'alez-Duque et al.~\cite{gonzalezduque2021fast} use Bayesian player modeling to adapt game content from limited observations. Their work motivates a central distinction in our evaluation. A successful encounter provides evidence about the player only in relation to the task presented. We learn a predictor of combat strain conditional on both player and encounter features, then use its predictions to update the skill distribution. The alternating fit borrows the latent-trait perspective of item response models~\cite{bock1981emirt}, but uses a regression forest and a rank constraint.
+CAPER complements these lines of work rather than replacing them. Constraint satisfaction defines \emph{which} enemy squads are valid in a location, and repertoire methods seek diversity across an offline library. CAPER solves the sequential decision that comes afterward: given the legal groups available right here, which one should appear next for \emph{this} player, taking into account what the player just faced?
 
-\subsection{Learning from the Next Decision}
-Contextual bandits use uncertain rewards to guide exploration~\cite{li2010linucb,russac2019weighted,thompson1933likelihood}. Bayesian experimental design asks how observations change subsequent decisions~\cite{chaloner1995bayesian,rainforth2024modern}. In CAPER, an informative outcome matters only to the extent that acting on it improves the next predicted score. The available actions also depend on the skill belief through a chance constraint~\cite{charnes1959chance}. Consequently, a change in belief can remove a previously attractive group from consideration. This feature limits the interpretation of the planning bonus as a value of information~\cite{blackwell1953equivalent}.
+\subsection{Dynamic Difficulty Adjustment and Player Modeling}
+Dynamic difficulty adjustment (DDA) adapts challenge during play based on recent performance~\cite{hunicke2005case,zohaib2018dda}, a principle widely used in commercial pacing systems~\cite{booth2009l4d}. Simple reactive rules adjust spawn rates or enemy strength when a player loses health quickly or clears rooms easily. While responsive, these rules typically focus on scalar difficulty and ignore the composition of the encounter or the uncertainty surrounding a player's true skill.
 
-\section{Problem Formulation}
-At step $t \in \{0, \dots, T{-}1\}$ within game region $r_t$, world context $\mathbf{x}_t$ (terrain foliage, elevation variance, chokepoint, visibility, and cover factors), and recent encounter history $\mathcal{E}_t$, a discrete constraint engine supplies a finite pool of valid enemy compositions $\mathcal{C}_r = \{a_1, \dots, a_N\}$. A player is characterized by unobserved latent skill $\theta_t \in [0, 1]$ and a five-dimensional playstyle vector $\mathbf{b}_t \in [0, 1]^5$ (aggressive, defensive, balanced, evasive, and resource-conscious tendencies).
+Bayesian player modeling addresses cold-start uncertainty directly. Gonz\'alez-Duque et al.~\cite{gonzalezduque2021fast} demonstrate that maintaining a distribution over player traits enables adaptation from a small number of observations. This perspective highlights a key principle for combat games: a victory or defeat provides meaningful evidence only when interpreted relative to the difficulty of the encounter presented. To estimate that relationship without hidden simulator labels during training, CAPER learns a predictive model of combat strain from observable features and alternates between fitting the predictor and updating player skill estimates, echoing the latent-trait structure of item response models~\cite{bock1981emirt}. Online, it tracks potential changes in player performance over time using truncated Bayesian changepoint detection~\cite{adams2007bocpd}.
 
-Given a discrete posterior belief $\mathbf{p}_t$ over a skill grid $\{c_g\}_{g=1}^{G} \subset [0.05, 0.95]$ ($G{=}31$), each skill node maps to a region-clipped target difficulty:
+\subsection{Adaptive Decision-Making and Information-Based Planning}
+Choosing encounters sequentially resembles the trade-off studied in contextual bandits, which balance selecting high-value actions against gathering information about uncertain options~\cite{li2010linucb,thompson1933likelihood}. Discounted and weighted variants further adapt to environments where rewards drift over time~\cite{russac2019weighted}. Safe exploration methods go a step further by keeping selections inside high-confidence regions to avoid unacceptable failures~\cite{sui2015safeopt}, a motivation shared by chance-constrained programming~\cite{charnes1959chance}.
+
+More directly related to lookahead are dual control~\cite{feldbaum1960dual}, belief-space planning~\cite{kaelbling2013integrated}, and Bayesian experimental design~\cite{chaloner1995bayesian,rainforth2024modern}. These frameworks ask how taking an action now will improve the quality of future beliefs or decisions. In CAPER, gathering information is valuable only if it improves the next encounter selection. Because the feasible pool of encounters changes whenever the player's skill belief crosses a predicted overload threshold, classical value-of-information monotonicity~\cite{blackwell1953equivalent} does not strictly hold. CAPER therefore treats its lookahead score as a practical heuristic proxy and activates it only when uncertainty is likely to matter.
+
+\section{Proposed Approach}
+Before presenting equations, we outline the task CAPER solves and how its pieces fit together. Readers looking for exact code-to-symbol mappings can consult Supplementary Table~S1.
+
+\subsection{Problem Definition}
+Consider a player progressing through a sequence of combat encounters $t \in \{0, \dots, T{-}1\}$ inside an open-world game. At step $t$, the player occupies region $r_t$ with terrain context $\mathbf{x}_t$ describing five environmental factors: foliage density, elevation variance, chokepoint tightness, visibility, and cover density. A record $\mathcal{E}_t$ tracks the enemies encountered recently. From these inputs, a designer-authored constraint engine produces a finite pool of valid enemy groups $\mathcal{C}_r = \{a_1, \dots, a_N\}$.
+
+The player has two hidden properties that must be inferred from play: an underlying combat skill $\theta_t \in [0, 1]$ and a five-dimensional playstyle profile $\mathbf{b}_t \in [0, 1]^5$ capturing aggressive, defensive, balanced, evasive, and resource-conscious habits. After each fight $a_t$, the game records combat telemetry $\boldsymbol{\tau}_t$—whether the player finished and survived, how long the fight lasted, health and resource loss, and counts of offensive, defensive, and evasive actions—and condenses the physical toll into a single observed strain score $y_t \in [0, 1]$.
+
+Our goal is to pick a valid enemy group $a_t^* \in \mathcal{C}_r$ whose resulting strain stays close to an intended region-appropriate difficulty, respects the player's playstyle and the local terrain, avoids monotonous repetition, and limits the risk of an overwhelmingly hard fight.
+
+\begin{figure*}[!t]
+  \centering
+  \includegraphics[width=0.88\textwidth]{figures/fig1_architecture.pdf}
+  \caption{Overview of the CAPER closed-loop encounter generation cycle. Legal enemy squads ($\mathcal{C}_r$) are scored using the current skill and playstyle belief ($\mathbf{p}_t, \hat{\mathbf{b}}_t$), terrain context, and recent history, then screened against the estimated overload threshold ($\alpha = 0.20$; fallback applies if the feasible set $\mathcal{S}$ is empty). When a session begins ($n_t < 4$ observations) or a skill shift is suspected ($p_{\text{shift},t} \ge 0.20$), an adaptive gate enables two-step lookahead ($H_t = 2$) over up to $M = 8$ shortlisted candidates using 3-point Gauss-Hermite (GH) quadrature; otherwise, selection proceeds immediately with one-step scoring ($H_t = 1$).}
+  \label{fig:arch}
+\end{figure*}
+
+\subsection{System Overview}
+Fig.~\ref{fig:arch} shows the complete loop executed for each encounter. First, the game supplies the local context, recent encounter history, and valid candidate pool $\mathcal{C}_r$. Second, a trained strain-prediction model estimates how demanding each candidate group would feel across a discrete grid of plausible skill levels, together with predictive uncertainty adjusted for unfamiliar terrain or enemies. Third, CAPER combines those predictions with its current belief over the player's skill and playstyle to compute four practical quantities for every candidate: challenge alignment, playstyle fit, terrain fit, and encounter diversity. Candidates whose predicted chance of overloading the player exceeds a designer threshold are filtered out, with a controlled fallback if no group clears the screen.
+
+Next, the adaptive gate determines whether to evaluate one encounter ahead. During the opening encounters of a session, or whenever recent evidence indicates a possible shift in player skill, CAPER simulates representative outcomes for a shortlist of candidates and rewards choices expected to improve the subsequent decision. During settled play, it skips this extra step to conserve computation. Finally, the highest-scoring eligible group spawns, the encounter resolves, and the resulting telemetry updates both the belief state and the recent history for the next step.
+
+\subsection{Player Modeling}
+Player modeling in CAPER has two parts: an \emph{offline} strain predictor that learns how hard each enemy group tends to feel, and an \emph{online} belief filter that infers where a specific player sits on the skill and playstyle spectrum as fights occur.
+
+\subsubsection{Learning Combat Strain Without Skill Labels}
+In a real game, developers rarely have ground-truth labels for a player's true skill when training a difficulty model. They observe only what happened in past fights. To mirror this constraint, the offline model is trained strictly on observable records from 44 synthetic players completing 25 fights each (1{,}100 encounters total, split by player into 25 training, 9 validation, and 10 test players).
+
+We first give each training player a rough initial ordering by averaging baseline encounter threat plus $0.30$ times completion minus $0.65$ times strain, mapped linearly onto $[0.16, 0.88]$. This sets the direction of the skill scale (higher means stronger). Five alternating iterations then refine the model and the skill estimates together. In each iteration, five player-grouped folds train 100-tree random forests using 18 features describing enemy counts, total health and damage, estimated skill, observed playstyle, and terrain. For each held-out player in the fold, a Student-$t$ likelihood ($\nu{=}4$) combines those out-of-fold predictions across a 31-node skill grid $\{c_g\}_{g=1}^{G} \subset [0.05, 0.95]$. Players are then re-ordered by posterior mean and spaced evenly on $[0.16, 0.90]$. This anchor keeps the latent scale stable, though it defines an ordinal scale by convention rather than an absolute measure of human skill.
+
+Because raw tree disagreement often underestimates real-world error, we calibrate predictive spread on the validation players. For each validation player, the first 12 fights estimate their skill and the remaining 13 tune a scaling factor (flooring cross-tree standard deviation $s$ at $0.02$) to approach 95\% empirical interval coverage. The final forest is refitted on all 34 training and validation players while keeping the tuned scale and noise floor fixed. At prediction time, model uncertainty $\sigma_{\text{RF}}$ and total predictive standard deviation $\sigma_{\text{tot}}$ are
+\begin{equation}
+  \sigma_{\text{RF}} = 1.36 \max(s, 0.015), \qquad
+  \sigma_{\text{tot}}^2 = \sigma_{\text{RF}}^2 + 0.035^2.
+  \label{eq:sigma}
+\end{equation}
+Because refitting and adaptive gameplay break exchangeability, this scaling is an empirical calibration heuristic rather than a formal split-conformal coverage guarantee~\cite{lei2018distribution}.
+
+When encountering unfamiliar contexts online, a wrapper measures the root-mean-square diagonal $z$-distance over 10 structural composition and terrain features relative to offline training data. Beyond $z_{\text{rms}} = 2.2$, it adds $0.045(z_{\text{rms}} - 2.2)$ in quadrature to both $\sigma_{\text{RF}}$ and $\sigma_{\text{tot}}$. If a candidate contains enemy types never seen in training, CAPER falls back to its additive baseline difficulty formula with wider uncertainty ($\sigma_{\text{tot}} = 0.145$).
+
+\subsubsection{Tracking Skill and Playstyle Online}
+As a player finishes encounters, CAPER maintains a discrete posterior belief $\mathbf{p}_t$ over the skill grid $\{c_g\}$. To recover when a player improves, fatigues, or changes strategy without discarding useful history after an anomalous outcome, it maintains up to $K{=}4$ run-length hypotheses $r \in \{0, 1, \dots\}$ using truncated log-space Bayesian online changepoint detection~\cite{adams2007bocpd}. Between encounters, each hypothesis permits small reflective drift to neighboring skill nodes ($\epsilon_{\text{drift}} = 0.032$) and branches a fresh uniform-prior hypothesis under hazard $h = 0.025$. To prevent multi-step noise streaks from permanently erasing a long stable record, the longest retained run preserves a log-weight floor of $-7.5$.
+
+When observed strain $y_t$ arrives, each grid node $g$ is scored with a heavy-tailed Student-$t$ log-likelihood ($\nu = 4$) so isolated outliers do not dominate the update:
 \begin{equation}
 \begin{aligned}
-  D^*(c_g, r_t) = \mathrm{clip}\bigl(&0.22 + 0.63\,c_g, \\
-  &D_{\min}(r_t),\; D_{\max}(r_t)\bigr).
+  \log \mathcal{L}(y_t \mid g) = &\; C - \frac{\nu + 1}{2} \log\!\left(1 + \frac{(y_t - \hat{\mu}_g)^2}{\nu\, v_g}\right) \\
+  &- \frac{1}{2}\log v_g,
 \end{aligned}
-\label{eq:target_diff}
+\label{eq:studentt}
 \end{equation}
-Following encounter $a_t$, the system receives combat telemetry $\boldsymbol{\tau}_t$ (completion, survival, duration, damage, action counts, and resource expenditure), summarized into observed strain $y_t \in [0, 1]$. For candidate $a \in \mathcal{C}_r$ with predictive mean $\hat{\mu}_{a,g}$, model uncertainty $\sigma_{\text{RF},a,g}$, and total predictive standard deviation $\sigma_{\text{tot},a,g}$, the posterior-averaged challenge suitability and predicted overload probability are
+where $\hat{\mu}_g$ is the predicted mean strain for the completed encounter at skill node $g$, $C$ does not depend on $g$, and $v_g = \max(\sigma_{\text{tot},g}^2, 10^{-6})$ prevents division by zero. The estimated probability of a recent shift, $p_{\text{shift},t}$, is the posterior mass assigned to short runs ($r \le 1$).
+
+In parallel, CAPER tracks the player's playstyle estimate $\hat{\mathbf{b}}_t$ and uncertainty $u_b \in [0, 1]$ by updating offensive, defensive, and evasive action counts with a discounted $K$-hypothesis Dirichlet-Multinomial filter (discount $0.92$, hazard $0.04$), paired with a Beta filter for resource preservation.
+
+\subsection{Encounter Selection}
+Given the current belief $\mathbf{p}_t$, CAPER asks two questions about each legal candidate $a \in \mathcal{C}_r$: \emph{is it well matched to this player and setting}, and \emph{is it safe enough to avoid an unfair spike?}
+
+First, each skill node $c_g$ maps to an intended regional target difficulty:
+\begin{equation}
+  D^*(c_g, r_t) = \mathrm{clip}\bigl(0.22 + 0.63\,c_g,\; D_{\min}(r_t),\; D_{\max}(r_t)\bigr),
+  \label{eq:target_diff}
+\end{equation}
+where $D_{\min}(r_t)$ and $D_{\max}(r_t)$ are the region's authored bounds. Comparing predicted strain $\hat{\mu}_{a,g}$ against $D^*(c_g, r_t)$ across the full skill belief yields the expected challenge alignment $\bar{Q}_d(a)$ and the predicted overload probability $R_{\text{over}}(a; \mathbf{p}_t)$:
 \begin{align}
   \bar{Q}_d(a) &= \sum_{g=1}^{G} p_{t,g} \exp\!\left(-\frac{(\hat{\mu}_{a,g} - D^*(c_g, r_t))^2}{2(\sigma_Q^2 + \sigma_{\text{RF},a,g}^2)}\right), \label{eq:qd} \\
   R_{\text{over}}(a; \mathbf{p}_t) &= \sum_{g=1}^{G} p_{t,g}\,\mathbb{P}\!\left(Y > D^*(c_g, r_t) + \delta_{\text{over}} \mid a, c_g\right), \label{eq:chance}
 \end{align}
-where $Y$ denotes predicted strain, $\sigma_Q = 0.18$, $\delta_{\text{over}} = 0.25$, and the Gaussian tail probability uses $\sigma_{\text{tot},a,g}$.
+where $Y$ is predicted strain, $\sigma_Q = 0.18$ sets how tightly strain must match the target, $\delta_{\text{over}} = 0.25$ defines an overload margin above target, and the Gaussian tail probability uses $\sigma_{\text{tot},a,g}$.
 
-Candidate selection also evaluates behavioral compatibility $Q_b(a; \hat{\mathbf{b}}_t) \in [0,1]$, contextual terrain compatibility $Q_c(a; \mathbf{x}_t) \in [0,1]$, and history-dependent encounter diversity $S_{\text{div}}(a; \mathcal{E}_t) \in [0,1]$. Letting $u_b \in [0,1]$ denote playstyle posterior uncertainty, the one-step score is
+Second, to prevent repetitive enemy squads, let $\bar{n}_e^{(t)} = \sum_{\tau=1}^{W} 0.65^{\tau-1} c_{e,t-\tau}$ be the exponentially decayed count of enemy type $e$ seen over the last $W{=}8$ encounters (zero before play begins). If candidate $a$ contains $c_e$ units of type $e$, its diversity score favors underused roles:
+\begin{equation}
+  S_{\text{div}}(a) = \frac{\sum_{e:\, c_e > 0}\!\left(\sqrt{\bar{n}_e^{(t)} + c_e} - \sqrt{\bar{n}_e^{(t)}}\right)}{\sum_{e:\, c_e > 0}\sqrt{c_e}} \in [0, 1].
+  \label{eq:div}
+\end{equation}
+
+Third, CAPER combines challenge alignment with playstyle match $Q_b(a;\hat{\mathbf{b}}_t)$, terrain fit $Q_c(a;\mathbf{x}_t)$, and diversity $S_{\text{div}}(a;\mathcal{E}_t)$ (each in $[0,1]$) into a single one-step score:
 \begin{equation}
 \begin{aligned}
   J_1(a) = &\; w_d\,\bar{Q}_d(a) + w_b(1 - u_b)\,Q_b(a) \\
@@ -94,48 +167,19 @@ Candidate selection also evaluates behavioral compatibility $Q_b(a; \hat{\mathbf
 \end{aligned}
 \label{eq:j1}
 \end{equation}
-with fixed weights $(w_d, w_b, w_n, w_c) = (0.50, 0.18, 0.18, 0.14)$ summing to $1.0$. The term $0.5\,w_b\,u_b$ offsets behavioral weight attenuation uniformly across candidates when playstyle is uncertain. The predicted feasible candidate set is
+with fixed weights $(w_d, w_b, w_n, w_c) = (0.50, 0.18, 0.18, 0.14)$. When playstyle is still uncertain ($u_b$ near $1$), the playstyle term automatically fades out, and the constant offset $0.5\,w_b\,u_b$ shifts all candidates equally so total scores stay comparable.
+
+Finally, CAPER applies a chance-constraint screen to keep only candidates whose predicted overload probability stays within $\alpha = 0.20$:
 \begin{equation}
-  \mathcal{S}(\mathbf{p}_t) = \{a \in \mathcal{C}_r : R_{\text{over}}(a; \mathbf{p}_t) \le \alpha\}, \qquad \alpha = 0.20.
+  \mathcal{S}(\mathbf{p}_t) = \{a \in \mathcal{C}_r : R_{\text{over}}(a; \mathbf{p}_t) \le \alpha\}.
   \label{eq:feasible}
 \end{equation}
-If $\mathcal{S}(\mathbf{p}_t) = \emptyset$, selection falls back to candidates within $0.025$ of the minimum predicted overload probability, $\{a \in \mathcal{C}_r : R_{\text{over}}(a;\mathbf{p}_t) \le \min_{a'} R_{\text{over}}(a';\mathbf{p}_t) + 0.025\}$, maximizing total score among them.
+If no candidate satisfies the screen ($\mathcal{S}(\mathbf{p}_t) = \emptyset$), CAPER relaxes the limit to candidates within $0.025$ of the lowest predicted overload probability, $\{a \in \mathcal{C}_r : R_{\text{over}}(a;\mathbf{p}_t) \le \min_{a'} R_{\text{over}}(a';\mathbf{p}_t) + 0.025\}$, and scores within that fallback group.
 
-\section{Player Modeling and Encounter Selection}
-\subsection{Estimating Strain from Observable Outcomes}
-The training cohort contains 1{,}100 fights from 44 synthetic players (seed 123). We split by player into 25 training, nine validation, and ten test players. The simulator exposes skill for auditing and evaluation. The forest receives estimated skill during fitting.
+\subsection{Adaptive Forward Planning}
+A one-step controller selects whichever eligible group maximizes immediate score. Early in a session, however, certain encounters are more informative because their outcomes narrow the skill belief more effectively, improving the \emph{next} selection. Evaluating forward outcomes on every decision would capture this benefit, yet once the belief stabilizes, simulating hypothetical futures expends computation time for limited additional gain.
 
-For each training player, we average baseline encounter threat plus $0.30$ times the completion indicator minus $0.65$ times strain. We map the resulting ranks linearly onto $[0.16,0.88]$. This establishes the orientation of the latent scale. Five alternating iterations follow. In each iteration, five player-grouped folds provide out-of-fold predictions from 100-tree random forests. The 18 inputs describe the enemy group, estimated skill, behavior, and terrain. For each held-out training player, a Student-$t$ likelihood with four degrees of freedom combines the observations over the 31 skill nodes. We order players by posterior mean and reassign evenly spaced values in $[0.16,0.90]$. This anchors the scale by assumption. It does not identify an absolute measure of human skill.
-
-For each validation player, the first 12 encounters inform skill and the remaining 13 inform uncertainty calibration. Let $s$ be the standard deviation across trees. The calibration search floors $s$ at $0.02$ and adjusts the scale to approach nominal 95\% coverage. The final forest is refitted on the 34 training and validation players with the scale and noise floor held fixed. At prediction time the fitted model uses
-\begin{equation}
- \sigma_{\rm RF}=1.36\max(s,0.015),\quad
- \sigma_{\rm tot}^2=\sigma_{\rm RF}^2+0.035^2 .
-\end{equation}
-This procedure estimates predictive spread empirically. Refitting and adaptive sampling preclude a direct appeal to standard split-conformal coverage results~\cite{lei2018distribution}.
-
-During online deployment, an out-of-distribution (OOD) wrapper computes the root-mean-square diagonal $z$-distance over 10 structural composition and terrain features relative to offline training statistics. When this distance exceeds $2.2$, an inflation term $0.045(z_{\text{rms}} - 2.2)$ is added in quadrature to $\sigma_{\text{RF}}$ and $\sigma_{\text{tot}}$. Candidates containing enemy archetypes absent from training fall back to the additive baseline difficulty heuristic with elevated predictive uncertainty ($\sigma_{\text{tot}}{=}0.145$).
-
-\subsection{Sequential Player Belief Tracking}
-Online skill tracking maintains up to $K{=}4$ run-length hypotheses $r \in \{0,1,\dots\}$ over grid $\{c_g\}$ using truncated log-space BOCPD~\cite{adams2007bocpd}. Between steps, each hypothesis applies reflective tridiagonal local diffusion ($\epsilon_{\text{drift}}{=}0.032$) and branches under changepoint hazard $h{=}0.025$ (the longest retained run has a log-weight floor of $-7.5$). Observations update beliefs via a Student-$t$ log-likelihood ($\nu{=}4$):
-\begin{equation}
-\begin{aligned}
-  \log \mathcal{L}(y_t \mid g) = & C -\frac{\nu+1}{2}\log\!\left(1 + \frac{(y_t - \hat{\mu}_g)^2}{\nu\, v_g}\right) \\
-  &- \frac{1}{2}\log v_g,
-\end{aligned}
-\label{eq:studentt}
-\end{equation}
-where $C$ is independent of $g$ and $v_g = \max(\sigma_{\text{tot},g}^2, 10^{-6})$. The changepoint probability $p_{\text{shift},t}$ aggregates posterior mass over run lengths $r \le 1$. Independently, playstyle $\hat{\mathbf{b}}_t$ tracks offensive, defensive, and evasive actions via a discounted $K$-hypothesis Dirichlet-Multinomial filter (discount $0.92$, hazard $0.04$) alongside Beta resource-discipline filtering.
-
-\subsection{Constrained Selection and Encounter Diversity}
-To discourage repeated enemy squads, let $\bar{n}_e^{(t)} = \sum_{\tau=1}^{W} 0.65^{\tau-1} c_{e,t-\tau}$ denote the exponentially decayed count of archetype $e$ over the last $W{=}8$ encounters, with zero counts before the session begins. Let $c_e$ denote the count in candidate $a$. Diversity is scored as
-\begin{equation}
-  S_{\text{div}}(a) = \frac{\sum_{e:\, c_e > 0}\!\left(\sqrt{\bar{n}_e^{(t)} + c_e} - \sqrt{\bar{n}_e^{(t)}}\right)}{\sum_{e:\, c_e > 0}\sqrt{c_e}} \in [0, 1].
-  \label{eq:div}
-\end{equation}
-
-\subsection{Adaptively Gated Two-Step Lookahead}
-The gate uses observation count $n_t$ and the posterior probability of a recent shift. With complete telemetry, $n_t=t$. The skill prior is uniform. Before observing encounter $t$, we set
+CAPER resolves this trade-off with an adaptive gate. Letting $n_t$ be the number of completed observations ($n_t = t$ when telemetry is complete) and starting from a uniform skill prior, the planning horizon is
 \begin{equation}
   H_t = \begin{cases}
     2 & \text{if } n_t < 4 \;\lor\; p_{\text{shift}, t} \ge 0.20, \\
@@ -143,186 +187,196 @@ The gate uses observation count $n_t$ and the posterior probability of a recent 
   \end{cases}
   \label{eq:gate}
 \end{equation}
-When $H_t = 2$ and more than one eligible candidate remains, up to $M{=}8$ eligible candidates ranked by $J_1(a) + 0.15\,\sigma_{\text{ep}}(a)$ (where $\sigma_{\text{ep}}$ is posterior predictive epistemic spread across skill nodes) undergo 3-point Gauss-Hermite outcome quadrature:
+When $H_t = 2$ and more than one eligible candidate exists, CAPER shortlists up to $M = 8$ eligible groups ranked by $J_1(a) + 0.15\,\sigma_{\text{ep}}(a)$, where $\sigma_{\text{ep}}(a)$ is the spread of predicted strain across skill nodes. This screening bias favors candidates combining high immediate score with greater predictive spread across skill levels; because the shortlist is capped, it does not guarantee that every informative candidate is evaluated.
+
+For each shortlisted candidate $a$, CAPER approximates potential outcomes using three-point Gauss-Hermite quadrature over the marginal predicted strain distribution (mean $\mu_y(a)$ and variance $\sigma_y^2(a)$ combining skill uncertainty and expected $\sigma_{\text{tot}}^2$):
 \begin{equation}
   y^{(m)}(a) = \mathrm{clip}\!\left(\mu_y(a) + z_m\,\sigma_y(a),\; 0.01,\; 0.99\right),
+  \label{eq:gh}
 \end{equation}
-with $(z_m, w_m) \in \{(-\sqrt{3}, 1/6),\, (0, 2/3),\, (+\sqrt{3}, 1/6)\}$. Here $\mu_y(a)$ and $\sigma_y^2(a)$ denote the marginalized predictive mean and variance (epistemic plus expected $\sigma_{\text{tot}}^2$). The same candidate pool, terrain, and playstyle estimates apply to all branches. A hypothetical fight changes the coverage vector to $\mathbf h_a=0.65\bar{\mathbf n}^{(t)}+\mathbf c(a)$. Let $V(p,\mathbf h)$ denote the maximum one-step score under belief $p$ and history $\mathbf h$, after applying the risk screen or its fallback. For each quadrature outcome, the skill filter produces a hypothetical posterior $p_m(a)$. The planning bonus is
+with nodes and weights $(z_m, w_m)$ given by $(-\sqrt{3}, 1/6)$, $(0, 2/3)$, and $(+\sqrt{3}, 1/6)$. Each simulated outcome produces a hypothetical next-step belief $\mathbf{p}_m(a)$ via the skill filter. To separate genuine learning value from simply updating enemy variety counts, both the simulated futures and the no-learning comparison share the same updated history vector $\mathbf{h}_a = 0.65\,\bar{\mathbf{n}}^{(t)} + \mathbf{c}(a)$. Letting $V(\mathbf{p}, \mathbf{h})$ be the best achievable one-step score after applying the overload screen (or fallback) under belief $\mathbf{p}$ and history $\mathbf{h}$, the lookahead bonus is
 \begin{equation}
- B(a)=1.40\left[\sum_{m=1}^{3} w_m V(p_m(a),\mathbf h_a)
-                  -V(\mathbf p_t,\mathbf h_a)\right]_+ ,
- \label{eq:evsi}
+  B(a) = 1.40 \left[\sum_{m=1}^{3} w_m\, V(\mathbf{p}_m(a), \mathbf{h}_a) - V(\mathbf{p}_t, \mathbf{h}_a)\right]_+,
+  \label{eq:evsi}
 \end{equation}
-where $[z]_+=\max(0,z)$. Both terms use the same updated history. Otherwise a change in diversity alone could appear to be a benefit of observing the player. Unscreened candidates in the eligible pool retain a zero bonus and can still win. The controller maximizes $J_1(a)+B(a)$ over that entire pool, then updates skill and playstyle from the actual fight.
+where $[z]_+ = \max(0, z)$. Unscreened eligible candidates receive $B(a) = 0$ and remain eligible to win. CAPER selects the group maximizing $J_1(a) + B(a)$ across the full eligible pool $\mathcal{S}(\mathbf{p}_t)$. Algorithm~\ref{alg:caper} summarizes one complete encounter-selection and belief-update cycle.
 
-\subsection{Interpretation and Cost}
-The bonus estimates how much the next decision could improve after observing this fight. The risk screen can change the feasible set across branches, so even the best attainable score may fall after an observation. Clipping removes negative differences. In addition, the three quadrature nodes approximate a continuous distribution, while crossing a feasibility threshold can change the selected group discontinuously. These choices make the bonus a heuristic.
+\begin{algorithm}[!t]
+\caption{CAPER Single-Step Selection and Belief Update}
+\label{alg:caper}
+\footnotesize
+\begin{algorithmic}[1]
+\REQUIRE Context $\mathbf{x}_t$, valid pool $\mathcal{C}_r$, history $\mathcal{E}_t$, belief $(\mathbf{p}_t, \hat{\mathbf{b}}_t, n_t, p_{\text{shift},t})$.
+\STATE Predict $(\hat{\mu}_{a,g}, \sigma_{\text{RF},a,g}, \sigma_{\text{tot},a,g})$ for all $a \in \mathcal{C}_r,\; g \in \{1,\dots,31\}$ via the OOD-adjusted model.
+\STATE Compute $\bar{Q}_d(a)$, $R_{\text{over}}(a;\mathbf{p}_t)$, $Q_b(a)$, $Q_c(a)$, $S_{\text{div}}(a)$, and $J_1(a)$.
+\STATE $\mathcal{S}(\mathbf{p}_t) \leftarrow \{a \in \mathcal{C}_r : R_{\text{over}}(a;\mathbf{p}_t) \le 0.20\}$.
+\IF{$\mathcal{S}(\mathbf{p}_t) = \emptyset$}
+  \STATE $\mathcal{S}(\mathbf{p}_t) \leftarrow \{a \in \mathcal{C}_r : R_{\text{over}}(a;\mathbf{p}_t) \le \min_{a'} R_{\text{over}}(a';\mathbf{p}_t) + 0.025\}$.
+\ENDIF
+\STATE Set $B(a) \leftarrow 0$ for all $a \in \mathcal{S}(\mathbf{p}_t)$.
+\IF{$|\mathcal{S}(\mathbf{p}_t)| > 1$ \AND ($n_t < 4$ \OR $p_{\text{shift},t} \ge 0.20$)}
+  \STATE Select top-$M$ ($M{\le}8$) eligible groups by $J_1(a) + 0.15\,\sigma_{\text{ep}}(a)$.
+  \FOR{each screened candidate $a$}
+    \STATE Set $\mathbf{h}_a \leftarrow 0.65\,\bar{\mathbf{n}}^{(t)} + \mathbf{c}(a)$ and compute $V(\mathbf{p}_t, \mathbf{h}_a)$.
+    \FOR{$m \in \{1,2,3\}$ with $(z_m, w_m)$}
+      \STATE $y^{(m)}(a) \leftarrow \mathrm{clip}(\mu_y(a) + z_m\sigma_y(a), 0.01, 0.99)$.
+      \STATE Simulate hypothetical posterior $\mathbf{p}_m(a)$ via Student-$t$ BOCPD.
+    \ENDFOR
+    \STATE $B(a) \leftarrow 1.40 \left[\sum_{m=1}^{3} w_m V(\mathbf{p}_m(a), \mathbf{h}_a) - V(\mathbf{p}_t, \mathbf{h}_a)\right]_+$.
+  \ENDFOR
+\ENDIF
+\STATE Select $a_t^* \leftarrow \arg\max_{a \in \mathcal{S}(\mathbf{p}_t)} \bigl(J_1(a) + B(a)\bigr)$.
+\STATE Execute $a_t^*$, observe telemetry $\boldsymbol{\tau}_t \rightarrow y_t$, update $(\mathbf{p}_{t+1}, \hat{\mathbf{b}}_{t+1})$ and $\mathcal{E}_{t+1}$.
+\end{algorithmic}
+\end{algorithm}
 
-With $N$ groups and $G$ skill nodes, the cached one-step calculation visits $NG$ group--skill pairs. Each screened candidate adds three branch evaluations of the pool and one comparison without learning. With a fixed shortlist of at most eight groups, the extra scoring work grows linearly in $N$ for fixed $G$. The gate reduces how often this cost is incurred. It does not remove it from the slowest decisions.
+\subsection{Mathematical Properties and Computational Cost}
+Three practical caveats define what CAPER's equations do—and do not—guarantee. First, the lookahead bonus~\eqref{eq:evsi} is a heuristic rather than an exact value of information. Changing the belief can push a previously attractive encounter past the overload threshold $\alpha$, so the best attainable score can actually drop after observing a fight; clipping drops negative terms, and three quadrature points only approximate a discontinuous value function. Second, although the square-root form in~\eqref{eq:div} rewards variety with diminishing returns, normalizing by $\sum \sqrt{c_e}$ over decaying counts means classical $(1{-}1/e)$ submodular approximation bounds~\cite{nemhauser1978analysis} do not apply. Third, re-anchoring offline skill estimates onto $[0.16, 0.90]$ fixes scale direction by convention rather than identifying an absolute unit of player skill. Detailed numerical checks for all three points appear in Supplementary Section~B.
 
-\begin{table*}[!t]
-\centering
-\caption{Fifty paired seeds. Mismatch is reported over all 30 encounters (mean $\pm$ seed standard deviation), the first four, and the remaining 26. Overload and lookahead are fractions. Unique counts distinct groups per session.}
-\label{tab:bench}
-\small
-\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lrrrrrr@{}}
-\toprule
-Controller & All & First four & Later & Overload & Unique & Lookahead\\
-\midrule
-Fixed group & 0.3117$\pm$0.0181 & 0.3134 & 0.3114 & 0.1018 & 2.73 & 0.0000\\
-Uniform random & 0.3420$\pm$0.0140 & 0.3403 & 0.3423 & 0.1572 & 20.00 & 0.0000\\
-Heuristic DDA & 0.2085$\pm$0.0069 & 0.2331 & 0.2047 & 0.0246 & 9.44 & 0.0000\\
-Learned DDA & 0.2241$\pm$0.0091 & 0.2436 & 0.2210 & 0.0649 & 9.31 & 0.0000\\
-Cold LinUCB & 0.2635$\pm$0.0139 & 0.2958 & 0.2585 & 0.1475 & 15.35 & 0.0000\\
-Warm discounted LinUCB & 0.2647$\pm$0.0134 & 0.2736 & 0.2633 & 0.1851 & 10.53 & 0.0000\\
-Warm GP-UCB & 0.2390$\pm$0.0114 & 0.2442 & 0.2382 & 0.1383 & 11.16 & 0.0000\\
-Warm Thompson sampling & 0.2722$\pm$0.0137 & 0.2774 & 0.2715 & 0.1690 & 14.22 & 0.0000\\
-\midrule
-Matched one-step & 0.2019$\pm$0.0116 & 0.2395 & 0.1962 & 0.0393 & 10.61 & 0.0000\\
-Always two-step & 0.2004$\pm$0.0119 & 0.2263 & 0.1965 & 0.0393 & 10.53 & 0.9999\\
-CAPER without anchor & 0.2004$\pm$0.0120 & 0.2263 & 0.1964 & 0.0396 & 10.57 & 0.1380\\
-\textbf{CAPER} & 0.2004$\pm$0.0120 & 0.2263 & 0.1964 & 0.0396 & 10.57 & 0.1380\\
-\midrule\multicolumn{7}{l}{\emph{Privileged references trained with simulator skill labels}}\\
-CC-MOR & 0.2966$\pm$0.0175 & 0.2910 & 0.2974 & 0.2147 & 13.37 & 0.0000\\
-BRS-EC & 0.1824$\pm$0.0108 & 0.2129 & 0.1778 & 0.0300 & 9.98 & 0.0000\\
-DDA with labeled forest & 0.2027$\pm$0.0089 & 0.2252 & 0.1992 & 0.0248 & 8.33 & 0.0000\\
-\bottomrule
-\end{tabular*}
-\end{table*}
+Computationally, with $N$ valid groups and $G$ skill nodes, cached one-step scoring inspects $NG$ pairs. Each shortlisted lookahead candidate evaluates three hypothetical branches plus one no-learning comparison. Because the shortlist is capped at $M = 8$, the extra cost scales linearly in $N$ for fixed $G$. The adaptive gate cuts how frequently that work runs, without eliminating it on the slowest early-session decisions.
 
-\section{Experimental Design}
-\subsection{Combat Simulator}
-The simulator combines enemy health, damage, movement, role interactions, and terrain with stochastic player actions. Eight player profiles span skill levels from 0.24 to 0.86 and differ in aggression, defense, evasion, and resource use. Four regions restrict the available combinations of scouts, guards, elites, and commanders. The nominal strain measurement is
+\section{Experimental Evaluation}
+We evaluated CAPER strictly in simulation to test whether selective two-step planning improves difficulty alignment, reduces compute cost, and holds up across varied conditions. No human participant data are included in this evaluation.
+
+\subsection{Simulation Environment}
+The combat simulator models enemy health, damage, movement, role interactions (such as commander buffs, flanking scouts, shielded guards, and heavy elites), and terrain modifiers interacting with stochastic player actions. Four regions restrict which combinations of the four enemy archetypes may spawn together. Eight synthetic player profiles span latent skills from $0.24$ to $0.86$ and vary across aggression, defense, evasion, and resource discipline (full profile parameters appear in Supplementary Table~S2).
+
+After each simulated fight, observed strain follows
 \begin{equation}
- y_t=\mathrm{clip}_{[0,1]}(0.42 L_t+0.28 U_t+0.25 T_t+0.25 F_t),
+  y_t = \mathrm{clip}_{[0,1]}\!\left(0.42\,L_t + 0.28\,U_t + 0.25\,T_t + 0.25\,F_t\right),
+  \label{eq:strain}
 \end{equation}
-where $L_t$ and $U_t$ are fractions of health and resources lost, $T_t$ is fight duration divided by 65 seconds and capped at one, and $F_t$ indicates failure. The coefficients need not sum to one because failure incurs an additional penalty.
+where $L_t$ and $U_t$ are the fractions of health and resources lost, $T_t$ is combat duration divided by $65$\,s (capped at $1$), and $F_t$ indicates defeat or abandonment. The weights sum above $1$ because failing incurs an extra penalty.
 
-The controller estimates a target from its belief. The evaluator instead uses the simulated skill to calculate the regional target $d_t$ from~\eqref{eq:target_diff}. For a set of encounter indices $I$, mismatch and empirical overload are
+\subsection{Experimental Setup}
+The main benchmark evaluates 50 held-out simulation seeds (2000--2049), kept separate from development and offline training cohorts (Supplementary Table~S4). Within each seed, all eight player profiles play 30 encounters each, yielding 240 encounters per seed and 12{,}000 per method. Encounters $0$--$3$ form the \emph{cold-start} window, while encounters $4$--$29$ form the \emph{later} window. All model and controller settings remain fixed across seeds.
+
+Each simulation seed is the paired unit for inference. We average metrics within each seed before computing paired differences (CAPER minus comparator), 95\% paired bootstrap confidence intervals (5{,}000 resamples), and exact two-sided Wilcoxon signed-rank tests. Consistent with Supplementary Table~S3, the primary Holm-Bonferroni correction family spans 56 tests (14 comparators across four primary metrics: full-session mismatch, cold-start mismatch, empirical overload rate, and target-hit rate); values under the broader 126-test family (all nine archived outcomes) are also reported in Supplementary Table~S3 for completeness. Standardized effect sizes use paired Hedges' $g$, which summarizes consistency across seed averages rather than whether an individual player would perceive a difference.
+
+\subsection{Comparison Methods}
+We compare 15 controllers spanning four groups:
+\begin{itemize}
+  \item \emph{Simple baselines:} a \emph{fixed group} controller and \emph{uniform random} selection across legal squads.
+  \item \emph{Reactive DDA and contextual bandits:} \emph{heuristic DDA} (using a hand-coded difficulty estimate), \emph{learned DDA} (using the same offline-trained forest as CAPER), \emph{cold LinUCB}, and three warm-started bandits initialized from observable offline records (\emph{warm discounted LinUCB}, \emph{warm GP-UCB}, and \emph{warm Thompson sampling}).
+  \item \emph{Matched controls:} \emph{matched one-step} (shares CAPER's predictor, belief filter, diversity score, and overload screen, but always sets $H_t = 1$), \emph{always two-step} (always sets $H_t = 2$ when more than one group is eligible), and \emph{CAPER without anchor} (removes the longest-run log-weight floor).
+  \item \emph{Privileged reference methods:} three historical baselines (\emph{CC-MOR}, \emph{BRS-EC}, and \emph{DDA with labeled forest}) trained offline with ground-truth simulator skill labels. They are included solely as contextual references, not fair comparators or guaranteed upper performance bounds.
+\end{itemize}
+
+\input{tables/table1_benchmark50.tex}
+
+\subsection{Evaluation Metrics}
+Whereas the controller estimates target difficulty from its uncertain belief, the evaluator computes the true regional target $d_t$ from the simulator's hidden skill using~\eqref{eq:target_diff}. Over any set of encounter indices $I$, we measure mean absolute difficulty mismatch and empirical overload rate:
 \begin{align}
- M_I&=\frac{1}{|I|}\sum_{t\in I}|y_t-d_t|,\\
- O_I&=\frac{1}{|I|}\sum_{t\in I}\mathbf{1}\{y_t>d_t+0.25\}.
+  M_I &= \frac{1}{|I|} \sum_{t \in I} |y_t - d_t|, \label{eq:mm} \\
+  O_I &= \frac{1}{|I|} \sum_{t \in I} \mathbf{1}\{y_t > d_t + 0.25\}. \label{eq:ov}
 \end{align}
-A fight far below target increases mismatch without causing overload. We therefore report both measures, together with the number of distinct enemy compositions in a session. These quantities do not measure enjoyment or psychological flow.
+Separating $M_I$ and $O_I$ matters because an overly easy fight hurts mismatch without triggering overload. We also track \emph{unique}, the average number of distinct enemy groups seen per 30-encounter session, and \emph{lookahead}, the fraction of decisions where $H_t = 2$ ran. Note the distinction between \emph{predicted} overload $R_{\text{over}}$ (estimated from the model) and \emph{empirical} overload $O_I$ (observed in the simulator). None of these metrics directly measures player enjoyment, tension, or psychological flow.
 
-\subsection{Comparisons and Statistical Unit}
-The benchmark uses 50 held-out seeds (2000--2049). Each seed covers eight profiles playing 30 encounters each, giving 240 encounters per seed and 12{,}000 per method. The first four encounters of each session form the cold-start window. The remaining 26 form the later window. The predictor and controller settings remain fixed across evaluation seeds.
+\begin{figure*}[!t]
+  \centering
+  \includegraphics[width=0.82\textwidth]{figures/fig2_benchmark50.pdf}
+  \caption{Main 50-seed benchmark results with 95\% bootstrap confidence intervals (CIs): (a) overall ($t = 0\text{--}29$) and cold-start ($t < 4$) difficulty mismatch relative to BRS-EC labeled, a privileged reference trained with simulator skill labels; (b) empirical overload frequency relative to the estimated chance-constraint threshold $\alpha = 0.20$. DDA: dynamic difficulty adjustment; LinUCB: linear upper confidence bound; GP-UCB: Gaussian process upper confidence bound.}
+  \label{fig:bench}
+\end{figure*}
 
-The matched one-step and always-on two-step policies share CAPER's filter and eligibility rules. Other comparisons include fixed and random groups, reactive DDA using either a hand-coded predictor or the learned forest, and four contextual bandits. Warm-started models use observable offline records. Three historical methods use true skill labels during offline training and serve only as privileged references. The no-anchor variant tests whether preserving a long run changes outcomes.
+\subsection{Main Experimental Results}
+Table~\ref{tab:bench} and Fig.~\ref{fig:bench} summarize performance across all 15 controllers, organized around three research questions.
 
-We pair methods by seed, averaging within seed before inference. We report paired differences (CAPER minus comparator), 95\% paired bootstrap intervals, and two-sided Wilcoxon signed-rank tests. To keep the statistical family consistent throughout, we use the archived Holm adjustment over 14 comparisons and nine outcomes per comparison. The outcomes cover session, early, and later mismatch, overload, target hits, severe mismatch, unique groups, skill error, and a simulated satisfaction score. We interpret the last score only as a simulation diagnostic. Paired Hedges' $g$ standardizes the mean difference by the spread of seed-level differences with a small-sample correction.
-
-\subsection{Generalization and Timing}
-Eleven scenarios use 20 additional seeds (2100--2119). Alternative simulators change the weights on health, resources, and duration to 0.50, 0.22, and 0.16, shorten the duration scale to 52 seconds, and alter enemy interactions. One target follows $0.25+0.58\theta$. Another follows $0.18+0.68/(1+\exp[-5.2(\theta-0.52)])$ before clipping. Other scenarios change noise, skill trajectories, observation availability, session length, or available enemies. We summarize these comparisons descriptively.
-
-A separate CPU benchmark interleaves the three planning modes in randomized order within a shared engine after three warm-up steps. Each mode contributes 360 timed decisions over 12 sessions on Windows 11 with 16 logical processors and 7.73\,GB of memory. Times exclude network requests, game rendering, and combat execution.
-
-\section{Results}
-\subsection{Where Does Lookahead Help?}
-Table~\ref{tab:bench} shows that CAPER reduced cold-start mismatch from 0.2395 to 0.2263 against the matched one-step policy. The paired difference was $-0.01327$ (95\% interval $[-0.01583,-0.01084]$, adjusted $p<10^{-6}$, $g=-1.40$). This represents a 5.5\% relative reduction. The standardized effect describes consistency across seed averages. It does not establish that an individual player would notice the difference.
-
-Over the remaining 26 encounters, the difference was $+0.00023$ (95\% interval $[-0.00055,0.00101]$, adjusted $p=1.0$). The unequal lengths of the two windows explain the much smaller full-session reduction. Using the rounded paired estimates gives
+\emph{Does selective lookahead improve early-game difficulty alignment?}
+Relative to the matched one-step controller—which shares the exact same predictor, belief filter, diversity term, and overload screen—CAPER reduced cold-start mismatch from $0.2395$ to $0.2263$, a $5.5\%$ relative reduction (paired difference $-0.01327$, 95\% CI $[-0.01584, -0.01073]$, Holm-56 adjusted $p = 2.29{\times}10^{-12}$, $g = -1.40$). Over the remaining 26 encounters, the difference was minimal ($+0.00023$, CI $[-0.00055, +0.00101]$, adjusted $p = 1.0$). Weighting both windows accounts for the smaller full-session reduction:
 \begin{equation}
- \frac{4}{30}(-0.01327)+\frac{26}{30}(0.00023)
- \simeq -0.00157 .
+  \frac{4}{30}(-0.01327) + \frac{26}{30}(0.00023) \simeq -0.00157,
+  \label{eq:decomp}
 \end{equation}
-The full-session interval was $[-0.00236,-0.00082]$ (adjusted $p=0.0136$, $g=-0.55$). The aggregate benefit thus came from early encounters.
+consistent with the full-session interval $[-0.00237, -0.00080]$ (Holm-56 adjusted $p = 7.51{\times}10^{-3}$, $g = -0.55$). The alignment improvement therefore originated in the opening encounters.
 
-\subsection{What Does the Gate Save?}
-The full-session mismatch difference from always-on planning was $-0.00007$ (95\% interval $[-0.00068,0.00053]$, adjusted $p=1.0$). No equivalence margin was specified. The data support a small estimated difference, with uncertainty in both directions.
+\emph{Does CAPER need to plan ahead on every decision?}
+Continuous two-step planning did not yield a substantially different full-session match. CAPER differed from always two-step planning by $-0.00007$ in overall mismatch (CI $[-0.00068, +0.00053]$, adjusted $p = 1.0$). Because no equivalence margin was pre-specified, this nonsignificant difference does not establish equivalence; uncertainty spans both directions. CAPER invoked lookahead on only $13.8\%$ of decisions rather than $100\%$ (always two-step skipped one decision with a single eligible candidate). Since the first four slots represent $13.3\%$ of a 30-encounter session, shift-triggered reactivation occurred rarely (roughly $0.5\%$ of decisions), limiting inference about its standalone effect. Disabling the protected anchor produced identical four-decimal metrics on this stationary benchmark.
 
-CAPER evaluated a second step on 13.8\% of benchmark decisions. The first four slots alone account for 13.3\% of a 30-encounter session. This leaves limited evidence about the independent contribution of reactivation after a shift. Always-on planning skipped one decision with only one eligible candidate.
+\emph{How does CAPER balance accuracy, overload, and variety?}
+Among non-privileged comparators, CAPER achieved lower full-session mismatch than reactive DDA and all four contextual bandits while maintaining empirical overload frequency near $4\%$, well below the $20\%$ estimated overload threshold. Nevertheless, no single controller dominated all criteria. Heuristic DDA produced lower empirical overload ($2.46\%$ versus $3.96\%$) alongside higher mismatch ($0.2085$ versus $0.2004$) and fewer distinct groups ($9.44$ versus $10.57$). Uniform random selection attained maximum variety ($20.00$ distinct groups) at the expense of $0.3420$ mismatch and $15.72\%$ overload. Policy selection therefore depends on how a designer weighs target accuracy, extreme difficulty spikes, and encounter variety.
 
-\begin{table}[!t]
-\centering
-\caption{Algorithm time in milliseconds per decision. The last column gives lookahead use in the timing experiment.}
-\label{tab:time}
-\footnotesize
-\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lrrrrr@{}}
-\toprule
-Mode & Mean & Median & 95th & 99th & Two-step\\
-\midrule
-One-step & 3.89 & 2.53 & 9.51 & 10.13 & 0\%\\
-CAPER & 4.28 & 2.78 & 11.97 & 13.31 & 14.2\%\\
-Always two-step & 7.40 & 5.69 & 15.37 & 16.25 & 100\%\\
-\bottomrule
-\end{tabular*}
-\end{table}
-Table~\ref{tab:time} shows a 3.12\,ms reduction in mean time relative to always-on planning, or 42.2\%. CAPER cost 0.39\,ms more on average than the one-step controller. Its 95th percentile remained 11.97\,ms. A game that schedules generation on the rendering thread must account for these slower decisions.
+\section{Further Analysis}
+\subsection{Component Ablation Studies}
+To isolate the contribution of individual components, we removed or replaced one element at a time across the same 50 benchmark seeds. Table~\ref{tab:abl} reports paired changes relative to the full system (with 95\% CI forest plots in Supplementary Fig.~S1).
 
-\begin{table*}[!t]
-\centering
-\caption{Generalization across 20 seeds. Each cell reports mean mismatch / empirical overload. Bold scenario labels mark cases in which learned DDA achieved lower mismatch than CAPER.}
-\label{tab:gen}
-\small
-\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lrrrr@{}}
-\toprule
-Scenario & Learned DDA & Warm discounted LinUCB & Matched one-step & CAPER\\
-\midrule
-Shifted linear target & 0.2365 / 0.0750 & 0.2735 / 0.2119 & 0.2105 / 0.0583 & 0.2081 / 0.0575\\
-Sigmoidal target & 0.2436 / 0.0954 & 0.2976 / 0.2479 & 0.2160 / 0.0692 & 0.2141 / 0.0688\\
-Heavy-tailed noise & 0.2428 / 0.1019 & 0.2804 / 0.2223 & 0.2318 / 0.0798 & 0.2292 / 0.0758\\
-High noise ($\sigma=0.18$) & 0.2317 / 0.0758 & 0.2697 / 0.1898 & 0.2147 / 0.0521 & 0.2125 / 0.0515\\
-Gradual drift & 0.2318 / 0.0917 & 0.2862 / 0.2233 & 0.2311 / 0.0729 & 0.2298 / 0.0723\\
-\textbf{Bidirectional jumps} & 0.2358 / 0.1000 & 0.2837 / 0.2346 & 0.2454 / 0.0917 & 0.2438 / 0.0908\\
-Brief slumps & 0.2314 / 0.0871 & 0.2745 / 0.2115 & 0.2146 / 0.0600 & 0.2115 / 0.0590\\
-25\% missing observations & 0.2262 / 0.0704 & 0.2682 / 0.1890 & 0.2084 / 0.0390 & 0.2061 / 0.0390\\
-Six encounters & 0.2409 / 0.0677 & 0.2688 / 0.1615 & 0.2285 / 0.0385 & 0.2163 / 0.0292\\
-45 encounters & 0.2237 / 0.0642 & 0.2641 / 0.1835 & 0.2036 / 0.0399 & 0.2020 / 0.0392\\
-\textbf{Unseen region and enemies} & 0.2555 / 0.0475 & 0.2869 / 0.1128 & 0.2621 / 0.0664 & 0.2601 / 0.0653\\
-\bottomrule
-\end{tabular*}
-\end{table*}
+\input{tables/table2_ablations.tex}
 
-\subsection{Overload and Encounter Variety}
-Heuristic DDA produced fewer overloads than CAPER (2.46\% versus 3.96\%) but had higher mismatch (0.2085 versus 0.2004) and fewer distinct groups (9.44 versus 10.57). Uniform random selection produced 20 distinct groups on average, at the cost of 0.3420 mismatch. The preferred policy therefore depends on how a designer weighs variety, target accuracy, and the cost of an excessively hard fight.
+Replacing the learned strain predictor with the hand-coded heuristic produced the largest degradation: mismatch increased by $+0.0138$, empirical overload rose by $+0.0442$, and variety declined by $1.78$ groups. Because this substitution affects both the belief filter and the selector, it represents a different intervention than deploying Heuristic DDA as a standalone controller. Removing the diversity score reduced distinct groups by $2.69$ and raised mismatch by $+0.0032$. Disabling the overload screen ($\alpha = 1.0$) elevated empirical overload from $3.96\%$ to $4.88\%$ with negligible mismatch change ($+0.0001$). Removing changepoint detection slightly reduced mismatch ($-0.0012$) under stationary player skill, reflecting the modest overhead of remaining responsive to regime shifts. Disabling out-of-distribution uncertainty inflation or anchor protection left nominal in-distribution results unchanged.
 
-\begin{table}[!t]
-\centering
-\caption{Ablations over 50 seeds. Changes are variant minus CAPER. Overload is a rate. Unique is an absolute count.}
-\label{tab:abl}
-\footnotesize
-\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lrrr@{}}
-\toprule
-Change & $\Delta M$ & $\Delta O$ & Unique\\
-\midrule
-None & +0.0000 & +0.0000 & 10.57 \\
-One-step only & +0.0016 & -0.0003 & 10.61 \\
-Always two-step & +0.0001 & -0.0003 & 10.53 \\
-Heuristic predictor & +0.0138 & +0.0442 & 8.79 \\
-No changepoints & -0.0012 & -0.0005 & 10.34 \\
-No risk screen & +0.0001 & +0.0092 & 10.01 \\
-No diversity score & +0.0032 & +0.0009 & 7.88 \\
-No uncertainty inflation & +0.0000 & +0.0000 & 10.57 \\
-No protected run & +0.0000 & +0.0000 & 10.57 \\
-\bottomrule
-\end{tabular*}
-\end{table}
-Replacing the forest with a heuristic inside CAPER produced the largest increase in mismatch among the ablations (Table~\ref{tab:abl}). This substitution changes the predictions used by both the filter and the selector. It is a different intervention from replacing the entire controller with heuristic DDA. Removing the risk screen raised overload from 3.96\% to 4.88\%, with little change in mismatch. Removing diversity reduced the mean number of distinct groups by 2.69 and increased mismatch by 0.0032. Disabling changepoints slightly improved mismatch under stationary skill.
+\subsection{Computational Efficiency}
+Runtime was measured in a separate CPU benchmark that interleaves one-step, CAPER, and always two-step planning in randomized order inside a shared engine after three warm-up steps. Each mode executed 360 timed decisions across 12 sessions on Windows 11 (16 logical processors, 7.73\,GB RAM). These timings capture algorithm logic alone, excluding networking, rendering, physics, and combat execution (separate localhost HTTP service timings appear in Supplementary Section~I, and environment specifications in Section~H).
 
-\subsection{Short Sessions and Failure Cases}
-The largest mismatch advantage over the matched one-step controller in Table~\ref{tab:gen} occurred in six-encounter sessions (0.2163 versus 0.2285). The first four encounters comprise two thirds of those sessions, compared with less than one tenth of a 45-encounter session. In the longer sessions the difference narrowed to 0.0016.
+\input{tables/table3_latency.tex}
 
-Learned DDA had lower mismatch in two scenarios. After abrupt skill changes of $\pm0.30$, its mismatch was 0.2358 compared with 0.2438 for CAPER. CAPER still had fewer overloads (9.08\% versus 10.00\%). In the unfamiliar region, learned DDA improved both mismatch (0.2555 versus 0.2601) and overload (4.75\% versus 6.53\%). This test changed the region, introduced two unseen enemy types, and restricted the choice to five groups. It cannot isolate the effect of any one change.
+Table~\ref{tab:time} and Fig.~\ref{fig:latency} show that selective planning substantially lowers mean decision time. Relative to always two-step planning, CAPER reduced mean latency from $7.40$\,ms to $4.28$\,ms ($42.2\%$) and mean candidate evaluations from $542$ to $138$ per step, adding $0.39$\,ms on average over always one-step selection ($3.89$\,ms). Across all 360 timed decisions—combining both one-step and two-step steps, with lookahead triggered on $14.2\%$—CAPER exhibited an overall 95th percentile latency of $11.97$\,ms (99th: $13.31$\,ms). Because separate lookahead-only percentiles were not recorded, continuous two-step planning ($15.37$\,ms p95, $16.25$\,ms p99) provides an empirical reference for slower decision paths. Uncached scaling tests across pool sizes $|\mathcal{C}_r| \in [15, 240]$ show approximately linear growth for both modes, with two-step scoring requiring $1.57$--$1.80\times$ the mean time of one-step scoring.
 
-\subsection{Calibration and Latent Skill}
-In a separate calibration audit, five cohorts of 44 players each yielded empirical coverage from 86.92\% to 99.23\% for nominal 95\% strain intervals. Their mean of 95.38\% obscures this variation. A larger audit split 120 players into 68 training, 25 validation, and 27 test players. Over 351 test outcomes, the raw forest intervals covered 90.03\% and the calibrated, refitted intervals covered 95.44\% at a mean width of 0.1830. These are intervals for strain, not for skill. A constant-initialization diagnostic reversed the inferred training skill ordering ($r=-0.9491$), illustrating the importance of the initialization convention.
+\begin{figure*}[!t]
+  \centering
+  \includegraphics[width=0.80\textwidth]{figures/fig4_latency_scaling.pdf}
+  \caption{Computational efficiency measurements in milliseconds (ms), covering CPU algorithm logic only (excluding rendering and networking): (a) median (p50), mean, and overall 95th percentile (p95) decision latency across 360 interleaved decisions per mode (CAPER triggered lookahead on 14.2\% of timed steps); (b) uncached mean decision time as valid candidate-pool size $|\mathcal{C}_r|$ increases from 15 to 240.}
+  \label{fig:latency}
+\end{figure*}
 
-\section{Discussion}
-The main design implication concerns session length. For a player entering an unfamiliar combat system, an early encounter can improve the choice of the next one. Once the controller has several observations, the measured return from continuing to plan ahead is small. The timing experiment suggests that selective planning can reduce the average cost of this early adaptation. A direct comparison with a policy that plans only during the first four encounters would isolate the additional value of the shift trigger.
+\subsection{Generalization Experiments}
+Because the nominal simulator and controller share target-difficulty assumptions, we evaluated 11 alternative scenarios across 20 held-out seeds (2100--2119). Alternative outcome models modify strain weights to $0.50$ health, $0.22$ resources, and $0.16$ duration (scaled to $52$\,s), alter enemy interactions, and apply shifted-linear ($0.25 + 0.58\theta$) or sigmoidal ($0.18 + 0.68 / (1 + \exp[-5.2(\theta - 0.52)])$) targets. Remaining scenarios introduce heavy-tailed or elevated ($\sigma{=}0.18$) noise, gradual skill drift, abrupt reversals, transient slumps, missing observations, shorter or longer sessions, and an unfamiliar alpine region with two untrained enemy types. Table~\ref{tab:gen} summarizes results descriptively (plotted in Supplementary Fig.~S2).
 
-The overload screen addresses a separate design goal. With a nonempty feasible set, the threshold applies to the model's estimated tail probability for the selected encounter. If the set is empty, the controller relaxes the threshold. This occurred on 0.65\% of nominal decisions. Even without fallback, an inaccurate predictor can admit a fight that proves too hard. The observed overload rate is therefore an empirical result, not a guarantee for another game.
+\input{tables/table4_generalization.tex}
 
-The nominal simulator and controller share the target curve and a challenge-suitability bandwidth of 0.18. Alternative target curves test sensitivity to some of these assumptions, but the simulations still share combat mechanics and a limited enemy library. Repeating the experiment across seeds measures stochastic variation for the chosen profiles. It does not establish generalization to a population of human players.
+CAPER achieved lower mismatch than matched one-step, warm discounted LinUCB, and learned DDA in 9 of the 11 scenarios. Session length markedly influenced the benefit of early lookahead: in six-encounter sessions, where the first four encounters comprise two thirds of play, CAPER outperformed matched one-step by $0.0122$ in mismatch ($0.2163$ versus $0.2285$) and lowered empirical overload from $3.85\%$ to $2.92\%$. In 45-encounter sessions, this mismatch gap narrowed to $0.0016$.
 
-A human study should compare matched one-step, selective two-step, and reactive policies in counterbalanced sessions. Separate ratings of perceived challenge and variety would test whether the simulation measures predict player judgments. Such a study would also need to account for learning across blocks. No human participant data enter the present results.
+\subsection{Calibration Analysis}
+To examine uncertainty scaling beyond a single data split, we audited five independent 44-player cohorts (each split into 25 training, 9 validation, and 10 test players). Nominal $95\%$ prediction intervals for combat strain covered between $86.92\%$ and $99.23\%$ of held-out encounters (mean $95.38\%$), indicating notable small-sample variance. We then evaluated a larger 120-player calibration cohort (68 training, 25 validation, and 27 held-out test players). On the 27 test players (351 held-out fights), uncalibrated random-forest intervals covered $90.03\%$, whereas scaled, refitted intervals attained $95.44\%$ coverage at a mean width of $0.1830$ (Fig.~\ref{fig:cal}b; detailed metrics in Supplementary Section~G). These intervals characterize predicted \emph{strain}, not latent player skill.
+
+Fig.~\ref{fig:cal}a illustrates sensitivity to initialization. Under rank initialization, all five 44-player cohorts preserved positive latent-skill ordering across iterations. By contrast, constant initialization on seed 123 inverted the inferred latent-skill ordering ($r = -0.9491$), confirming that the observable initialization convention establishes scale polarity.
+
+\begin{figure*}[!t]
+  \centering
+  \includegraphics[width=0.80\textwidth]{figures/fig3_calibration.pdf}
+  \caption{Offline modeling diagnostics: (a) Pearson correlation ($r$) between inferred and true latent skill across fitting iterations for five independent 44-player cohorts under rank initialization, contrasted with random and constant initialization (seed 123, exhibiting sign inversion); (b) estimated versus empirical overload frequency on the 27 held-out test players (351 fights) from the 120-player calibration cohort (68 training, 25 validation, 27 test). RF: random forest; ECE: expected calibration error.}
+  \label{fig:cal}
+\end{figure*}
+
+\subsection{Failure Cases}
+Documenting conditions under which a method underperforms clarifies its practical scope. Table~\ref{tab:gen} identifies two scenarios in which reactive learned DDA attained lower mismatch than CAPER:
+\begin{enumerate}
+  \item \emph{Abrupt bidirectional skill jumps ($\pm 0.30$):} Under sharp reversals in latent skill, CAPER incurred $0.2438$ mismatch versus $0.2358$ for learned DDA, while maintaining slightly lower empirical overload ($9.08\%$ versus $10.00\%$). A conservative changepoint hazard ($h = 0.025$), chosen to avoid overreacting to noise, slows adaptation to extreme reversals (trade-offs appear in Supplementary Fig.~S3a).
+  \item \emph{Unseen region and enemy archetypes:} In the unfamiliar alpine region containing two untrained enemy types and five valid groups, learned DDA achieved lower mismatch ($0.2555$ versus $0.2601$) and lower empirical overload ($4.75\%$ versus $6.53\%$). Because region, enemy roster, and pool size changed jointly, this test cannot isolate their individual effects.
+\end{enumerate}
+
+A separate pre-specified 30-seed stress suite (seeds 3000--3029; Supplementary Section~D) reproduced both failure regimes alongside the nominal cold-start improvement ($0.2269$ versus $0.2385$ for matched one-step). Heuristic DDA also recorded lower empirical overload than CAPER in 10 of 11 distinct scenarios (tied at $0.0000$ on expert-only cohorts), underscoring that conservative static rules can better suppress extreme spikes when target tracking and variety are secondary. One delayed-telemetry scenario executed synchronously owing to script update ordering and is excluded from robustness claims.
+
+\section{Discussion and Limitations}
+\subsection{Implications for Game Design}
+These findings indicate that session length strongly governs the utility of forward planning. Short encounter sequences—such as onboarding tutorials, brief dungeons, or individual roguelike floors—concentrate most play within the cold-start window, where selective lookahead offers the clearest benefit. In longer, stationary sessions, one-step selection achieves similar later-stage alignment with lower average compute cost.
+
+Designers must also balance overload risk against target accuracy and variety. Where occasional severe spikes are unacceptable, conservative heuristic rules or a tighter estimated overload threshold $\alpha$ may be preferable (Supplementary Fig.~S3b). Moreover, given CAPER's overall 95th percentile latency of $11.97$\,ms (and continuous two-step reaching $15.37$\,ms), frame-constrained games should invoke encounter generation asynchronously during transitions or loading intervals rather than inside the synchronous rendering loop.
+
+\subsection{Limitations and Threats to Validity}
+Several constraints limit generalization beyond the present study:
+\begin{itemize}
+  \item \emph{Simulation-only evaluation:} All results derive from scripted synthetic players and a mechanistic combat simulator. Seed replication quantifies stochastic variation for those profiles; it does not measure human fatigue, skill transfer, frustration, enjoyment, or perceived variety.
+  \item \emph{Shared nominal assumptions:} The nominal simulator and controller share the target-difficulty curve~\eqref{eq:target_diff} and suitability bandwidth $\sigma_Q = 0.18$. Although alternative outcome models varied target curves and noise, all evaluations remain restricted to a compact enemy catalog and shared combat mechanics.
+  \item \emph{Estimated versus empirical overload:} The chance constraint~\eqref{eq:feasible} restricts the model's \emph{estimated} overload probability, not true observed safety. Fallback relaxed the threshold on $0.65\%$ of nominal decisions, and predictor error can cause empirical overload frequencies to exceed expectations.
+  \item \emph{Unisolated gate trigger:} Because a fixed ``first-four-only'' policy without shift-triggered reactivation was not evaluated separately, the independent contribution of the shift trigger remains unmeasured.
+  \item \emph{Isolated CPU timing:} Latency measurements cover standalone Python decision calls. Backend API tests pass and C\# Unity scripts compile, but interactive Unity Play-mode validation remains incomplete (Supplementary Section~I), leaving live engine frame-time overhead unmeasured.
+\end{itemize}
+
+\subsection{Toward Human Evaluation}
+Determining whether improved simulated alignment yields better player experience requires ethics-approved human playtesting. A counterbalanced within-subjects study comparing reactive DDA, matched one-step selection, and CAPER—combining telemetry with core Game Experience Questionnaire ratings~\cite{ijsselsteijn2013geq} and separate encounter-variety items, since the core GEQ lacks a variety subscale—remains necessary. Supplementary Section~J documents the pending protocol and sample-size analysis; no participants have been recruited.
 
 \section{Conclusion}
-In simulated combat, selective two-step planning reduced mismatch during the first four encounters by 5.5\% relative to one-step selection. The later encounters showed little difference. Compared with planning at every opportunity, selective planning reduced mean computation time by 42.2\%. The two failure cases identify where further work is needed. Rapid skill reversals test how quickly the controller can revise its belief, while unfamiliar enemy groups test whether its predictions remain useful when the available choices change.
+We presented CAPER, a closed-loop encounter generation framework that infers player skill and playstyle from observable combat telemetry and selectively applies two-step lookahead during early play and suspected performance shifts. Across simulation benchmarks, selective lookahead improved opening-encounter difficulty alignment over an identical one-step controller while substantially reducing average decision time compared with continuous forward planning, and ablation studies clarified the roles of the learned predictor, overload screen, and diversity term. Equally important, the experiments delimit where simpler methods remain stronger: reactive learned DDA outperformed CAPER under abrupt skill reversals and in regions with untrained enemies, while heuristic DDA incurred fewer overload spikes across most stress scenarios. Controlled human-player studies—alongside stronger adaptation to rapid shifts and unfamiliar enemy rosters—remain necessary next steps.
+
+\section*{Artifact Availability}
+\ifanonymous
+Reproducible simulation code, locked environment manifests, seed registries, and raw evaluation outputs are prepared for double-anonymous archival release prior to formal publication. Supplementary Sections~A--K accompany this manuscript.
+\else
+Reproducible simulation code, locked environment manifests, seed registries, and raw evaluation outputs are maintained in the project archive and will be deposited publicly upon publication. Supplementary Sections~A--K accompany this manuscript (Supplementary Section~K lists reproduction commands).
+\fi
 
 \FloatBarrier
-\balance
-\raggedbottom
+\IEEEtriggeratref{13}
 \bibliographystyle{IEEEtran}
 \bibliography{references}
 

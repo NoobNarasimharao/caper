@@ -1,0 +1,16 @@
+\begin{table}[!t]
+\centering
+\caption{Algorithm time in milliseconds per decision (360 interleaved decisions per mode). Evals is mean candidate evaluations per step.}
+\label{tab:time}
+\footnotesize
+\setlength{\tabcolsep}{3.0pt}
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lrrrrrr@{}}
+\toprule
+Mode & Mean & Med. & 95th & 99th & Evals & Two-step \\
+\midrule
+One-step & 3.89 & 2.53 & 9.51 & 10.13 & 22 & 0\% \\
+CAPER & 4.28 & 2.78 & 11.97 & 13.31 & 138 & 14.2\% \\
+Always two-step & 7.40 & 5.69 & 15.37 & 16.25 & 542 & 100\% \\
+\bottomrule
+\end{tabular*}
+\end{table}

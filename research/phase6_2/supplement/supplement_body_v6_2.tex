@@ -1,5 +1,5 @@
 % Shared Supplementary Material Source — CAPER Phase 6.2 (Supplements A--K)
-\usepackage{tabularx,placeins,balance}
+\usepackage{tabularx,placeins}
 \usepackage{amsmath,amssymb}
 \usepackage{booktabs}
 \usepackage{graphicx}
@@ -43,7 +43,7 @@
 
 \section*{Supplement A. Full Algorithm Configuration and Code-to-Symbol Mapping}
 Implementation version: \path{caper-bhbrs-v0.4.0}. The relevant classes are \path{AdaptiveBhBrsEngine}, \path{BeliefConfigV4}, and \path{AdaptiveBhBrsConfig.frozen_v4()}.
-Table~\ref{tab:supp_params} maps every manuscript symbol to its exact code identifier and runtime benchmark value.
+Table~\ref{tab:supp_params} maps every manuscript symbol to its exact code identifier and runtime benchmark value. Note on naming: the main paper refers to \emph{EM-IRT DDA} as \emph{Learned DDA}, \emph{Matched $H{=}1$} as \emph{Matched one-step}, and \emph{Always-$H{=}2$} as \emph{Always two-step}.
 
 \begin{table*}[!t]
 \centering
@@ -82,6 +82,7 @@ OOD $z$-threshold / slope & \path{ood_z_threshold, ood_inflation_slope} & $2.2,\
 Unknown-archetype $\sigma_{\text{tot}}$ & \path{heuristic_base_sigma} & $0.145$ & \path{ood_calibrator.py} \\
 Player-grouped cross-fitting & \path{GroupKFold(n_splits=5)} & 5 folds, 5 iters & \path{train_difficulty_v3.py} \\
 Offline group identifier & \path{player_id} & 25 tr / 9 val / 10 test & \path{train_difficulty_v3.py} \\
+Offline E-step obs.\ std. & \path{sigma_obs} & $0.065$ & \path{train_difficulty_v3.py} \\
 Simulator ground-truth skill & \path{true_skill} & eval audit only & \path{player_agents.py} \\
 \bottomrule
 \end{tabularx}
@@ -89,22 +90,24 @@ Simulator ground-truth skill & \path{true_skill} & eval audit only & \path{playe
 
 \section*{Supplement B. Mathematical Verification and Numerical Diagnostics}
 Boundary checks were executed directly against the production math modules:
+{\raggedright
 \begin{itemize}
-  \item \textbf{3-point Gauss-Hermite Quadrature:} Nodes $(-\sqrt{3}, 0, +\sqrt{3})$ and weights $(1/6, 2/3, 1/6)$ sum to $1.000000000000000$ and match analytical standard normal moments $\mathbb{E}[Z^k]$ for $k = 0,\dots,5$ with maximum absolute error $8.88 \times 10^{-16}$.
+  \item \textbf{3-point Gauss-Hermite Quadrature:} Nodes $(-\sqrt{3}, 0, +\sqrt{3})$ and weights $(1/6, 2/3, 1/6)$ sum to $1.0$ (within $10^{-15}$) and match analytical standard normal moments $\mathbb{E}[Z^k]$ for $k = 0,\dots,5$ with maximum absolute error $8.88 \times 10^{-16}$.
   \item \textbf{Discontinuous $V_1(\mathbf{p}_{t+1})$ Discrepancy:} Because feasible sets $\mathcal{S}(\mathbf{p})$ jump across candidate risk boundaries, 3-point quadrature differs from adaptive numerical integration (\texttt{scipy.integrate.quad}) by up to $0.0669$ pointwise (mean absolute difference $0.0193$).
   \item \textbf{Non-Convexity Probe (Blackwell Violation):} At $t{=}0$ under chance constraints, direct probing measured an unclipped one-step difference $V_1(\mathbf{p}_{t+1}) - V_1(\mathbf{p}_t) = -0.125$, confirming $B_{\text{EVSI}}$ is a clipped heuristic proxy.
   \item \textbf{Posterior Normalization \& Student-$t$ Stability:} Extreme observations $y \in \{-2, 0, 0.02, 0.5, 0.99, 1, 3\}$ yield finite, non-negative posteriors summing to $1.0$. Student-$t$ log-likelihood matches \texttt{t.logpdf} within $6.66 \times 10^{-16}$; zero-variance inputs remain finite via $v_g = \max(\sigma_{\text{tot},g}^2, 10^{-6})$ (from $\sigma$ floor $10^{-3}$).
   \item \textbf{Gaussian Tail Check:} \texttt{scipy.special.ndtr} agrees with $\mathrm{erfc}$-based normal CDF within maximum difference $1.11 \times 10^{-16}$.
   \item \textbf{Concave Coverage Check:} For $\Phi(\mathbf{n}) = \sum_e \sqrt{n_e}$, marginal gains diminish monotonically ($1.0000 > 0.4142 > 0.2679$ for counts $0, 1, 2$), though normalization by $\sum \sqrt{c_e}$ over decaying counts precludes classical $(1 - 1/e)$ set-function approximation guarantees.
-\end{itemize}
+\end{itemize}\par}
 
 \section*{Supplement C. Simulator and Alternative Outcome Model Specification}
 \textbf{Nominal Simulator:} Enemy power combines scaled health ($0.45$) and DPS ($0.55$) adjusted by commander buffs ($+0.20$ per commander), count pressure ($1 + 0.16(N_e - 1)$), and terrain-scaled flank pressure ($0.14$ per flanker). Experienced strain is computed from HP loss ($0.42$), resource depletion ($0.28$), duration normalized to $65$\,s ($0.25$), and failure penalty ($0.25$), clamped to $[0, 1]$. Region-clipped ideal difficulty is $D^*_{\text{true}} = \mathrm{clip}(0.22 + 0.63\theta_{\text{true}}, D_{\min}(r), D_{\max}(r))$—explicitly shared with CAPER's target-difficulty formula and bandwidth $\sigma_Q = 0.18$.
 
-\textbf{Eight Synthetic Player Archetypes (A--H):}
+\textbf{Eight Synthetic Player Archetypes (A--H, Table~\ref{tab:supp_archetypes}):}
 \begin{table*}[!t]
 \centering
 \caption{Ground-Truth Latent Parameters of Synthetic Player Archetypes.}
+\label{tab:supp_archetypes}
 \footnotesize
 \setlength{\tabcolsep}{4pt}
 \begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lccccc@{}}
@@ -126,11 +129,11 @@ H (Low, Balanced) & 0.24 & 0.45 & 0.44 & 0.42 & 0.36 \\
 \textbf{Decoupled Alternative Simulators:} Uses distinct strain weights ($0.50$ HP, $0.22$ resource, $0.16$ duration over $52$\,s, failure bump $0.28$), count slope $0.19$, elite--commander synergy multiplier $1.15\times$, and either shifted-linear ($0.25 + 0.58\theta$) or sigmoidal ($0.18 + 0.68 / (1 + e^{-5.2(\theta - 0.52)})$) ideal-difficulty curves. Stress scenarios additionally apply Student-$t$ noise, $\sigma{=}0.18$ Gaussian noise, gradual drift, abrupt $\pm 0.30$ bidirectional jumps, transient 1--2 step slumps, $25\%$ / $40\%$ missing observations, session lengths $T \in \{4, 6, 45, 60\}$, and an unseen alpine region (\texttt{frostpeak}) with two untrained enemy archetypes.
 
 \section*{Supplement D. Complete Statistical Results}
-All inferential tests use simulation seed as the paired experimental unit ($N{=}50$ confirmatory; $N{=}30$ falsification). For $N{=}50$, minimum attainable exact two-sided Wilcoxon $p$-value is $2 / 2^{50} = 1.776 \times 10^{-15}$. Earlier archival scripts printed rounded $p = 0.0$; exact unrounded values are given in Table~\ref{tab:supp_stats}. Primary family: 14 comparators $\times$ 4 metrics = \textbf{56 tests}; broader archival family: 14 $\times$ 9 = \textbf{126 tests}. Bootstrap CIs use 5{,}000 resamples.
+All inferential tests use simulation seed as the paired experimental unit ($N{=}50$ confirmatory; $N{=}30$ falsification). For $N{=}50$, minimum attainable exact two-sided Wilcoxon $p$-value is $2 / 2^{50} = 1.776 \times 10^{-15}$. Earlier archival scripts printed rounded $p = 0.0$; exact unrounded values are given in Table~\ref{tab:supp_stats}. Primary family: 14 comparators $\times$ 4 primary metrics (full-session mismatch, cold-start mismatch, empirical overload rate, and target-hit rate) = \textbf{56 tests}; broader archival family: 14 $\times$ 9 outcomes = \textbf{126 tests}. Bootstrap CIs use 5{,}000 resamples from the unified reanalysis.
 
 \begin{table*}[!t]
 \centering
-\caption{Exact Unrounded Paired Wilcoxon Comparisons vs.\ CAPER ($N{=}50$ Seeds).}
+\caption{Exact Unrounded Paired Wilcoxon Comparisons vs.\ CAPER ($N{=}50$ Seeds, Unified Reanalysis; 5{,}000 Bootstrap Resamples).}
 \label{tab:supp_stats}
 \footnotesize
 \setlength{\tabcolsep}{2.8pt}
@@ -141,10 +144,10 @@ Comparison & $\Delta$ & 95\% CI & Exact $p$ & Holm (56) & Holm (126) & $g$ & Win
 Matched $H{=}1$ (Full) & $-0.00157$ & $[-0.00237,-0.00080]$ & $4.69{\times}10^{-4}$ & $7.51{\times}10^{-3}$ & $0.01361$ & $-0.547$ & 34/50 \\
 Matched $H{=}1$ (Cold) & $-0.01327$ & $[-0.01584,-0.01073]$ & $5.86{\times}10^{-14}$ & $2.29{\times}10^{-12}$ & $<10^{-6}$ & $-1.405$ & 48/50 \\
 Matched $H{=}1$ (Steady) & $+0.00023$ & $[-0.00055,+0.00101]$ & $0.6947$ & $1.000$ & $1.000$ & $+0.080$ & 27/50 \\
-Always-$H{=}2$ (Full) & $-0.00007$ & $[-0.00068,+0.00054]$ & $0.7522$ & $1.000$ & $1.000$ & $-0.033$ & 28/50 \\
-EM-IRT DDA (Full) & $-0.02369$ & $[-0.02563,-0.02190]$ & $1.78{\times}10^{-15}$ & $9.95{\times}10^{-14}$ & $<10^{-6}$ & $-3.386$ & 50/50 \\
-Heuristic DDA (Full mm) & $-0.00810$ & $[-0.01036,-0.00586]$ & $3.62{\times}10^{-8}$ & $7.73{\times}10^{-7}$ & $10^{-6}$ & $-0.956$ & 45/50 \\
-Warm GP-UCB (Full) & $-0.03860$ & --- & $1.78{\times}10^{-15}$ & $9.95{\times}10^{-14}$ & $<10^{-6}$ & $-5.142$ & 50/50 \\
+Always-$H{=}2$ (Full) & $-0.00007$ & $[-0.00068,+0.00053]$ & $0.7522$ & $1.000$ & $1.000$ & $-0.033$ & 28/50 \\
+EM-IRT DDA (Full) & $-0.02369$ & $[-0.02568,-0.02175]$ & $1.78{\times}10^{-15}$ & $9.95{\times}10^{-14}$ & $<10^{-6}$ & $-3.386$ & 50/50 \\
+Heuristic DDA (Full mm) & $-0.00810$ & $[-0.01039,-0.00574]$ & $3.62{\times}10^{-8}$ & $7.73{\times}10^{-7}$ & $10^{-6}$ & $-0.956$ & 45/50 \\
+Warm GP-UCB (Full) & $-0.03860$ & $[-0.04070,-0.03661]$ & $1.78{\times}10^{-15}$ & $9.95{\times}10^{-14}$ & $<10^{-6}$ & $-5.142$ & 50/50 \\
 \bottomrule
 \end{tabular*}
 \end{table*}
@@ -152,10 +155,10 @@ Warm GP-UCB (Full) & $-0.03860$ & --- & $1.78{\times}10^{-15}$ & $9.95{\times}10
 \begin{figure*}[!t]
   \centering
   \includegraphics[width=0.78\textwidth]{figures/figS1_ablations.pdf}
-  \caption{50-seed paired ablation forest plot with 95\% bootstrap CIs relative to full CAPER. Complements Table~IV.}
+  \caption{50-seed paired ablation forest plot with 95\% bootstrap CIs relative to full CAPER. Complements Table~II.}
 \par\medskip
   \includegraphics[width=0.78\textwidth]{figures/figS2_generalization.pdf}
-  \caption{20-seed generalization stress-test mismatch across all 11 alternative simulator and shift scenarios. Asterisks (*) mark regimes where EM-IRT DDA achieves lower mismatch. Complements Table~III.}
+  \caption{20-seed generalization stress-test mismatch across all 11 alternative simulator and shift scenarios. Asterisks (*) mark regimes where learned DDA (EM-IRT DDA) achieves lower mismatch. Complements Table~IV.}
 \end{figure*}
 \begin{figure*}[!t]
 \centering
@@ -164,19 +167,22 @@ Warm GP-UCB (Full) & $-0.03860$ & --- & $1.78{\times}10^{-15}$ & $9.95{\times}10
 \end{figure*}
 
 \textbf{Pre-Specified 30-Seed Falsification Summary (Seeds 3000--3029):}
+{\raggedright
 \begin{itemize}
   \item \emph{Cold-start ($t{<}4$) vs.\ Matched $H{=}1$ (nominal):} $0.2269$ vs.\ $0.2385$ ($\Delta = -0.01155$, CI $[-0.01407, -0.00920]$, $p = 3.725{\times}10^{-9}$, $g = -1.6305$, 29/30 wins).
   \item \emph{Full vs.\ Always-$H{=}2$ (nominal):} $\Delta = +5.39{\times}10^{-6}$, CI $[-0.00101, +0.00113]$, $p = 0.9193$ ($H{=}2$ rate $13.97\%$).
   \item \emph{Abrupt $\pm 0.30$ bidirectional jumps:} CAPER $0.2420 / 0.0872$ vs.\ EM-IRT DDA $0.2345 / 0.1038$ ($\Delta = +0.00747$, $p = 3.904{\times}10^{-5}$, $g = +0.9439$, 6/30 wins). Heuristic DDA: $0.2262 / 0.0606$.
   \item \emph{Unseen Frostpeak + 2 archetypes:} CAPER $0.2559 / 0.0613$ vs.\ EM-IRT DDA $0.2508 / 0.0500$ (mismatch $\Delta = +0.00501$, $p = 0.0087$; overload $\Delta = +0.01130$, $p = 0.0036$). Heuristic DDA: $0.2544 / 0.0241$.
-  \item \emph{Additional stress regimes:} Short $T{=}4$: CAPER $0.2269/0.0292$ vs.\ Heuristic DDA $0.2267/0.0010$. Missing obs $40\%$: $0.2045/0.0340$. Long $T{=}60$: $0.2011/0.0360$. Overconfident $\sigma$ ($0.5\times$): $0.2002/0.0247$. Heuristic DDA achieved lower empirical overload in 10/12 stress scenarios.
+  \item \emph{Additional stress regimes:} Short $T{=}4$: CAPER $0.2269/0.0292$ vs.\ Heuristic DDA $0.2267/0.0010$. Missing obs $40\%$: $0.2045/0.0340$. Long $T{=}60$: $0.2011/0.0360$. Overconfident $\sigma$ ($0.5\times$): $0.2002/0.0247$. Heuristic DDA achieved lower empirical overload in 10/11 distinct scenarios (tied at $0.0000$ on expert-only cohorts; excluding the duplicated delayed-telemetry run).
   \item \emph{Inconclusive delayed-telemetry test:} The 1-step lag scenario ran identically to synchronous execution due to script update ordering before next-step generation and is excluded from lag-robustness claims.
-\end{itemize}
+\end{itemize}\par}
 
 \section*{Supplement E. Seed Registry and Experimental Independence}
+Table~\ref{tab:supp_seeds} documents the disjoint seed allocation across development, offline training, calibration, benchmark evaluation, and sensitivity sweeps.
 \begin{table}[!t]
 \centering
 \caption{Seed Allocation Across Development and Evaluation.}
+\label{tab:supp_seeds}
 \footnotesize\setlength{\tabcolsep}{2pt}
 \begin{tabularx}{\columnwidth}{@{}Y >{\raggedright\arraybackslash}p{.28\columnwidth} Y@{}}
 \toprule
@@ -199,7 +205,7 @@ Hyperparameter sensitivity sweeps & 3100--3109 ($N{=}10$) & Disjoint robustness 
 Figs.~S1--S3 provide additional ablation, generalization, and sensitivity results.
 
 \section*{Supplement G. Calibration and Identifiability Diagnostics}
-Across 5 independent 44-player cohorts (seeds 123--523), nominal $95\%$ prediction-interval coverage spanned $[0.8692, 0.9923]$ (mean $0.9538$; exact split-conformal mean $0.9646$), showing the previously observed $99.23\%$ ($129/130$ on seed 123) reflected small-sample clustering. In the 120-player calibration cohort (seed 901, 27 held-out test players), post-refit scaling yielded coverage $0.9544$, width $0.1830$, Winkler score $0.3189$, Gaussian NLL $-1.6864$, overload ECE $0.0250$, and Brier score $0.0246$ (vs.\ uncalibrated RF coverage $0.9003$). Under constant initialization ($\theta^{(0)}{=}0.50$), latent-skill correlation flipped polarity ($r{=}-0.9491$ train, $-0.9219$ test). On Beta-skewed skill cohorts, rank-uniform anchoring onto $[0.16, 0.90]$ degraded correlation to $r{=}0.5074$ versus $r{=}0.9229$ on uniform cohorts.
+Across 5 independent 44-player cohorts (seeds 123--523), nominal $95\%$ prediction-interval coverage spanned $[0.8692, 0.9923]$ (mean $0.9538$; exact split-conformal mean $0.9646$), showing the previously observed $99.23\%$ ($129/130$ on seed 123) reflected small-sample clustering. In the 120-player calibration cohort (seed 901: 68 training, 25 validation, and 27 held-out test players; 351 test outcomes), post-refit scaling yielded coverage $0.9544$, width $0.1830$, Winkler score $0.3189$, Gaussian NLL $-1.6864$, overload ECE $0.0250$, and Brier score $0.0246$ (vs.\ uncalibrated RF coverage $0.9003$). Under constant initialization ($\theta^{(0)}{=}0.50$), latent-skill correlation flipped polarity ($r{=}-0.9491$ train, $-0.9219$ test). On Beta-skewed skill cohorts, rank-uniform anchoring onto $[0.16, 0.90]$ degraded correlation to $r{=}0.5074$ versus $r{=}0.9229$ on uniform cohorts.
 
 \section*{Supplement H. Computational Benchmark Environment}
 {\raggedright
@@ -207,7 +213,7 @@ Benchmark environment: Windows 11, 16 logical CPU cores, $7.73$\,GB RAM, Python 
 
 \section*{Supplement I. Software Validation and Historical Corrections}
 \begin{itemize}
-  \item \textbf{Historical Latency Correction:} An earlier measurement discrepancy ($3.62$ vs.\ $7.74$\,ms) resulted from an unrecognized configuration string (\texttt{"fixed\_h1"}) triggering unconditional $H{=}2$ fallback. An explicit \texttt{ValueError} guard now validates planning-horizon mode strings, and randomized interleaved timing established the corrected values in Table~II.
+  \item \textbf{Historical Latency Correction:} An earlier measurement discrepancy ($3.62$ vs.\ $7.74$\,ms) resulted from an unrecognized configuration string (\texttt{"fixed\_h1"}) triggering unconditional $H{=}2$ fallback. An explicit \texttt{ValueError} guard now validates planning-horizon mode strings, and randomized interleaved timing established the corrected values in Table~III.
   \item \textbf{Prototype HTTP Service Measurements:} FastAPI + SQLite endpoint timing was measured separately on localhost: \texttt{/generate} averaged $11.95$\,ms (median $11.92$\,ms, p95 $12.72$\,ms); \texttt{/complete} averaged $11.72$\,ms (median $10.48$\,ms, p95 $16.90$\,ms); combined arithmetic sum $23.68$\,ms.
   \item \textbf{Unity \& Automated Testing Status:} Backend automated tests pass ($48/48$ via \texttt{pytest}). C\# scripts compiled via Roslyn (\texttt{csc.dll}), but interactive Unity Editor Play-mode validation remains blocked by an unactivated headless Editor license (\texttt{ExitCode: 198}). No interactive human gameplay session has been executed.
 \end{itemize}
@@ -220,7 +226,6 @@ Benchmark environment: Windows 11, 16 logical CPU cores, $7.73$\,GB RAM, Python 
   \item \textbf{Illustrative Power Calculation (Non-Human Basis):} In simulation, $T{=}6$ encounters/condition separates Condition C from B by $\Delta = -0.0095$ (synthetic $d_z = -2.10$). Because synthetic effect sizes do \emph{not} predict real human effect sizes, planning assumes moderate human effects: Holm-adjusted three-arm testing at $80\%$ power requires $N{=}48$ participants for $d_z = 0.50$ ($N{=}36$ for $d_z = 0.56$). Actual sample size should be finalized after a small ethics-approved pilot.
 \end{itemize}
 
-\balance
 \section*{Supplement K. Reproducibility Instructions}
 Exact 214-package dependency lock and SHA-256 artifact manifests are maintained in the repository reproducibility bundle. Independent reproduction of a 3-seed slice ($2000\text{--}2002 \times 15$ methods $\times 9$ metrics = 405 values) matched published outputs with maximum absolute difference $1.11 \times 10^{-16}$ ($0$ mismatches $> 10^{-12}$). Primary commands:
 \begin{quote}\scriptsize\raggedright\ttfamily

@@ -87,12 +87,12 @@ def make_fig1_architecture() -> None:
     # Top row: Decision pipeline (left -> right)
     box(1.2, 20.5, 16.0, 9.8, "Context & History", "Region, terrain, recent\nencounter counts", OI_LIGHT_GRAY, OI_GRAY)
     box(20.5, 20.5, 16.5, 9.8, "Candidate Pool", "Constraint-valid\nenemy squads $\\mathcal{C}_r$", OI_LIGHT_GRAY, OI_GRAY)
-    box(40.3, 20.5, 18.0, 9.8, "OOD-Adjusted\nEM-Inspired Model", "$(\\hat{\\mu}_{a,g},\\sigma_{\\mathrm{tot},a,g})$\non skill grid", OI_LIGHT_BLUE, OI_BLUE)
+    box(40.3, 20.5, 18.0, 9.8, "Strain Prediction\nModel (OOD-Adj.)", "$(\\hat{\\mu}_{a,g},\\sigma_{\\mathrm{tot},a,g})$\non skill grid", OI_LIGHT_BLUE, OI_BLUE)
     box(61.6, 20.5, 17.5, 9.8, "Constrained Scoring", "$R_{\\mathrm{over}}\\leq\\alpha$, diversity,\nfallback if $\\mathcal{S}=\\emptyset$", OI_LIGHT_BLUE, OI_BLUE)
-    box(82.4, 20.5, 16.4, 9.8, "Adaptive Gate", "$t{<}4$ or $p_{\\mathrm{shift}}\\geq 0.20$?\nselect $H_t \\in \\{1,2\\}$", OI_LIGHT_ORANGE, OI_VERMIL)
+    box(82.4, 20.5, 16.4, 9.8, "Adaptive Gate", "Early ($n_t{<}4$) or shift?\nselect $H_t \\in \\{1,2\\}$", OI_LIGHT_ORANGE, OI_VERMIL)
 
     # Bottom row: Optional lookahead, selection, telemetry, Bayesian update
-    box(61.6, 4.2, 17.5, 9.8, "Two-Step EVSI Proxy", "Top-$M{=}8$, 3-pt GH\nquadrature ($H_t{=}2$)", OI_LIGHT_ORANGE, OI_VERMIL)
+    box(61.6, 4.2, 17.5, 9.8, "Two-Step Lookahead", "Top-$M{=}8$, 3-pt GH\nquadrature ($H_t{=}2$)", OI_LIGHT_ORANGE, OI_VERMIL)
     box(82.4, 4.2, 16.4, 9.8, "Selected Encounter", "$a_t^* = \\arg\\max J_{\\mathrm{total}}$\n(played by agent)", OI_LIGHT_GREEN, OI_GREEN)
     box(40.3, 4.2, 18.0, 9.8, "Observed Telemetry", "Strain $y_t$, actions,\nresource use", OI_LIGHT_GRAY, OI_GRAY)
     box(15.2, 4.2, 21.8, 9.8, "Bayesian Belief Update", "Student-$t$ $K$-BOCPD skill +\nDirichlet-Mult. playstyle", OI_LIGHT_BLUE, OI_BLUE)
@@ -132,15 +132,15 @@ def make_fig1_architecture() -> None:
 
 def make_fig2_benchmark(bench: dict) -> None:
     order = [
-        ("random", "Random"),
+        ("random", "Uniform random"),
         ("continuous_dda_heuristic", "Heuristic DDA"),
-        ("continuous_dda_em_irt", "EM-IRT DDA"),
+        ("continuous_dda_em_irt", "Learned DDA"),
         ("feature_shared_linucb", "Cold LinUCB"),
         ("warm_d_linucb", "Warm D-LinUCB"),
-        ("warm_thompson_sampling", "Warm TS"),
+        ("warm_thompson_sampling", "Warm Thompson"),
         ("warm_fbca", "Warm GP-UCB"),
-        ("brs_ec_cal_h1", "Matched H=1"),
-        ("always_h2_bh_brs", "Always-H=2"),
+        ("brs_ec_cal_h1", "Matched 1-step"),
+        ("always_h2_bh_brs", "Always 2-step"),
         ("adaptive_bh_brs_frozen", "CAPER"),
     ]
     sums = bench["summaries"]
@@ -162,14 +162,14 @@ def make_fig2_benchmark(bench: dict) -> None:
     ax1.bar(x + w / 2, cold, width=w, color=OI_ORANGE, edgecolor=OI_DARK, linewidth=0.35,
             hatch="///", label="Cold-Start (t<4)")
     oracle_mm = sums["brs_ec_oracle"]["metrics"]["diff_mismatch"]["mean"]
-    ax1.axhline(oracle_mm, color=OI_GREEN, linestyle="--", linewidth=1.1, label=f"Oracle BRS-EC ({oracle_mm:.3f})")
+    ax1.axhline(oracle_mm, color=OI_GREEN, linestyle="--", linewidth=1.1, label=f"BRS-EC labeled ({oracle_mm:.3f})")
     ax1.set_xticks(x)
     ax1.set_xticklabels(labels, rotation=32, ha="right")
     ax1.set_ylabel("Difficulty Mismatch")
-    ax1.set_ylim(0.0, 0.395)
+    ax1.set_ylim(0.0, 0.455)
     ax1.set_title("(a) Tracking Error (50 Seeds, 95% CI)")
     ax1.grid(True, axis="y", alpha=0.28, linewidth=0.5)
-    ax1.legend(loc="upper center", bbox_to_anchor=(0.5, 1.02), ncol=2, frameon=False, fontsize=6.6)
+    ax1.legend(loc="upper center", bbox_to_anchor=(0.5, 1.00), ncol=2, frameon=False, fontsize=6.5)
 
     bar_cols = [OI_GRAY] * 7 + [OI_SKY, OI_GREEN, OI_VERMIL]
     bar_hatches = [""] * 7 + ["..", "\\\\", "xx"]
@@ -181,10 +181,10 @@ def make_fig2_benchmark(bench: dict) -> None:
     ax2.set_xticks(x)
     ax2.set_xticklabels(labels, rotation=32, ha="right")
     ax2.set_ylabel("Empirical Overload Rate")
-    ax2.set_ylim(0.0, 0.235)
+    ax2.set_ylim(0.0, 0.255)
     ax2.set_title("(b) Empirical Overload Rate")
     ax2.grid(True, axis="y", alpha=0.28, linewidth=0.5)
-    ax2.legend(loc="upper center", bbox_to_anchor=(0.5, 1.02), frameon=False, fontsize=6.7)
+    ax2.legend(loc="upper center", bbox_to_anchor=(0.5, 1.00), frameon=False, fontsize=6.6)
 
     fig.tight_layout(w_pad=1.8)
     _save(fig, MAIN_FIG, "fig2_benchmark50")
@@ -212,7 +212,7 @@ def make_fig3_calibration(em_data: dict) -> None:
     ax1.set_title("(a) Identifiability & Convergence")
     ax1.set_ylim(-1.08, 1.08)
     ax1.grid(True, alpha=0.28, linewidth=0.5)
-    ax1.legend(loc="center right", frameon=True, framealpha=0.92, fontsize=6.4)
+    ax1.legend(loc="center right", bbox_to_anchor=(0.99, 0.44), frameon=True, framealpha=0.94, fontsize=6.2)
 
     lc = em_data["large_cohort_120_players"]["test_uncertainty"]
     for key, label, col, marker, ls in [
@@ -226,7 +226,7 @@ def make_fig3_calibration(em_data: dict) -> None:
     ax2.plot([0, 1], [0, 1], "k:", linewidth=0.9, label="Ideal calibration")
     ax2.set_xlabel("Predicted Overload Probability")
     ax2.set_ylabel("Empirical Overload Frequency")
-    ax2.set_title("(b) Overload Reliability (120-Player Test)")
+    ax2.set_title("(b) Overload Reliability (27 Test Players, n=351)")
     ax2.set_xlim(0.0, 1.0)
     ax2.set_ylim(0.0, 1.0)
     ax2.grid(True, alpha=0.28, linewidth=0.5)
@@ -240,7 +240,7 @@ def make_fig4_latency(scal_data: dict) -> None:
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(7.0, 2.25))
 
     lat = scal_data["controlled_interleaved_latency"]
-    keys = [("brs_ec_cal_h1", "Matched H=1"), ("adaptive_bh_brs", "CAPER"), ("always_h2_bh_brs", "Always-H=2")]
+    keys = [("brs_ec_cal_h1", "Matched 1-step"), ("adaptive_bh_brs", "CAPER"), ("always_h2_bh_brs", "Always 2-step")]
     x = np.arange(len(keys))
     w = 0.25
     ax1.bar(x - w, [lat[k]["median_p50_ms"] for k, _ in keys], width=w, color=OI_BLUE,
@@ -259,8 +259,8 @@ def make_fig4_latency(scal_data: dict) -> None:
 
     cs = scal_data["candidate_pool_scaling"]
     sizes = [r["candidate_pool_size"] for r in cs]
-    ax2.plot(sizes, [r["h1_mean_ms"] for r in cs], "o-", color=OI_BLUE, markersize=4.1, linewidth=1.25, label="H=1 Mean (ms)")
-    ax2.plot(sizes, [r["h2_mean_ms"] for r in cs], "s--", color=OI_VERMIL, markersize=3.9, linewidth=1.25, label="H=2 Mean (ms)")
+    ax2.plot(sizes, [r["h1_mean_ms"] for r in cs], "o-", color=OI_BLUE, markersize=4.1, linewidth=1.25, label="One-step mean (ms)")
+    ax2.plot(sizes, [r["h2_mean_ms"] for r in cs], "s--", color=OI_VERMIL, markersize=3.9, linewidth=1.25, label="Two-step mean (ms)")
     ax2.set_xlabel("Candidate Pool Size $|\\mathcal{C}_r|$")
     ax2.set_ylabel("Mean Decision Latency (ms)")
     ax2.set_title("(b) Uncached Pool Scaling")
@@ -274,14 +274,14 @@ def make_fig4_latency(scal_data: dict) -> None:
 def make_supp_figures(abl_data: dict, gen_data: dict, sens_data: dict) -> None:
     # Fig. S1: Paired Ablations
     order = [
-        ("ablate_em_irt_heuristic", "- EM-IRT (Heuristic)"),
-        ("ablate_chance_constraint", "- Chance Constraint"),
-        ("ablate_regime_switching", "- Changepoint Hazard"),
-        ("ablate_h2_lookahead_h1", "- Lookahead (Matched H=1)"),
-        ("ablate_adaptive_gating_always_h2", "- Adaptive Gate (Always-H=2)"),
-        ("ablate_diversity_w0", "- Diversity Term"),
-        ("ablate_ood_wrapper", "- OOD Uncertainty Slope"),
-        ("ablate_anchor_preservation", "- Anchor Preservation"),
+        ("ablate_em_irt_heuristic", "- Learned predictor (Heuristic)"),
+        ("ablate_chance_constraint", "- Risk screen"),
+        ("ablate_regime_switching", "- Changepoints"),
+        ("ablate_h2_lookahead_h1", "- Lookahead (One-step only)"),
+        ("ablate_adaptive_gating_always_h2", "- Gate (Always two-step)"),
+        ("ablate_diversity_w0", "- Diversity score"),
+        ("ablate_ood_wrapper", "- Uncertainty inflation"),
+        ("ablate_anchor_preservation", "- Protected run"),
     ]
     ab = abl_data["ablations"]
     labels = [l for _, l in order]
@@ -321,9 +321,9 @@ def make_supp_figures(abl_data: dict, gen_data: dict, sens_data: dict) -> None:
         ("unseen_6arch_frostpeak", "Frostpeak+2*"),
     ]
     methods = [
-        ("continuous_dda_em_irt", "EM-IRT DDA", OI_GRAY, ""),
+        ("continuous_dda_em_irt", "Learned DDA", OI_GRAY, ""),
         ("warm_d_linucb", "Warm D-LinUCB", OI_ORANGE, "//"),
-        ("brs_ec_cal_h1", "Matched H=1", OI_BLUE, ".."),
+        ("brs_ec_cal_h1", "Matched 1-step", OI_BLUE, ".."),
         ("adaptive_bh_brs", "CAPER", OI_VERMIL, "xx"),
     ]
     fig, ax = plt.subplots(figsize=(7.1, 2.85))
@@ -332,8 +332,8 @@ def make_supp_figures(abl_data: dict, gen_data: dict, sens_data: dict) -> None:
         vals = [gen_data["scenarios"][sk][mk]["diff_mismatch"]["mean"] for sk, _ in scens]
         ax.bar(x + (j - 1.5) * w, vals, width=w, color=col, edgecolor=OI_DARK, linewidth=0.3, hatch=ht, label=mlbl)
     ax.set_xticks(x); ax.set_xticklabels([sl for _, sl in scens], rotation=26, ha="right")
-    ax.set_ylabel("Mean Difficulty Mismatch"); ax.set_ylim(0.15, 0.32)
-    ax.set_title("20-Seed Generalization Stress Tests (* EM-IRT DDA lower mismatch)")
+    ax.set_ylabel("Mean Difficulty Mismatch"); ax.set_ylim(0.15, 0.340)
+    ax.set_title("20-Seed Generalization Stress Tests (* Learned DDA lower mismatch)")
     ax.grid(True, axis="y", alpha=0.28, linewidth=0.5)
     ax.legend(loc="upper center", bbox_to_anchor=(0.5, 1.01), ncol=4, frameon=False, fontsize=7.0)
     fig.tight_layout()
@@ -372,30 +372,28 @@ def write_tables(bench: dict, abl_data: dict, gen_data: dict, scal_data: dict) -
     sums = bench["summaries"]
 
     non_oracle = [
-        ("fixed", "Fixed Encounter"),
-        ("random", "Uniform Random"),
+        ("fixed", "Fixed group"),
+        ("random", "Uniform random"),
         ("continuous_dda_heuristic", "Heuristic DDA"),
-        ("continuous_dda_em_irt", "EM-IRT DDA"),
+        ("continuous_dda_em_irt", "Learned DDA"),
         ("feature_shared_linucb", "Cold LinUCB"),
-        ("warm_d_linucb", "Warm D-LinUCB"),
-        ("warm_thompson_sampling", "Warm Thompson Sampling"),
+        ("warm_d_linucb", "Warm discounted LinUCB"),
         ("warm_fbca", "Warm GP-UCB"),
-        ("brs_ec_cal_h1", "Matched $H{=}1$"),
-        ("always_h2_bh_brs", "Always-$H{=}2$$^\\dagger$"),
-        ("adaptive_bh_brs_no_anchor", "CAPER (no anchor)$^\\ddagger$"),
-        ("adaptive_bh_brs_frozen", "CAPER"),
+        ("warm_thompson_sampling", "Warm Thompson sampling"),
+        ("brs_ec_cal_h1", "Matched one-step"),
+        ("always_h2_bh_brs", "Always two-step$^\\dagger$"),
+        ("adaptive_bh_brs_no_anchor", "CAPER without anchor$^\\ddagger$"),
+        ("adaptive_bh_brs_frozen", "\\textbf{CAPER}"),
     ]
     oracles = [
-        ("cc_mor_oracle", "CC-MOR (Oracle$^*$)"),
-        ("continuous_dda_oracle", "Heuristic-RF DDA (Oracle$^*$)"),
-        ("brs_ec_oracle", "Oracle BRS-EC$^*$"),
+        ("cc_mor_oracle", "CC-MOR"),
+        ("brs_ec_oracle", "BRS-EC"),
+        ("continuous_dda_oracle", "DDA with labeled forest"),
     ]
     best_mm = min(round(sums[k]["metrics"]["diff_mismatch"]["mean"], 4) for k, _ in non_oracle)
     best_cold = min(round(sums[k]["metrics"]["cold_mismatch"]["mean"], 4) for k, _ in non_oracle)
     best_ov = min(round(sums[k]["metrics"]["overload_violation"]["mean"], 4) for k, _ in non_oracle)
-    best_flow = max(round(sums[k]["metrics"]["flow_hit"]["mean"], 4) for k, _ in non_oracle)
     best_uniq = max(round(sums[k]["metrics"]["unique_per_player"]["mean"], 2) for k, _ in non_oracle)
-    best_mae = min(round(sums[k]["metrics"]["skill_mae"]["mean"], 4) for k, _ in non_oracle)
 
     def _fmt(v: float, dec: int, best: float) -> str:
         s = f"{v:.{dec}f}"
@@ -404,108 +402,129 @@ def write_tables(bench: dict, abl_data: dict, gen_data: dict, scal_data: dict) -
     t1 = [
         "\\begin{table*}[!t]",
         "\\centering",
-        "\\caption{Independent 50-Seed Benchmark (All 15 Evaluated Algorithms, 12{,}000 Encounters/Method). Best Non-Oracle Values in \\textbf{Bold} (Ties Shared).}",
-        "\\label{tab:benchmark50}",
-        "\\setlength{\\tabcolsep}{4.8pt}",
-        "\\begin{tabular}{lccccccc}",
+        "\\caption{Fifty paired seeds (12{,}000 encounters per method). Mismatch is reported over all 30 encounters (mean $\\pm$ seed SD), the first four, and the remaining 26. Overload and lookahead are fractions. Unique counts distinct groups per session. Best non-oracle values are in \\textbf{bold} (ties shared).}",
+        "\\label{tab:bench}",
+        "\\small",
+        "\\begin{tabular*}{\\textwidth}{@{\\extracolsep{\\fill}}lrrrrrr@{}}",
         "\\toprule",
-        "Method & Mismatch $\\downarrow$ & Cold ($t{<}4$) $\\downarrow$ & Overload $\\downarrow$ & Flow Proxy $\\uparrow$ & Unique $\\uparrow$ & Skill MAE $\\downarrow$ & $H{=}2$ Rate$^{\\S}$ \\\\",
+        "Controller & All $\\downarrow$ & First four $\\downarrow$ & Later $\\downarrow$ & Overload $\\downarrow$ & Unique $\\uparrow$ & Lookahead \\\\",
         "\\midrule",
     ]
     for k, name in non_oracle:
+        if k == "brs_ec_cal_h1":
+            t1.append("\\midrule")
         m = sums[k]["metrics"]
         mm_v, sd_v = m["diff_mismatch"]["mean"], m["diff_mismatch"]["std"]
         mm_s = f"\\textbf{{{mm_v:.4f}}}$\\pm${sd_v:.4f}" if round(mm_v, 4) == best_mm else f"{mm_v:.4f}$\\pm${sd_v:.4f}"
         t1.append(
             f"{name} & {mm_s} & {_fmt(m['cold_mismatch']['mean'],4,best_cold)} & "
-            f"{_fmt(m['overload_violation']['mean'],4,best_ov)} & {_fmt(m['flow_hit']['mean'],4,best_flow)} & "
-            f"{_fmt(m['unique_per_player']['mean'],2,best_uniq)} & {_fmt(m['skill_mae']['mean'],4,best_mae)} & "
-            f"{m['h2_rate']['mean']:.4f} \\\\"
+            f"{m['steady_mismatch']['mean']:.4f} & {_fmt(m['overload_violation']['mean'],4,best_ov)} & "
+            f"{_fmt(m['unique_per_player']['mean'],2,best_uniq)} & {m['h2_rate']['mean']:.4f} \\\\"
         )
     t1.append("\\midrule")
+    t1.append("\\multicolumn{7}{l}{\\emph{Privileged references trained with simulator skill labels}} \\\\")
     for k, name in oracles:
         m = sums[k]["metrics"]
         t1.append(
             f"{name} & {m['diff_mismatch']['mean']:.4f}$\\pm${m['diff_mismatch']['std']:.4f} & "
-            f"{m['cold_mismatch']['mean']:.4f} & {m['overload_violation']['mean']:.4f} & "
-            f"{m['flow_hit']['mean']:.4f} & {m['unique_per_player']['mean']:.2f} & "
-            f"{m['skill_mae']['mean']:.4f} & {m['h2_rate']['mean']:.4f} \\\\"
+            f"{m['cold_mismatch']['mean']:.4f} & {m['steady_mismatch']['mean']:.4f} & "
+            f"{m['overload_violation']['mean']:.4f} & {m['unique_per_player']['mean']:.2f} & "
+            f"{m['h2_rate']['mean']:.4f} \\\\"
         )
     t1 += [
         "\\bottomrule",
-        "\\multicolumn{8}{l}{\\footnotesize $^*$Oracle references train on simulator ground-truth skill. $^\\dagger$1/12{,}000 steps had one safe candidate, skipping lookahead.} \\\\",
-        "\\multicolumn{8}{l}{\\footnotesize $^\\ddagger$Anchor preservation disabled; matches CAPER to 4 decimal places. $^{\\S}$Descriptive compute rate (not optimized).}",
-        "\\end{tabular}",
+        "\\multicolumn{7}{l}{\\footnotesize $^\\dagger$One of 12{,}000 decisions had only one eligible candidate, skipping lookahead. $^\\ddagger$Protected long-run anchor disabled; matches CAPER to four decimals.}",
+        "\\end{tabular*}",
         "\\end{table*}",
     ]
-    (MAIN_TAB / "table1_benchmark50.tex").write_text("\n".join(t1), encoding="utf-8")
+    (MAIN_TAB / "table1_benchmark50.tex").write_text("\n".join(t1) + "\n", encoding="utf-8")
 
-    # Table II: Ablations
+    # Table II: Ablations (matches Section V-A reading order)
     abl_rows = [
-        ("full_adaptive_v04", "Full CAPER"),
-        ("ablate_h2_lookahead_h1", "$-$ Lookahead (Matched $H{=}1$)"),
-        ("ablate_adaptive_gating_always_h2", "$-$ Adaptive Gate (Always-$H{=}2$)"),
-        ("ablate_em_irt_heuristic", "$-$ Surrogate Model (Heuristic)"),
-        ("ablate_regime_switching", "$-$ Changepoint Hazard"),
-        ("ablate_chance_constraint", "$-$ Overload Bound ($\\alpha{=}1.0$)"),
-        ("ablate_diversity_w0", "$-$ Diversity Term"),
-        ("ablate_ood_wrapper", "$-$ OOD Uncertainty Slope"),
-        ("ablate_anchor_preservation", "$-$ Anchor Preservation"),
+        ("full_adaptive_v04", "None (CAPER)"),
+        ("ablate_h2_lookahead_h1", "One-step only"),
+        ("ablate_adaptive_gating_always_h2", "Always two-step"),
+        ("ablate_em_irt_heuristic", "Heuristic predictor"),
+        ("ablate_regime_switching", "No changepoints"),
+        ("ablate_chance_constraint", "No risk screen"),
+        ("ablate_diversity_w0", "No diversity score"),
+        ("ablate_ood_wrapper", "No uncertainty inflation"),
+        ("ablate_anchor_preservation", "No protected run"),
     ]
     ab = abl_data["ablations"]
     t2 = [
         "\\begin{table}[!t]",
         "\\centering",
-        "\\caption{Single-Component 50-Seed Ablations. Paired $\\Delta = \\text{Variant} - \\text{Full CAPER}$.}",
-        "\\label{tab:ablations}",
+        "\\caption{Ablations over 50 seeds. Changes are variant minus CAPER. Overload is a rate; Unique is an absolute count.}",
+        "\\label{tab:abl}",
         "\\footnotesize",
-        "\\setlength{\\tabcolsep}{1.8pt}",
-        "\\begin{tabular}{lcccc}",
+        "\\setlength{\\tabcolsep}{3.0pt}",
+        "\\begin{tabular*}{\\columnwidth}{@{\\extracolsep{\\fill}}lrrr@{}}",
         "\\toprule",
-        "Variant & $\\Delta$ Mismatch & $g$ & $\\Delta$ Overload & Unique \\\\",
+        "Change & $\\Delta M$ & $\\Delta O$ & Unique \\\\",
         "\\midrule",
     ]
     for k, lbl in abl_rows:
         r = ab[k]
-        dmm, dov, gmm, unq = r["diff_mismatch"]["delta_vs_full"], r["overload_violation"]["delta_vs_full"], r["diff_mismatch"]["hedges_g_vs_full"], r["unique_per_player"]["mean"]
+        dmm, dov, unq = r["diff_mismatch"]["delta_vs_full"], r["overload_violation"]["delta_vs_full"], r["unique_per_player"]["mean"]
         p_s = "$^{*}$" if (r["diff_mismatch"]["wilcoxon_p_vs_full"] is not None and r["diff_mismatch"]["wilcoxon_p_vs_full"] < 0.001) else ""
-        t2.append(f"{lbl} & {dmm:+.4f}{p_s} & {gmm:+.2f} & {dov:+.4f} & {unq:.2f} \\\\")
+        t2.append(f"{lbl} & {dmm:+.4f}{p_s} & {dov:+.4f} & {unq:.2f} \\\\")
     t2 += [
         "\\bottomrule",
-        "\\multicolumn{5}{l}{\\footnotesize $^*$Wilcoxon $p<0.001$. Positive $\\Delta$: worse when ablated.}",
-        "\\end{tabular}",
+        "\\multicolumn{4}{l}{\\footnotesize $^*$Wilcoxon $p<0.001$ (unadjusted). Positive $\\Delta$: worse when changed.}",
+        "\\end{tabular*}",
         "\\end{table}",
     ]
-    (MAIN_TAB / "table2_ablations.tex").write_text("\n".join(t2), encoding="utf-8")
+    (MAIN_TAB / "table2_ablations.tex").write_text("\n".join(t2) + "\n", encoding="utf-8")
 
-    # Table III: All 11 Generalization Stress Tests
-    scen_list = [
-        ("decoupled_shifted_linear", "Decoupled Shifted Linear"),
-        ("decoupled_sigmoid", "Decoupled Sigmoid"),
-        ("heavy_tailed_noise", "Heavy-Tail Noise (Student-$t$)"),
-        ("high_noise_018", "High Observation Noise ($\\sigma{=}0.18$)"),
-        ("gradual_skill_drift", "Gradual Skill Drift"),
-        ("sudden_bidirectional_jumps", "Bidirectional Jumps ($\\pm 0.30$)$^\\dagger$"),
-        ("temporary_fluctuations", "Transient 1--2 Step Slumps"),
-        ("missing_obs_25pct", "25\\% Missing Observations"),
-        ("session_T6_short", "Short Session ($T{=}6$)"),
-        ("session_T45_long", "Long Session ($T{=}45$)"),
-        ("unseen_6arch_frostpeak", "Unseen Frostpeak + 2 Arch.$^\\dagger$"),
-    ]
+    # Table III: Controlled Algorithm-Only Timing (matches Section V-B reading order)
+    lat = scal_data["controlled_interleaved_latency"]
     t3 = [
+        "\\begin{table}[!t]",
+        "\\centering",
+        "\\caption{Algorithm time in milliseconds per decision (360 interleaved decisions per mode). Evals is mean candidate evaluations per step.}",
+        "\\label{tab:time}",
+        "\\footnotesize",
+        "\\setlength{\\tabcolsep}{3.0pt}",
+        "\\begin{tabular*}{\\columnwidth}{@{\\extracolsep{\\fill}}lrrrrrr@{}}",
+        "\\toprule",
+        "Mode & Mean & Med. & 95th & 99th & Evals & Two-step \\\\",
+        "\\midrule",
+        f"One-step & {lat['brs_ec_cal_h1']['mean_ms']:.2f} & {lat['brs_ec_cal_h1']['median_p50_ms']:.2f} & {lat['brs_ec_cal_h1']['p95_ms']:.2f} & {lat['brs_ec_cal_h1']['p99_ms']:.2f} & {lat['brs_ec_cal_h1']['mean_candidate_evals_per_step']:.0f} & 0\\% \\\\",
+        f"CAPER & {lat['adaptive_bh_brs']['mean_ms']:.2f} & {lat['adaptive_bh_brs']['median_p50_ms']:.2f} & {lat['adaptive_bh_brs']['p95_ms']:.2f} & {lat['adaptive_bh_brs']['p99_ms']:.2f} & {lat['adaptive_bh_brs']['mean_candidate_evals_per_step']:.0f} & {100*lat['adaptive_bh_brs']['h2_activation_rate']:.1f}\\% \\\\",
+        f"Always two-step & {lat['always_h2_bh_brs']['mean_ms']:.2f} & {lat['always_h2_bh_brs']['median_p50_ms']:.2f} & {lat['always_h2_bh_brs']['p95_ms']:.2f} & {lat['always_h2_bh_brs']['p99_ms']:.2f} & {lat['always_h2_bh_brs']['mean_candidate_evals_per_step']:.0f} & 100\\% \\\\",
+        "\\bottomrule",
+        "\\end{tabular*}",
+        "\\end{table}",
+    ]
+    (MAIN_TAB / "table3_latency.tex").write_text("\n".join(t3) + "\n", encoding="utf-8")
+
+    # Table IV: All 11 Generalization Scenarios (matches Section VI-D reading order)
+    scen_list = [
+        ("decoupled_shifted_linear", "Shifted linear target", False),
+        ("decoupled_sigmoid", "Sigmoidal target", False),
+        ("heavy_tailed_noise", "Heavy-tailed noise", False),
+        ("high_noise_018", "High noise ($\\sigma{=}0.18$)", False),
+        ("gradual_skill_drift", "Gradual drift", False),
+        ("sudden_bidirectional_jumps", "Bidirectional jumps", True),
+        ("temporary_fluctuations", "Brief slumps", False),
+        ("missing_obs_25pct", "25\\% missing observations", False),
+        ("session_T6_short", "Six encounters", False),
+        ("session_T45_long", "45 encounters", False),
+        ("unseen_6arch_frostpeak", "Unseen region and enemies", True),
+    ]
+    t4 = [
         "\\begin{table*}[!t]",
         "\\centering",
-        "\\caption{20-Seed Generalization Stress Tests (All 11 Scenarios). Cell Format: Mean Mismatch / Overload Rate.}",
-        "\\label{tab:generalization}",
-        "\\footnotesize",
-        "\\renewcommand{\\arraystretch}{0.90}",
-        "\\setlength{\\tabcolsep}{5.2pt}",
-        "\\begin{tabular}{lcccc}",
+        "\\caption{Generalization across 20 seeds (11 alternative scenarios). Each cell reports mean mismatch / empirical overload. Bold scenario labels mark cases where learned DDA achieved lower mismatch than CAPER.}",
+        "\\label{tab:gen}",
+        "\\small",
+        "\\begin{tabular*}{\\textwidth}{@{\\extracolsep{\\fill}}lrrrr@{}}",
         "\\toprule",
-        "Scenario & EM-IRT DDA & Warm D-LinUCB & Matched $H{=}1$ & CAPER \\\\",
+        "Scenario & Learned DDA & Warm discounted LinUCB & Matched one-step & CAPER \\\\",
         "\\midrule",
     ]
-    for sk, sl in scen_list:
+    for sk, sl, dda_wins in scen_list:
         sc = gen_data["scenarios"][sk]
         mms = [sc[mk]["diff_mismatch"]["mean"] for mk in ("continuous_dda_em_irt", "warm_d_linucb", "brs_ec_cal_h1", "adaptive_bh_brs")]
         best_m = min(round(x, 4) for x in mms)
@@ -513,41 +532,15 @@ def write_tables(bench: dict, abl_data: dict, gen_data: dict, scal_data: dict) -
         for mk in ("continuous_dda_em_irt", "warm_d_linucb", "brs_ec_cal_h1", "adaptive_bh_brs"):
             mv, ov = sc[mk]["diff_mismatch"]["mean"], sc[mk]["overload_violation"]["mean"]
             cells.append((f"\\textbf{{{mv:.4f}}}" if round(mv, 4) == best_m else f"{mv:.4f}") + f" / {ov:.4f}")
-        t3.append(f"{sl} & " + " & ".join(cells) + " \\\\")
-    t3 += [
+        lbl_fmt = f"\\textbf{{{sl}}}" if dda_wins else sl
+        t4.append(f"{lbl_fmt} & " + " & ".join(cells) + " \\\\")
+    t4 += [
         "\\bottomrule",
-        "\\multicolumn{5}{l}{\\footnotesize \\textbf{Bold}: lowest mismatch per scenario. $^\\dagger$Failure regimes where EM-IRT DDA achieves lower mismatch than CAPER.}",
-        "\\end{tabular}",
+        "\\multicolumn{5}{l}{\\footnotesize \\textbf{Bold} values mark the lowest mismatch per scenario. Bold scenario labels highlight the two regimes where learned DDA outperformed CAPER.}",
+        "\\end{tabular*}",
         "\\end{table*}",
     ]
-    (MAIN_TAB / "table3_generalization.tex").write_text("\n".join(t3), encoding="utf-8")
-
-    # Table IV: Controlled Algorithm-Only vs Prototype Service Latency
-    lat = scal_data["controlled_interleaved_latency"]
-    api = scal_data["fastapi_end_to_end_latency"]
-    t4 = [
-        "\\begin{table}[!t]",
-        "\\centering",
-        "\\caption{Controlled Algorithm-Only Latency (ms) and Prototype Service Timing (ms).}",
-        "\\label{tab:latency}",
-        "\\footnotesize",
-        "\\setlength{\\tabcolsep}{2.4pt}",
-        "\\begin{tabular}{lcccccc}",
-        "\\toprule",
-        "Policy / Service & Mean & Med. & p95 & p99 & Evals & $H{=}2$ \\\\",
-        "\\midrule",
-        f"Matched $H{{=}}1$ & {lat['brs_ec_cal_h1']['mean_ms']:.2f} & {lat['brs_ec_cal_h1']['median_p50_ms']:.2f} & {lat['brs_ec_cal_h1']['p95_ms']:.2f} & {lat['brs_ec_cal_h1']['p99_ms']:.2f} & {lat['brs_ec_cal_h1']['mean_candidate_evals_per_step']:.0f} & 0.0\\% \\\\",
-        f"CAPER & {lat['adaptive_bh_brs']['mean_ms']:.2f} & {lat['adaptive_bh_brs']['median_p50_ms']:.2f} & {lat['adaptive_bh_brs']['p95_ms']:.2f} & {lat['adaptive_bh_brs']['p99_ms']:.2f} & {lat['adaptive_bh_brs']['mean_candidate_evals_per_step']:.0f} & {100*lat['adaptive_bh_brs']['h2_activation_rate']:.1f}\\% \\\\",
-        f"Always-$H{{=}}2$ & {lat['always_h2_bh_brs']['mean_ms']:.2f} & {lat['always_h2_bh_brs']['median_p50_ms']:.2f} & {lat['always_h2_bh_brs']['p95_ms']:.2f} & {lat['always_h2_bh_brs']['p99_ms']:.2f} & {lat['always_h2_bh_brs']['mean_candidate_evals_per_step']:.0f} & 100.0\\% \\\\",
-        "\\midrule",
-        f"Request svc. & {api['generate_mean_ms']:.2f} & {api['generate_median_ms']:.2f} & {api['generate_p95_ms']:.2f} & --- & --- & --- \\\\",
-        f"Update svc. & {api['outcome_mean_ms']:.2f} & {api['outcome_median_ms']:.2f} & {api['outcome_p95_ms']:.2f} & --- & --- & --- \\\\",
-        "\\bottomrule",
-        "\\multicolumn{7}{l}{\\footnotesize Service rows measured separately over HTTP; ``---'': not logged.}",
-        "\\end{tabular}",
-        "\\end{table}",
-    ]
-    (MAIN_TAB / "table4_latency.tex").write_text("\n".join(t4), encoding="utf-8")
+    (MAIN_TAB / "table4_generalization.tex").write_text("\n".join(t4) + "\n", encoding="utf-8")
 
 
 def main() -> None:
